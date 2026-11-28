@@ -47,6 +47,10 @@ fs.mkdirSync(outDir, { recursive: true });
   for (const lang of ["en", "ko"]) {
     await go("/", lang); await shot(`overview-${lang}.png`);
     await go("/kpi", lang); await shot(`dashboard-${lang}.png`);
+    // one project: milestones, gates, tasks with float, and a what-if for a late task
+    await go("/projects?id=PROJ-31", lang);
+    await page.locator("button", { hasText: lang === "ko" ? "계산" : "Check" }).click();
+    await page.waitForTimeout(700); await shot(`project-${lang}.png`);
     await go("/scenarios", lang); await shot(`scenarios-${lang}.png`);
     const title = lang === "ko" ? "분기 포트폴리오 통합 리뷰" : "Quarterly portfolio review";
     await page.locator(".card", { hasText: title }).locator("button").click();

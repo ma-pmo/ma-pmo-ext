@@ -11,7 +11,7 @@ the way it does. The KPI and agent console that used to open first is under **In
 
 | group | pages |
 |---|---|
-| Work | Overview, Approvals, Inbox, Decision log, Reports |
+| Work | Overview, Projects, Approvals, Inbox, Decision log, Reports |
 | Insights | KPI & agents, Evaluation |
 | Admin | Scenarios, Workflows, Costs, Policy, Guardrail log, Roles, Integrations |
 
@@ -50,3 +50,26 @@ not by a model, and the page shows every part: its value, points, weight and sou
 They have not been fitted to outcomes or evaluated against them. Use the parts to see what
 drives a project's score, rather than comparing two scores to the last point. Keeping a history
 of the score and fitting the weights on real outcomes are later work.
+
+## Projects
+
+**Projects** (`/projects`, `GET /projects`) lists the portfolio's projects, lowest health first.
+Opening one (`/projects?id=PROJ-31`, `GET /projects/{id}`) shows:
+
+- its health score with every part, the open risk, approvals waiting and missed commitments;
+- **milestones**:
+  - planned start and finish and the deadline, from the tracker;
+  - the forecast finish at the current pace (SPI), marked when it is past the deadline;
+  - the latest review of each gate, with its conditions;
+- **tasks**: done, remaining days, what each waits for, and its **float**. Float is how many
+  days an open task can slip before the project finishes later. It comes from the critical path
+  method over the remaining work, at 8 hours a day per task. Tasks with no float are on the
+  critical path;
+- **what if a task is late** (`GET /projects/{id}/what-if?task=&days=`): the project slips by
+  the delay minus the task's float, counted from the forecast finish. The answer says how far
+  past (or still before) the deadline that puts it. It is arithmetic on the plan, not a
+  forecast from data. A finished task cannot be late (422).
+
+The remaining-work schedule is used for float only. Its own finish date assumes one person
+works 8 hours a day on each task, so the forecast finish at the current pace stays the one
+finish date the dashboard shows.

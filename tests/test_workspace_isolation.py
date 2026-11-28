@@ -80,6 +80,12 @@ PATH = {
         and 9 not in {v["version"] for v in r.json()["versions"]}),
     "/workflows/{workflow_id}/versions/{version}": ("/workflows/weekly_status/versions/9",
                                                     lambda r: r.status_code == 404),
+    # the other workspace's project, asked for in its own portfolio
+    "/projects/{project_id}": (f"/projects/{MARK}-P?scope=PORTFOLIO%23{MARK}",
+                               lambda r: r.status_code == 404),
+    "/projects/{project_id}/what-if": (
+        f"/projects/{MARK}-P/what-if?task={MARK}-T&scope=PORTFOLIO%23{MARK}",
+        lambda r: r.status_code == 404),
 }
 
 
