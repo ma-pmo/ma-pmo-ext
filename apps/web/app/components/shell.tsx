@@ -13,32 +13,34 @@ const LANGS: { code: Lang; label: string }[] = [
   { code: "ko", label: "한국어" },
 ];
 
-type Item = { href: string; key: "dashboard" | "scenarios" | "workflows" | "approvals" | "inbox" | "decisions" | "reports" | "evaluation" | "costs" | "integrations" | "roles" | "policy" | "guardrails"; icon: () => JSX.Element };
-const GROUPS: { key: "overview" | "operations" | "insights" | "settings"; items: Item[] }[] = [
-  { key: "overview", items: [{ href: "/", key: "dashboard", icon: Icon.dashboard }] },
+type Item = { href: string; key: "overview" | "dashboard" | "scenarios" | "workflows" | "approvals" | "inbox" | "decisions" | "reports" | "evaluation" | "costs" | "integrations" | "roles" | "policy" | "guardrails"; icon: () => JSX.Element };
+// what a PMO works with first; then analysis; agent and platform settings last (UI/UX phase 1)
+const GROUPS: { key: "work" | "insights" | "admin"; items: Item[] }[] = [
   {
-    key: "operations",
+    key: "work",
     items: [
-      { href: "/scenarios", key: "scenarios", icon: Icon.scenarios },
-      { href: "/workflows", key: "workflows", icon: Icon.workflows },
+      { href: "/", key: "overview", icon: Icon.dashboard },
       { href: "/approvals", key: "approvals", icon: Icon.approvals },
       { href: "/inbox", key: "inbox", icon: Icon.inbox },
       { href: "/decisions", key: "decisions", icon: Icon.decisions },
+      { href: "/reports", key: "reports", icon: Icon.reports },
     ],
   },
   {
     key: "insights",
     items: [
-      { href: "/reports", key: "reports", icon: Icon.reports },
+      { href: "/kpi", key: "dashboard", icon: Icon.kpi },
       { href: "/evaluation", key: "evaluation", icon: Icon.evaluation },
-      { href: "/costs", key: "costs", icon: Icon.costs },
     ],
   },
-  { key: "settings", items: [
-    { href: "/integrations", key: "integrations", icon: Icon.integrations },
-    { href: "/roles", key: "roles", icon: Icon.roles },
+  { key: "admin", items: [
+    { href: "/scenarios", key: "scenarios", icon: Icon.scenarios },
+    { href: "/workflows", key: "workflows", icon: Icon.workflows },
+    { href: "/costs", key: "costs", icon: Icon.costs },
     { href: "/policy", key: "policy", icon: Icon.policy },
     { href: "/guardrails", key: "guardrails", icon: Icon.guardrails },
+    { href: "/roles", key: "roles", icon: Icon.roles },
+    { href: "/integrations", key: "integrations", icon: Icon.integrations },
   ] },
 ];
 

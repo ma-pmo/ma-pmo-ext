@@ -45,7 +45,8 @@ fs.mkdirSync(outDir, { recursive: true });
   const run = (Array.isArray(latest) ? latest : latest.runs)[0].run_id;
 
   for (const lang of ["en", "ko"]) {
-    await go("/", lang); await shot(`dashboard-${lang}.png`);
+    await go("/", lang); await shot(`overview-${lang}.png`);
+    await go("/kpi", lang); await shot(`dashboard-${lang}.png`);
     await go("/scenarios", lang); await shot(`scenarios-${lang}.png`);
     const title = lang === "ko" ? "분기 포트폴리오 통합 리뷰" : "Quarterly portfolio review";
     await page.locator(".card", { hasText: title }).locator("button").click();

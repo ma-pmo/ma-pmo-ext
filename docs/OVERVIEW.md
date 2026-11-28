@@ -1,0 +1,52 @@
+# Overview: what needs a PMO first
+
+**English | [한국어](OVERVIEW.ko.md)**
+
+The dashboard opens on **Overview** (`/`, `GET /overview?scope=`). It answers a PMO's first
+questions: which projects need attention, what is waiting on people, and why each project looks
+the way it does. The KPI and agent console that used to open first is under **Insights → KPI
+& agents** (`/kpi`).
+
+## The menu
+
+| group | pages |
+|---|---|
+| Work | Overview, Approvals, Inbox, Decision log, Reports |
+| Insights | KPI & agents, Evaluation |
+| Admin | Scenarios, Workflows, Costs, Policy, Guardrail log, Roles, Integrations |
+
+Agent and platform settings are under Admin, so the daily pages come first. Every page keeps its
+address.
+
+## Needs your attention
+
+Each item links to the page where it is handled:
+
+| item | from |
+|---|---|
+| late or past tolerance | projects forecast past their deadline, and tolerance breaches (`reports/facts.py`) |
+| high risks | the latest open risk A4 rated high or critical |
+| approvals waiting | the approval queue: how many, how many for more than 2 days, the oldest |
+| missed commitments | commitments in `violated` (roadmap 9) |
+| unstaffed work | unstaffed hours and overloads from A3's latest allocation |
+
+## The health score
+
+Each project gets a score from 0 to 100. It is computed from recorded facts by a fixed rule,
+not by a model, and the page shows every part: its value, points, weight and source.
+
+| part | weight | points |
+|---|---:|---|
+| schedule | 40% | SPI 1.0 or more: 100, 0.9: 75, 0.8: 50, below: 25, not computed: 50. At most 40 once the forecast finish is past the deadline |
+| risk | 30% | the latest open risk: none 100, low 90, medium 60, high 30, critical 0 |
+| resources | 15% | 100 minus the share of the remaining work left unstaffed |
+| decisions | 15% | 100, minus 15 per approval waiting and 25 per missed commitment, at least 0 |
+
+80 and above is healthy, 60 to 79 needs watching, and below 60 is at risk. The rule is in
+`ma_pmo/core/overview.py`, and its weights and points are returned with every response
+(`method`).
+
+**What the score is not.** The weights and points are a starting point chosen for clarity.
+They have not been fitted to outcomes or evaluated against them. Use the parts to see what
+drives a project's score, rather than comparing two scores to the last point. Keeping a history
+of the score and fitting the weights on real outcomes are later work.

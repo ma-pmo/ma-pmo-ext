@@ -51,6 +51,7 @@ const json = (body: unknown): RequestInit => ({
 
 export const api = {
   portfolio: (id: string) => req(`/portfolio/${encodeURIComponent(id)}`),
+  overview: (scope?: string) => req(scoped(`/overview`, scope)),
   kpi: (axis?: string) => req(`/kpi${axis ? `?axis=${axis}` : ""}`),
   risks: (scope?: string) => req(scoped(`/risks`, scope)),
   allocations: (scope?: string) => req(scoped(`/allocations`, scope)),
