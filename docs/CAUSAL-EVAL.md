@@ -77,3 +77,46 @@ supported effect is an estimate that survived the checks, and is reported as tha
 
 Nothing in the method or the criteria changes after the first estimate. If something has to,
 the change, its reason and the result under both versions are reported.
+
+## Results
+
+135,294 issues in 2,367 releases of 15 organisations, 14 days before release. 79.8% of them
+slipped. Effects are in percentage points of the chance of slipping.
+
+| treatment | issues treated | naive difference | AIPW estimate | 95% interval | overlap | worst balance (SMD) | placebo | stability | supported |
+|---|---:|---:|---:|---|---:|---|---:|---|---|
+| blocked | 1,236 | −5.0 | +5.1 | −0.6 to +10.9 (fail) | 1.3% (fail) | `release_open` 0.396 (fail) | +1.9 (fail) | fail | **no** |
+| not started | 112,940 | +25.1 | +18.0 | +15.5 to +20.4 | 89.7% (fail) | 0.053 | +4.3 (fail) | pass | **no** |
+| unassigned | 40,873 | +8.3 | +6.9 | +5.5 to +8.3 | 94.6% | 0.040 | +1.6 (fail) | pass | **no** |
+
+**Decision.** No effect is supported, so step 3 (A4's alerts saying what would help) is not
+built on these estimates.
+
+What the numbers mean:
+
+- **The placebo fails for all three, and this is the main finding.**
+  - The placebo shuffles a treatment within each release. That keeps each release's share of
+    treated issues and removes any link to the individual issue, so its effect should be 0.
+  - It comes out at +1.6 to +4.3 points. Releases with many unstarted or unassigned issues
+    slip more as a whole, and the adjustment set (the release's open issues among it) does not
+    capture what makes those releases different.
+  - The real estimates carry the same release-level confounding. They are likely too high by
+    about as much as the placebo shows.
+- **Blocked issues are too rare and too different to estimate.** Only 1,236 issues were
+  blocked by an open issue at T. For almost all of them the model could predict the block, so
+  1.3% of issues fall in the overlap region. The estimate's sign also changes when some
+  organisations are left out.
+- **Not started fails overlap narrowly** (89.7% against 90%), and its placebo is the largest
+  (+4.3).
+- **Unassigned passes overlap, balance, stability and precision.** It fails only the placebo.
+  Its estimate (+6.9, interval +5.5 to +8.3) is larger than the placebo (+1.6), but the
+  criteria do not allow subtracting one from the other.
+- **The naive differences mislead.** For blocked issues the naive difference has the opposite
+  sign (−5.0) to the adjusted estimate, and for not-started issues it is 7 points larger.
+
+What would make a next attempt worth it: a design that compares issues within the same
+release (release fixed effects, or matching within releases), which is what the placebo points
+at. Its method and criteria would have to be set again before it runs.
+
+Step 3's what-if for a task's delay through the dependency graph (critical-path arithmetic,
+not an estimate from data) does not depend on these results and can still be built.
