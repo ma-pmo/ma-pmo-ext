@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- **Causal risk evaluation, estimates** ([docs/CAUSAL-EVAL.md](docs/CAUSAL-EVAL.md)): `ma-pmo benchmark causal` runs the plan on 135,294 issues. No effect passes all five checks. The placebo fails for every treatment (+1.6 to +4.3 points), which shows release-level confounding the adjustment set does not capture, so no advice is built on these estimates.
 - **Causal risk evaluation, plan** ([docs/CAUSAL-EVAL.md](docs/CAUSAL-EVAL.md)): fixes the questions before any estimate is computed. How much less likely is a slip if a blocked task is unblocked, a task started, or a task assigned? It also fixes the method (AIPW with cross-fitting, release-clustered intervals) and five checks an effect must pass to be shown to people: overlap, balance, placebo, leave-one-organisation-out stability and precision.
 - **Dynamic trust evaluation** ([docs/TRUST-EVAL.md](docs/TRUST-EVAL.md)): `ma-pmo benchmark trust` compares A4's fixed confidence table with one that learns from each organisation's own outcomes as they become known, without leakage. Criteria were set before the run. Brier and overall ECE improve, but the per-organisation ECE does not (0.1231 to 0.1268), so the fixed table stays.
 
@@ -267,6 +268,7 @@ First public release.
 
 ### [Unreleased]
 
+- 추가: **리스크 인과 평가 추정**([docs/CAUSAL-EVAL.ko.md](docs/CAUSAL-EVAL.ko.md)). `ma-pmo benchmark causal`이 이슈 135,294개에 계획대로 추정합니다. 다섯 점검을 모두 통과한 효과는 없습니다. 가짜 처치가 모든 처치에서 실패해(+1.6~+4.3포인트) 보정 변수가 잡지 못한 릴리스 수준 교란을 보여 주므로, 이 추정치로 조언 기능은 만들지 않습니다.
 - 추가: **리스크 인과 평가 계획**([docs/CAUSAL-EVAL.ko.md](docs/CAUSAL-EVAL.ko.md)). 추정치를 내기 전에 질문을 정합니다. 막힌 태스크를 풀거나, 시작하거나, 담당자를 정하면 지연 가능성이 얼마나 줄어드는가입니다. 방법(교차 적합 AIPW, 릴리스 단위 구간)과, 효과를 사람에게 보여 주기 전에 통과해야 할 점검 다섯 가지(겹침, 균형, 가짜 처치, 조직 하나씩 빼기 안정성, 정밀도)도 정합니다.
 - 추가: **동적 신뢰도 평가**([docs/TRUST-EVAL.ko.md](docs/TRUST-EVAL.ko.md)). `ma-pmo benchmark trust`가 A4의 고정 확신도 표와, 조직마다 알려지는 결과로 배우는 표를 누수 없이 비교합니다. 기준은 실행 전에 정했습니다. Brier와 전체 ECE는 좋아졌지만 조직별 ECE는 나아지지 않아(0.1231에서 0.1268로) 고정 표를 그대로 둡니다.
 - 변경: **결정이 근거를 인용**([docs/RECORDS-EVAL.ko.md](docs/RECORDS-EVAL.ko.md)). 게이트 심사(A6), 보고서(A5), 위험 경보(A4), 인력 배정(A3)이 기대는 트래커 필드, 메시지, 교훈을 인용합니다. 근거까지 추적이 시나리오에서 64%에서 100%로, 리뷰 사례에서 76%에서 100%로 올랐습니다. 인용한 근거가 실제로 있는지 새로 재며, 4,239개 모두 있습니다. 목표는 바꾸기 전에 커밋했습니다.
