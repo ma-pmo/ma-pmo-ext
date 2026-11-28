@@ -4,10 +4,10 @@ export type Lang = "en" | "ko";
 const en = {
   appTitle: "MA-PMO Admin",
   nav: {
-    dashboard: "Dashboard", scenarios: "Scenarios", workflows: "Workflows", approvals: "Approvals", inbox: "Inbox", decisions: "Decision log", roles: "Roles",
+    overview: "Overview", dashboard: "KPI & agents", scenarios: "Scenarios", workflows: "Workflows", approvals: "Approvals", inbox: "Inbox", decisions: "Decision log", roles: "Roles",
     policy: "Policy", guardrails: "Guardrail log",
     evaluation: "Evaluation", costs: "Costs", integrations: "Integrations", reports: "Reports",
-    groups: { overview: "Overview", operations: "Operations", insights: "Insights", settings: "Settings" },
+    groups: { work: "Work", insights: "Insights", admin: "Admin" },
   },
   langLabel: "Language",
   shell: {
@@ -18,6 +18,7 @@ const en = {
     workspace: "Workspace", portfolio: "Portfolio",
   },
   pages: {
+    overview: "Which projects need you, and why. Every score shows where it comes from.",
     dashboard: "Portfolio status, KPIs and agent activity at a glance.",
     scenarios: "Run a lifecycle use case and watch the agents plan, execute, complete and report.",
     approvals: "High-risk decisions and low-confidence outputs wait here for a human.",
@@ -98,6 +99,31 @@ const en = {
     auditFooter: "Every message is stored append-only · full audit log:",
   },
 
+  ov: {
+    projects: "Projects", healthy: "Healthy", watch: "Watch", atRisk: "At risk",
+    bands: { healthy: "Healthy", watch: "Watch", at_risk: "At risk" } as Record<string, string>,
+    attention: "Needs your attention", attentionDesc: "What agents and people left open, most urgent first.",
+    nothing: "Nothing needs attention right now.",
+    late: "Late or past tolerance", lateItem: (p: string, d: number | null, dl: string | null) =>
+      `${p}: forecast ${d == null ? "–" : Math.abs(d)} days past the deadline${dl ? ` (${dl})` : ""}`,
+    toleranceItem: (p: string) => `${p}: past a tolerance`,
+    resources: "Unstaffed work", resourceItem: (p: string, pct: number) => `${p}: ${pct}% of the remaining work has nobody`,
+    approvals: "Approvals waiting", approvalsItem: (n: number, late: number, oldest: number | null) =>
+      `${n} waiting${late ? `, ${late} for more than 2 days` : ""}${oldest != null ? ` (oldest ${oldest} days)` : ""}`,
+    risks: "High risks", riskItem: (p: string, sev: string) => `${p}: ${sev} risk`,
+    commitments: "Missed commitments", commitmentItem: (p: string, what: string, who: string) => `${p}: "${what}" (${who})`,
+    open: "Open",
+    health: "Project health", healthDesc: "Lowest first. Click a project to see how its score is made.",
+    project: "Project", score: "Health", progress: "Progress", spi: "SPI", finish: "Forecast vs deadline",
+    slack: (d: number | null) => (d == null ? "–" : d < 0 ? `${-d} days late` : `${d} days to spare`),
+    why: "Why this score", part: "Part", value: "Value", points: "Points", weight: "Weight", source: "Source",
+    parts: { schedule: "Schedule", risk: "Risk", resources: "Resources", decisions: "Decisions" } as Record<string, string>,
+    sources: { schedule: "A2's schedule and the tracker (SPI, forecast finish)", risk: "A4's latest open risk",
+      resources: "A3's latest allocation", decisions: "the approval queue and commitments" } as Record<string, string>,
+    method: "How the score is computed",
+    methodText: "Arithmetic on recorded facts, not a model's judgement. Schedule 40%: SPI 1.0 or more 100, 0.9 75, 0.8 50, below 25, capped at 40 once the forecast passes the deadline. Risk 30%: the latest open risk (none 100, low 90, medium 60, high 30, critical 0). Resources 15%: 100 minus the share of remaining work unstaffed. Decisions 15%: 100 minus 15 per approval waiting and 25 per missed commitment. 80+ healthy, 60–79 watch, below 60 at risk.",
+    none: "none",
+  },
   dash: {
     title: (name: string) => `MA-PMO Dashboard · ${name}`,
     legendTitle: "Legend · metric guide",
@@ -470,10 +496,10 @@ export type Messages = typeof en;
 const ko: Messages = {
   appTitle: "MA-PMO 관리자",
   nav: {
-    dashboard: "대시보드", scenarios: "시나리오", workflows: "워크플로", approvals: "승인 큐", inbox: "받은편지함", decisions: "결정 기록", roles: "역할",
+    overview: "개요", dashboard: "KPI·에이전트", scenarios: "시나리오", workflows: "워크플로", approvals: "승인 큐", inbox: "받은편지함", decisions: "결정 기록", roles: "역할",
     policy: "정책", guardrails: "가드레일 기록",
     evaluation: "평가", costs: "비용", integrations: "연동", reports: "보고서",
-    groups: { overview: "개요", operations: "운영", insights: "분석", settings: "설정" },
+    groups: { work: "업무", insights: "분석", admin: "관리" },
   },
   langLabel: "언어",
   shell: {
@@ -484,6 +510,7 @@ const ko: Messages = {
     workspace: "워크스페이스", portfolio: "포트폴리오",
   },
   pages: {
+    overview: "어느 프로젝트에 손이 필요한지, 왜 그런지 봅니다. 모든 점수는 어디서 왔는지 보여 줍니다.",
     dashboard: "포트폴리오 상태, KPI, 에이전트 활동을 한눈에 봅니다.",
     scenarios: "생애주기 유즈케이스를 실행하고 에이전트의 계획·수행·완료·보고 과정을 봅니다.",
     approvals: "고위험 결정과 저신뢰 결과가 사람의 승인을 기다립니다.",
@@ -564,6 +591,31 @@ const ko: Messages = {
     auditFooter: "모든 메시지는 append-only 로 저장됨 · 전체 감사 로그:",
   },
 
+  ov: {
+    projects: "프로젝트", healthy: "정상", watch: "주의", atRisk: "위험",
+    bands: { healthy: "정상", watch: "주의", at_risk: "위험" } as Record<string, string>,
+    attention: "PMO 개입 필요", attentionDesc: "에이전트와 사람이 남겨 둔 일 중 급한 것부터 보여 줍니다.",
+    nothing: "지금 개입이 필요한 일이 없습니다.",
+    late: "지연·허용 범위 초과", lateItem: (p: string, d: number | null, dl: string | null) =>
+      `${p}: 마감일${dl ? `(${dl})` : ""}보다 ${d == null ? "–" : Math.abs(d)}일 늦게 끝날 예정`,
+    toleranceItem: (p: string) => `${p}: 허용 범위 초과`,
+    resources: "인력 미배정", resourceItem: (p: string, pct: number) => `${p}: 남은 일의 ${pct}%에 담당자가 없음`,
+    approvals: "승인 대기", approvalsItem: (n: number, late: number, oldest: number | null) =>
+      `${n}건 대기${late ? `, 그중 ${late}건은 2일 넘음` : ""}${oldest != null ? ` (가장 오래된 것 ${oldest}일)` : ""}`,
+    risks: "높은 위험", riskItem: (p: string, sev: string) => `${p}: 위험 ${sev}`,
+    commitments: "놓친 약속", commitmentItem: (p: string, what: string, who: string) => `${p}: "${what}" (${who})`,
+    open: "열기",
+    health: "프로젝트 건전성", healthDesc: "낮은 것부터 보여 줍니다. 프로젝트를 누르면 점수가 어떻게 나왔는지 봅니다.",
+    project: "프로젝트", score: "건전성", progress: "진척률", spi: "SPI", finish: "예상 완료 대비 마감",
+    slack: (d: number | null) => (d == null ? "–" : d < 0 ? `${-d}일 지연` : `${d}일 여유`),
+    why: "이 점수가 나온 이유", part: "항목", value: "값", points: "점수", weight: "가중치", source: "출처",
+    parts: { schedule: "일정", risk: "위험", resources: "자원", decisions: "의사결정" } as Record<string, string>,
+    sources: { schedule: "A2의 일정과 트래커(SPI, 예상 완료일)", risk: "A4의 가장 최근 열린 위험",
+      resources: "A3의 가장 최근 인력 배정", decisions: "승인 큐와 약속" } as Record<string, string>,
+    method: "점수 계산 방법",
+    methodText: "모델의 판단이 아니라 기록된 사실로 계산합니다. 일정 40%: SPI 1.0 이상 100, 0.9 이상 75, 0.8 이상 50, 그 아래 25, 예상 완료가 마감을 넘으면 최대 40. 위험 30%: 가장 최근의 열린 위험(없음 100, low 90, medium 60, high 30, critical 0). 자원 15%: 100에서 담당자 없는 남은 일의 비율을 뺌. 의사결정 15%: 100에서 승인 대기 1건당 15, 놓친 약속 1건당 25를 뺌. 80 이상 정상, 60~79 주의, 60 미만 위험.",
+    none: "없음",
+  },
   dash: {
     title: (name: string) => `MA-PMO 대시보드 · ${name}`,
     legendTitle: "범례 · 지표 설명",

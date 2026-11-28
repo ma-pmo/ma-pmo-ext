@@ -42,7 +42,8 @@ async function pages() {
   const runs = await (await fetch(`${API}/runs?workflow=risk_escalation&limit=1`)).json();
   const run = runs[0]?.run_id;
   return [
-    { name: "dashboard", path: "/" },
+    { name: "overview", path: "/" },
+    { name: "kpi", path: "/kpi" },
     { name: "scenarios", path: "/scenarios" },
     { name: "scenario-trace", path: "/scenarios", open: "trace" },
     { name: "workflows", path: "/workflows?id=risk_escalation" },
