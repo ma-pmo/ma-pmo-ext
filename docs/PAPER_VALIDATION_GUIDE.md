@@ -58,7 +58,7 @@ Pick a use case in the **Scenarios** tab to run four phases — **plan → execu
 - Message: *collaboration through structured messages + per-phase instrumentation*
 
 ### Figure C — five-axis KPI dashboard
-- Screen: **Dashboard** (sidebar)
+- Screen: **KPI & agents** (sidebar, under Insights)
 - Prepare: click "Compute schedule (A2)", "Allocate resources (A3)" and "Review" (A6) to fill KPIs
 - Capture: RCT, utilization/idle (H2), SPI, slippage and RLT cards + project status + risk register
 

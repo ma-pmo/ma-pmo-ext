@@ -109,8 +109,9 @@ const en = {
     toleranceItem: (p: string) => `${p}: past a tolerance`,
     resources: "Unstaffed work", resourceItem: (p: string, pct: number) => `${p}: ${pct}% of the remaining work has nobody`,
     approvals: "Approvals waiting", approvalsItem: (n: number, late: number, oldest: number | null) =>
-      `${n} waiting${late ? `, ${late} for more than 2 days` : ""}${oldest != null ? ` (oldest ${oldest} days)` : ""}`,
+      `${n} waiting${late ? `, ${late} for more than 2 days` : ""}${oldest != null && oldest >= 1 ? ` (oldest ${Math.floor(oldest)} days)` : ""}`,
     risks: "High risks", riskItem: (p: string, sev: string) => `${p}: ${sev} risk`,
+    sev: { low: "low", medium: "medium", high: "high", critical: "critical" } as Record<string, string>,
     commitments: "Missed commitments", commitmentItem: (p: string, what: string, who: string) => `${p}: "${what}" (${who})`,
     open: "Open",
     health: "Project health", healthDesc: "Lowest first. Click a project to see how its score is made.",
@@ -601,8 +602,9 @@ const ko: Messages = {
     toleranceItem: (p: string) => `${p}: 허용 범위 초과`,
     resources: "인력 미배정", resourceItem: (p: string, pct: number) => `${p}: 남은 일의 ${pct}%에 담당자가 없음`,
     approvals: "승인 대기", approvalsItem: (n: number, late: number, oldest: number | null) =>
-      `${n}건 대기${late ? `, 그중 ${late}건은 2일 넘음` : ""}${oldest != null ? ` (가장 오래된 것 ${oldest}일)` : ""}`,
-    risks: "높은 위험", riskItem: (p: string, sev: string) => `${p}: 위험 ${sev}`,
+      `${n}건 대기${late ? `, 그중 ${late}건은 2일 넘음` : ""}${oldest != null && oldest >= 1 ? ` (가장 오래된 것 ${Math.floor(oldest)}일)` : ""}`,
+    risks: "높은 위험", riskItem: (p: string, sev: string) => `${p}: 위험도 ${sev}`,
+    sev: { low: "낮음", medium: "보통", high: "높음", critical: "심각" } as Record<string, string>,
     commitments: "놓친 약속", commitmentItem: (p: string, what: string, who: string) => `${p}: "${what}" (${who})`,
     open: "열기",
     health: "프로젝트 건전성", healthDesc: "낮은 것부터 보여 줍니다. 프로젝트를 누르면 점수가 어떻게 나왔는지 봅니다.",

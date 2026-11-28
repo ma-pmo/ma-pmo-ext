@@ -33,7 +33,7 @@ const COLOR: Record<string, string> = { healthy: "var(--green)", watch: "var(--a
 function shown(key: string, value: any, t: ReturnType<typeof useI18n>["t"]): string {
   const o = t.ov;
   if (key === "schedule") return `SPI ${value.spi ?? "–"} · ${o.slack(value.slack_days)}`;
-  if (key === "risk") return value === "none" ? o.none : value;
+  if (key === "risk") return value === "none" ? o.none : o.sev[value] ?? value;
   if (key === "resources") return `${value}%`;
   return `${o.approvals} ${value.approvals} · ${o.commitments} ${value.missed_commitments}`;
 }
@@ -56,7 +56,7 @@ export default function OverviewPage() {
     { key: "late", title: o.late, href: "/approvals", items: a.late.map((l) =>
       l.slack_days != null && l.slack_days < 0 ? o.lateItem(l.project_id, l.slack_days, l.deadline)
         : o.toleranceItem(l.project_id)) },
-    { key: "risks", title: o.risks, href: "/approvals", items: a.risks.map((r) => o.riskItem(r.project_id, r.severity)) },
+    { key: "risks", title: o.risks, href: "/approvals", items: a.risks.map((r) => o.riskItem(r.project_id, o.sev[r.severity] ?? r.severity)) },
     { key: "approvals", title: o.approvals, href: "/approvals", count: a.approvals.waiting,
       items: a.approvals.waiting ? [o.approvalsItem(a.approvals.waiting, a.approvals.late, a.approvals.oldest_days)] : [] },
     { key: "commitments", title: o.commitments, href: "/inbox",
