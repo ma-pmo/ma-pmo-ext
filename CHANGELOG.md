@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-11-29
+
+The dashboard now opens on the work a PMO handles: an overview of what needs attention, projects with their milestones, and a RAID log whose actions are tracked as commitments. Each release also publishes Docker images. The causal and trust evaluations ran, and neither changed advice or confidence, because their effects did not pass the checks set in advance.
+
 ### Added
 - **RAID log** (UI/UX phase 3, [docs/OVERVIEW.md](docs/OVERVIEW.md#raid-log)): risks, assumptions, issues and dependencies in one place. Items found by the agents (A4's risks, blocked tasks, missed commitments, tolerance breaches) are read fresh. Items people write are stored. An action on any item is a commitment (kind `action`): it shows in the owner's inbox and is escalated when missed. Items close with a resolution. `GET/POST /raid`, `POST /raid/{key}/actions`, `POST /raid/{key}/close`. Migration `0022_raid_items`.
 - **Docker images on GHCR** ([deploy/README.md](deploy/README.md#published-images)): each release now pushes `ghcr.io/ma-pmo/ma-pmo-api` and `ghcr.io/ma-pmo/ma-pmo-web` for amd64 and arm64, tagged with the version, the minor version and `latest`. The web image reads the API address when the container starts (`MA_PMO_API_BASE`, and `MA_PMO_API_KEY`), so one image works behind any address. Before, it was fixed at build time. The web image now runs as a non-root user and includes `public/`, which was missing (the logo did not load). Compose takes `MA_PMO_API_IMAGE` and `MA_PMO_WEB_IMAGE`, and the Kubernetes manifests use the published images.
@@ -252,7 +256,8 @@ First public release.
 ### Fixed
 - Progress bars on the dashboard did not render their fill.
 
-[Unreleased]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.10.1...HEAD
+[Unreleased]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.8.0...v0.9.0
@@ -271,6 +276,10 @@ First public release.
 ## 변경 내역 (한국어)
 
 ### [Unreleased]
+
+### [0.11.0] - 2026-11-29
+
+대시보드가 PMO가 다루는 일로 열립니다. 먼저 볼 것을 모은 개요, 마일스톤이 있는 프로젝트, 조치를 약속으로 추적하는 RAID 로그입니다. 릴리스마다 도커 이미지도 올립니다. 인과 평가와 신뢰도 평가를 돌렸지만, 효과가 미리 정한 점검을 통과하지 못해 조언과 확신도는 바꾸지 않았습니다.
 
 - 추가: **RAID 로그**(UI/UX 3단계, [docs/OVERVIEW.ko.md](docs/OVERVIEW.ko.md#raid-로그)). 위험·가정·이슈·의존성을 한곳에 모읍니다. 에이전트가 찾은 항목(A4 위험, 막힌 태스크, 놓친 약속, 허용 범위 초과)은 볼 때마다 새로 읽고, 사람이 쓴 항목은 저장합니다. 항목에 지정한 조치는 약속(종류 `action`)이라 담당자의 받은편지함에 나오고 기한을 넘기면 보고되며, 항목은 해결 내용과 함께 닫습니다. `GET/POST /raid`, `POST /raid/{key}/actions`, `POST /raid/{key}/close`. 마이그레이션 `0022_raid_items`.
 - 추가: **GHCR 도커 이미지**([deploy/README.ko.md](deploy/README.ko.md#공개-이미지)). 릴리스마다 `ghcr.io/ma-pmo/ma-pmo-api`와 `ghcr.io/ma-pmo/ma-pmo-web`을 amd64와 arm64용으로 올리고, 버전, 마이너 버전, `latest` 태그를 붙입니다. 웹 이미지는 API 주소를 컨테이너가 시작할 때 읽습니다(`MA_PMO_API_BASE`, `MA_PMO_API_KEY`). 그래서 이미지 하나를 어느 주소에서나 쓸 수 있습니다. 전에는 빌드할 때 고정되었습니다. 웹 이미지는 이제 root가 아닌 사용자로 돌고, 빠져 있던 `public/`을 담습니다(로고가 보이지 않았습니다). Compose는 `MA_PMO_API_IMAGE`, `MA_PMO_WEB_IMAGE`를 받고, Kubernetes 매니페스트는 공개 이미지를 씁니다.
