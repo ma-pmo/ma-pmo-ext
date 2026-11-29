@@ -25,7 +25,8 @@ spec:
     spec:
       containers:
         - name: api
-          image: ma-pmo/api:latest
+          # published with each release; pin a version (:X.Y.Z) in production
+          image: ghcr.io/ma-pmo/ma-pmo-api:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000

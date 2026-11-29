@@ -14,11 +14,12 @@ spec:
     spec:
       containers:
         - name: web
-          # note: NEXT_PUBLIC_API_BASE is inlined at build time.
-          # build the image with the API URL the browser will use:
-          #   docker build --build-arg NEXT_PUBLIC_API_BASE=http://api.mapmo.local -t ma-pmo/web:latest apps/web
-          image: ma-pmo/web:latest
+          # published with each release; pin a version (:X.Y.Z) in production
+          image: ghcr.io/ma-pmo/ma-pmo-web:latest
           imagePullPolicy: IfNotPresent
+          env:
+            # the API URL the browser will use (the ingress host in 60-ingress.yaml)
+            - { name: MA_PMO_API_BASE, value: "http://api.mapmo.local" }
           ports:
             - containerPort: 3000
           readinessProbe:

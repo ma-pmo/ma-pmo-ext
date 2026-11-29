@@ -1,9 +1,14 @@
 // FastAPI backend client. Every request carries the UI language (?lang=en|ko) and, once one
 // is picked, the workspace (X-Workspace).
-const BASE = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8000";
+// The address and key can be set when the container runs (app/runtime-config.js), else the
+// values inlined at build time are used.
+type RuntimeConfig = { apiBase?: string; apiKey?: string };
+const runtime = (): RuntimeConfig =>
+  (typeof window !== "undefined" && (window as unknown as { __MA_PMO__?: RuntimeConfig }).__MA_PMO__) || {};
+const base = () => runtime().apiBase || process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8000";
 // Only when the API runs with MA_PMO_AUTH_MODE=api_key. The key is visible to anyone who can
 // open the dashboard, so use a viewer/approver key and keep the dashboard on a private network.
-const API_KEY = process.env.NEXT_PUBLIC_API_KEY || "";
+const apiKey = () => runtime().apiKey || process.env.NEXT_PUBLIC_API_KEY || "";
 
 let LANG = "en";
 export function setApiLang(lang: string) {
@@ -19,9 +24,10 @@ const scoped = (path: string, scope?: string) =>
 async function raw(path: string, init?: RequestInit) {
   const sep = path.includes("?") ? "&" : "?";
   const headers = new Headers(init?.headers);
-  if (API_KEY) headers.set("X-API-Key", API_KEY);
+  const key = apiKey();
+  if (key) headers.set("X-API-Key", key);
   if (WORKSPACE) headers.set("X-Workspace", WORKSPACE);
-  const res = await fetch(`${BASE}${path}${sep}lang=${LANG}`, { cache: "no-store", ...init, headers });
+  const res = await fetch(`${base()}${path}${sep}lang=${LANG}`, { cache: "no-store", ...init, headers });
   if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
   return res;
 }
@@ -188,7 +194,7 @@ export const api = {
 
 // direct links (downloads, reports opened in a new tab)
 export const links = {
-  reportHtml: () => `${BASE}/eval/report?format=html&lang=${LANG}`,
-  reportMd: () => `${BASE}/eval/report?format=md&lang=${LANG}`,
-  dataTemplate: (empty = false) => `${BASE}/templates/data.zip${empty ? "?empty=true" : ""}`,
+  reportHtml: () => `${base()}/eval/report?format=html&lang=${LANG}`,
+  reportMd: () => `${base()}/eval/report?format=md&lang=${LANG}`,
+  dataTemplate: (empty = false) => `${base()}/templates/data.zip${empty ? "?empty=true" : ""}`,
 };

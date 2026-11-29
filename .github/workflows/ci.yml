@@ -136,6 +136,18 @@ jobs:
           # without a workspace the database shows the app role nothing
           test "$(docker compose exec -T postgres psql -U mapmo -d mapmo -tAc 'SELECT COUNT(*) FROM project')" = 0
 
+      - name: Build the web image and set its API address when it runs
+        run: |
+          docker build -t ma-pmo-web apps/web
+          docker run -d --name web -p 3000:3000 -e MA_PMO_API_BASE=http://api.example.test:8000 ma-pmo-web
+          for i in $(seq 1 30); do
+            curl -sf localhost:3000/ > /dev/null && break
+            sleep 2
+          done
+          curl -sf localhost:3000/runtime-config.js | grep -q '"apiBase":"http://api.example.test:8000"' \
+            || { docker logs web; exit 1; }
+          curl -sf localhost:3000/logo.png > /dev/null || { echo "public/ missing from the image"; exit 1; }
+
   web:
     runs-on: ubuntu-latest
     defaults:

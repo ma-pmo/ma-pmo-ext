@@ -102,6 +102,13 @@ make web          # dashboard on http://localhost:3000
 | Local Ollama (free) | `ollama pull llama3.1:8b` then `make api-ollama` |
 | Anthropic Claude | set `ANTHROPIC_API_KEY` in `.env`, then `make api` |
 
+Or with Docker, from the images published with each release:
+
+```bash
+docker run -d -p 8000:8000 -v ma-pmo-data:/app/data ghcr.io/ma-pmo/ma-pmo-api:latest
+docker run -d -p 3000:3000 -e MA_PMO_API_BASE=http://localhost:8000 ghcr.io/ma-pmo/ma-pmo-web:latest
+```
+
 Docker Compose and Kubernetes manifests are described in [deploy/README.md](https://github.com/ma-pmo/ma-pmo-ext/blob/main/deploy/README.md).
 
 ### Integrations (Slack, webhooks, Jira, GitHub, Linear)

@@ -102,6 +102,13 @@ make web          # 대시보드 http://localhost:3000
 | 로컬 Ollama (무료) | `ollama pull llama3.1:8b` 후 `make api-ollama` |
 | Anthropic Claude | `.env`에 `ANTHROPIC_API_KEY` 설정 후 `make api` |
 
+도커로는 릴리스마다 올라가는 이미지를 그대로 씁니다.
+
+```bash
+docker run -d -p 8000:8000 -v ma-pmo-data:/app/data ghcr.io/ma-pmo/ma-pmo-api:latest
+docker run -d -p 3000:3000 -e MA_PMO_API_BASE=http://localhost:8000 ghcr.io/ma-pmo/ma-pmo-web:latest
+```
+
 Docker Compose·Kubernetes 배포는 [deploy/README.ko.md](deploy/README.ko.md)를 참고하세요.
 
 ### 연동 (Slack, 웹훅, Jira, GitHub, Linear)

@@ -12,8 +12,8 @@
 
 | 모듈 | 이미지 | 역할 |
 |---|---|---|
-| API | `ma-pmo/api` | FastAPI + LangGraph 오케스트레이션(A1~A7) + KPI + eval |
-| Web | `ma-pmo/web` | Next.js 대시보드·시나리오·HITL 승인 UI |
+| API | `ghcr.io/ma-pmo/ma-pmo-api` (직접 빌드: `ma-pmo/api`) | FastAPI + LangGraph 오케스트레이션(A1~A7) + KPI + eval |
+| Web | `ghcr.io/ma-pmo/ma-pmo-web` (직접 빌드: `ma-pmo/web`) | Next.js 대시보드·시나리오·HITL 승인 UI |
 | Postgres | `postgres:16` | 업무 데이터(선택; 기본 SQLite 볼륨) |
 | Ollama | `ollama/ollama` | 로컬 LLM (선택; 무료 추론) |
 
@@ -27,6 +27,26 @@ make ollama-check          # Ollama 모델 확인
 make api-ollama            # Ollama 로 LLM 경로 실측 (API 키 불필요)
 make web                   # 대시보드
 ```
+
+---
+
+## 공개 이미지
+
+GitHub 릴리스마다 두 이미지를 GitHub Container Registry에 amd64와 arm64용으로 올립니다.
+`ghcr.io/ma-pmo/ma-pmo-api`와 `ghcr.io/ma-pmo/ma-pmo-web`이고, 태그는 버전(`X.Y.Z`),
+마이너 버전(`X.Y`), `latest`입니다. 운영에서는 버전을 고정하세요.
+
+```bash
+docker run -d --name ma-pmo-api -p 8000:8000 -v ma-pmo-data:/app/data ghcr.io/ma-pmo/ma-pmo-api:latest
+docker run -d --name ma-pmo-web -p 3000:3000 -e MA_PMO_API_BASE=http://localhost:8000 ghcr.io/ma-pmo/ma-pmo-web:latest
+```
+
+- `MA_PMO_API_BASE`: **브라우저가** 부르는 API 주소입니다. 웹 컨테이너가 시작할 때 읽습니다.
+  없으면 이미지에 들어 있는 주소(`http://localhost:8000`)를 씁니다.
+- `MA_PMO_API_KEY`: API를 `MA_PMO_AUTH_MODE=api_key`로 돌릴 때만 씁니다. 대시보드를 여는
+  사람은 누구나 볼 수 있으니 조회자나 승인자 키를 쓰세요.
+- API 설정은 `docker-compose.yml`과 같습니다(`LLM_MODEL`, `DB_URL` 등).
+- Compose로: `MA_PMO_API_IMAGE=ghcr.io/ma-pmo/ma-pmo-api:latest MA_PMO_WEB_IMAGE=ghcr.io/ma-pmo/ma-pmo-web:latest docker compose up --no-build`
 
 ---
 
@@ -54,10 +74,9 @@ NEXT_PUBLIC_API_BASE=http://localhost:8000 docker compose up --build
 매니페스트: `deploy/k8s/` (namespace → config → postgres → ollama → api → web → ingress).
 
 ```bash
-# 1) 이미지 빌드 (클러스터가 접근 가능한 레지스트리로 push 하거나 로컬 로드)
-docker build -t ma-pmo/api:latest .
-docker build --build-arg NEXT_PUBLIC_API_BASE=http://api.mapmo.local -t ma-pmo/web:latest apps/web
-# (kind/minikube 예) kind load docker-image ma-pmo/api:latest ma-pmo/web:latest
+# 1) 이미지: 매니페스트는 공개된 ghcr.io 이미지를 씁니다. 직접 빌드한 이미지를 쓰려면
+#    빌드해 push하거나 로드한 뒤 40-api.yaml, 50-web.yaml의 image:를 바꾸세요
+#    (kind 예) kind load docker-image ma-pmo/api:latest ma-pmo/web:latest
 
 # 2) 배포
 kubectl apply -f deploy/k8s/
@@ -76,7 +95,7 @@ kubectl -n ma-pmo get pods,svc,ingress
   보호되며, 임대(lease)가 실행 하나를 한 프로세스에만 줍니다. SQLite는 항상 1 레플리카입니다.
 - **멈춘 실행**: 프로세스가 죽은 실행은 다음 API 시작 때 `interrupted`로 표시되고, 임대(`MA_PMO_RUN_LEASE_SEC`, 기본 300초)가 끝나면
   `POST /runs/{id}/resume`으로 이어 갈 수 있습니다. 끝난 단계는 재사용하고 메시지·KPI는 두 번 쓰이지 않지만, 재시도된 A4·A5 단계는 리스크·보고서 행을 하나 더 만들 수 있습니다.
-- **NEXT_PUBLIC_API_BASE**: 빌드 시 인라인. 브라우저가 도달 가능한 API 주소로 web 이미지를 빌드할 것.
+- **브라우저가 부르는 API 주소**: `50-web.yaml`의 `MA_PMO_API_BASE`로 정합니다(기본 `http://api.mapmo.local`, 인그레스 호스트). `NEXT_PUBLIC_API_BASE`는 이미지에 들어가는 대체값일 뿐입니다.
 - **Ollama 리소스**: llama3.1:8b 는 ~8GB 메모리 필요. GPU 노드 권장. 외부 Ollama 사용 시 `30-ollama.yaml` 생략하고 ConfigMap 의 `LLM_API_BASE` 만 변경.
 - **Secret**: Anthropic 사용 시 `ma-pmo-secrets.ANTHROPIC_API_KEY` 채우고 ConfigMap 의 LLM_MODEL/LLM_API_BASE 조정.
 

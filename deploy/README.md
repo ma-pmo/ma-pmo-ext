@@ -8,8 +8,8 @@ Deploy the modular multi-agent system in stages: **① local → ② Docker Comp
 
 | Module | Image | Role |
 |---|---|---|
-| API | `ma-pmo/api` | FastAPI + LangGraph orchestration (A1–A7) + KPIs + eval |
-| Web | `ma-pmo/web` | Next.js dashboard, scenarios, HITL approval UI |
+| API | `ghcr.io/ma-pmo/ma-pmo-api` (local build: `ma-pmo/api`) | FastAPI + LangGraph orchestration (A1–A7) + KPIs + eval |
+| Web | `ghcr.io/ma-pmo/ma-pmo-web` (local build: `ma-pmo/web`) | Next.js dashboard, scenarios, HITL approval UI |
 | Postgres | `postgres:16` | business data (optional; SQLite volume by default) |
 | Ollama | `ollama/ollama` | local LLM (optional; free inference) |
 
@@ -25,6 +25,26 @@ make web                   # dashboard
 ```
 
 Or, from PyPI: `pip install ma-pmo && ma-pmo init-db && ma-pmo serve`.
+
+---
+
+## Published images
+
+Each GitHub release pushes both images to the GitHub Container Registry, for amd64 and arm64:
+`ghcr.io/ma-pmo/ma-pmo-api` and `ghcr.io/ma-pmo/ma-pmo-web`, tagged with the version (`X.Y.Z`),
+the minor version (`X.Y`) and `latest`. Pin a version in production.
+
+```bash
+docker run -d --name ma-pmo-api -p 8000:8000 -v ma-pmo-data:/app/data ghcr.io/ma-pmo/ma-pmo-api:latest
+docker run -d --name ma-pmo-web -p 3000:3000 -e MA_PMO_API_BASE=http://localhost:8000 ghcr.io/ma-pmo/ma-pmo-web:latest
+```
+
+- `MA_PMO_API_BASE`: the API address **the browser** calls, read when the web container starts.
+  Without it, the address built into the image is used (`http://localhost:8000`).
+- `MA_PMO_API_KEY`: only when the API runs with `MA_PMO_AUTH_MODE=api_key`. Anyone who can open
+  the dashboard can read it, so use a viewer or approver key.
+- The API takes the same settings as `docker-compose.yml` (`LLM_MODEL`, `DB_URL`, ...).
+- With Compose: `MA_PMO_API_IMAGE=ghcr.io/ma-pmo/ma-pmo-api:latest MA_PMO_WEB_IMAGE=ghcr.io/ma-pmo/ma-pmo-web:latest docker compose up --no-build`
 
 ---
 
@@ -53,10 +73,9 @@ Shipping: `docker save ma-pmo/api ma-pmo/web | gzip > ma-pmo-images.tar.gz` bund
 Manifests: `deploy/k8s/` (namespace → config → postgres → ollama → api → web → ingress).
 
 ```bash
-# 1) build images (push to a registry the cluster can reach, or load locally)
-docker build -t ma-pmo/api:latest .
-docker build --build-arg NEXT_PUBLIC_API_BASE=http://api.mapmo.local -t ma-pmo/web:latest apps/web
-# (kind/minikube) kind load docker-image ma-pmo/api:latest ma-pmo/web:latest
+# 1) images: the manifests use the published ghcr.io images; to use your own build instead,
+#    build, push or load it, and change `image:` in 40-api.yaml and 50-web.yaml
+#    (kind) kind load docker-image ma-pmo/api:latest ma-pmo/web:latest
 
 # 2) deploy
 kubectl apply -f deploy/k8s/
@@ -73,7 +92,7 @@ Access: add `<ingress-ip> mapmo.local api.mapmo.local` to `/etc/hosts`, then ope
 ### Notes
 - **API replicas**: with a Postgres `DB_URL` you can raise `replicas`: checkpoints live in Postgres, migrations are locked, and a lease gives each run to one process. With SQLite, always use one replica.
 - **Stopped runs**: a run whose process died shows as `interrupted` at the next API start, or can be resumed once its lease (`MA_PMO_RUN_LEASE_SEC`, default 300) has expired: `POST /runs/{id}/resume`. Finished steps are reused; messages and KPIs are not written twice, but a retried A4 or A5 step can add a second risk or report row.
-- **NEXT_PUBLIC_API_BASE**: inlined at build time. Build the web image with an API URL the browser can reach.
+- **API address for the browser**: set `MA_PMO_API_BASE` in `50-web.yaml` (default `http://api.mapmo.local`, the ingress host). `NEXT_PUBLIC_API_BASE` is only the fallback built into the image.
 - **Ollama resources**: llama3.1:8b needs ~8 GB of memory; GPU nodes recommended. For an external Ollama, skip `30-ollama.yaml` and change only `LLM_API_BASE` in the ConfigMap.
 - **Secret**: for Anthropic, fill `ma-pmo-secrets.ANTHROPIC_API_KEY` and adjust `LLM_MODEL`/`LLM_API_BASE` in the ConfigMap.
 
