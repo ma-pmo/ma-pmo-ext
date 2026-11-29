@@ -464,6 +464,31 @@ class RoleAssignment(Scoped, Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
 
 
+class RaidItem(Scoped, Base):
+    """A risk, assumption, issue or dependency a person tracks (core/raid.py, UI/UX phase 3).
+
+    `key` names where it came from: `manual:<id>` for one a person wrote, or the signal it was
+    taken from (`risk:<project>`, `blocked:<task>`, `commitment:<id>`, `tolerance:<project>`),
+    so an item found by the agents is stored only once someone acts on it."""
+
+    __tablename__ = "raid_item"
+    __table_args__ = (UniqueConstraint("workspace_id", "key", name="uq_raid_item_key"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    key: Mapped[str] = mapped_column(String)
+    kind: Mapped[str] = mapped_column(String)  # risk | assumption | issue | dependency
+    project_id: Mapped[str] = mapped_column(String, default="")
+    title: Mapped[str] = mapped_column(String)
+    detail: Mapped[str] = mapped_column(Text, default="")
+    owner: Mapped[str] = mapped_column(String, default="")
+    status: Mapped[str] = mapped_column(String, default="open")  # open | closed
+    resolution: Mapped[str] = mapped_column(Text, default="")
+    actions: Mapped[list] = mapped_column(JSON, default=list)  # commitment ids
+    created_by: Mapped[str] = mapped_column(String, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
 class Policy(Scoped, Base):
     """One version of a workspace's policy: each guardrail's mode and parameters (roadmap 10).
     The highest version is in force; with none, the built-in defaults apply (version 0)."""

@@ -11,7 +11,7 @@ the way it does. The KPI and agent console that used to open first is under **In
 
 | group | pages |
 |---|---|
-| Work | Overview, Projects, Approvals, Inbox, Decision log, Reports |
+| Work | Overview, Projects, RAID log, Approvals, Inbox, Decision log, Reports |
 | Insights | KPI & agents, Evaluation |
 | Admin | Scenarios, Workflows, Costs, Policy, Guardrail log, Roles, Integrations |
 
@@ -73,3 +73,28 @@ Opening one (`/projects?id=PROJ-31`, `GET /projects/{id}`) shows:
 The remaining-work schedule is used for float only. Its own finish date assumes one person
 works 8 hours a day on each task, so the forecast finish at the current pace stays the one
 finish date the dashboard shows.
+
+## RAID log
+
+**RAID log** (`/raid`, `GET /raid`) keeps risks, assumptions, issues and dependencies in one
+place, from two sources:
+
+| source | items |
+|---|---|
+| found by the agents, read fresh each time | the latest open risk A4 rated per project, tasks waiting for an unfinished task, missed commitments, tolerance breaches |
+| written by people (`POST /raid`) | any of the four kinds, usually the assumptions and dependencies the agents cannot see |
+
+An item found by the agents is stored (table `raid_item`, migration `0022_raid_items`) only
+once someone acts on it:
+
+- **Assign an action** (`POST /raid/{key}/actions`): an action is a commitment
+  ([REVIEW.md](REVIEW.md#commitments), kind `action`). The owner owes it to whoever assigned it
+  by a due date (default: 14 days after the as-of date), it shows in the owner's Inbox, and the
+  due-date sweep escalates it when it is missed: first to the owner, then to the Accountable
+  person.
+- **Close** (`POST /raid/{key}/close`) with a resolution.
+
+An item found earlier whose signal is gone stays in the log, marked "no longer found by the
+agents", until someone closes it. This is the flow the dashboard follows from start to end: the
+agents observe, a person decides what to do, the action is tracked and escalated, and the
+reports read what happened.

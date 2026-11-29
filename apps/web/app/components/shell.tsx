@@ -13,7 +13,7 @@ const LANGS: { code: Lang; label: string }[] = [
   { code: "ko", label: "한국어" },
 ];
 
-type Item = { href: string; key: "overview" | "projects" | "dashboard" | "scenarios" | "workflows" | "approvals" | "inbox" | "decisions" | "reports" | "evaluation" | "costs" | "integrations" | "roles" | "policy" | "guardrails"; icon: () => JSX.Element };
+type Item = { href: string; key: "overview" | "projects" | "raid" | "dashboard" | "scenarios" | "workflows" | "approvals" | "inbox" | "decisions" | "reports" | "evaluation" | "costs" | "integrations" | "roles" | "policy" | "guardrails"; icon: () => JSX.Element };
 // what a PMO works with first; then analysis; agent and platform settings last (UI/UX phase 1)
 const GROUPS: { key: "work" | "insights" | "admin"; items: Item[] }[] = [
   {
@@ -21,6 +21,7 @@ const GROUPS: { key: "work" | "insights" | "admin"; items: Item[] }[] = [
     items: [
       { href: "/", key: "overview", icon: Icon.dashboard },
       { href: "/projects", key: "projects", icon: Icon.projects },
+      { href: "/raid", key: "raid", icon: Icon.raid },
       { href: "/approvals", key: "approvals", icon: Icon.approvals },
       { href: "/inbox", key: "inbox", icon: Icon.inbox },
       { href: "/decisions", key: "decisions", icon: Icon.decisions },

@@ -43,6 +43,7 @@ from ma_pmo.api.routers import (  # noqa: E402
     policy,
     projects,
     questions,
+    raid,
     recommendations,
     reports,
     risks,
@@ -127,6 +128,7 @@ app.include_router(roles.router)
 app.include_router(policy.router)
 app.include_router(overview.router)
 app.include_router(projects.router)
+app.include_router(raid.router)
 
 
 @app.get("/health")

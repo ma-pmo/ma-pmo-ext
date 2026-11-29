@@ -52,6 +52,12 @@ const json = (body: unknown): RequestInit => ({
 export const api = {
   portfolio: (id: string) => req(`/portfolio/${encodeURIComponent(id)}`),
   overview: (scope?: string) => req(scoped(`/overview`, scope)),
+  raid: (scope?: string, status?: string) => req(scoped(`/raid${status ? `?status=${status}` : ""}`, scope)),
+  addRaid: (body: unknown) => req(`/raid`, json(body)),
+  raidAction: (key: string, body: unknown, scope?: string) =>
+    req(scoped(`/raid/${encodeURIComponent(key)}/actions`, scope), json(body)),
+  closeRaid: (key: string, body: unknown, scope?: string) =>
+    req(scoped(`/raid/${encodeURIComponent(key)}/close`, scope), json(body)),
   projects: (scope?: string) => req(scoped(`/projects`, scope)),
   project: (id: string, scope?: string) => req(scoped(`/projects/${encodeURIComponent(id)}`, scope)),
   whatIf: (id: string, task: string, days: number, scope?: string) =>

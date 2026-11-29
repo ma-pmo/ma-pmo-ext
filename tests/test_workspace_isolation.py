@@ -32,6 +32,7 @@ from ma_pmo.db.models import (
     Policy,
     Portfolio,
     Project,
+    RaidItem,
     Recommendation,
     Report,
     Resource,
@@ -130,6 +131,9 @@ def _marked_rows() -> list[Base]:
                    consequent=MARK, state="active", created_at=datetime(2026, 1, 1),
                    updated_at=datetime(2026, 1, 1)),
         RoleAssignment(kind="gate", project_id=MARK, role="A", person=MARK),
+        RaidItem(key=f"manual:{MARK}", kind="assumption", project_id=MARK, title=MARK,
+                 detail=MARK, owner=MARK, status="open", resolution="", actions=[],
+                 created_by=MARK),
         Policy(version=1, document={"guardrails": {MARK: {"mode": "off"}}}, note=MARK,
                created_by=MARK),
         GuardrailCheck(name=MARK, point="output", mode="observe", decision="allow",
@@ -161,7 +165,7 @@ def other():
         for model in (Approval, KpiEvent, AgentMessageRow, RunStep, Run, Risk, Allocation,
                       Task, Project, Resource, Portfolio, Report, KnowledgeDoc, WorkflowVersion,
                       LlmCall, Budget, Recommendation, DecisionRecord, Communication,
-                      Commitment, RoleAssignment, Policy, GuardrailCheck):
+                      Commitment, RoleAssignment, Policy, GuardrailCheck, RaidItem):
             s.execute(delete(model))
     with get_session() as s:
         s.execute(delete(Workspace).where(Workspace.id == OTHER))
