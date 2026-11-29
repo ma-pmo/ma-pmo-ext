@@ -2,7 +2,9 @@ name: Release
 
 # Publishing a GitHub Release with a version tag (e.g. v0.1.0) builds the package,
 # publishes it to PyPI via Trusted Publishing (no API token stored in GitHub),
-# and attaches the built files to that release.
+# attaches the built files to that release, and pushes the API and web images to the
+# GitHub Container Registry (ghcr.io/<owner>/ma-pmo-api, ma-pmo-web) for amd64 and arm64,
+# tagged X.Y.Z, X.Y and latest (not latest for a prerelease). The workflow's own token pushes them: no secret is stored.
 
 on:
   release:
@@ -67,3 +69,48 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$GITHUB_REF_NAME" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+
+  images:
+    needs: build  # only after the tag matched the package version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - { name: ma-pmo-api, context: ., title: MA-PMO API }
+          - { name: ma-pmo-web, context: apps/web, title: MA-PMO dashboard }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ !github.event.release.prerelease }}
+          labels: |
+            org.opencontainers.image.title=${{ matrix.title }}
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}

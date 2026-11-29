@@ -1,0 +1,8 @@
+# installed and built inside the image
+node_modules/
+.next/
+
+# local test output and env
+tests/
+.env
+*.log

@@ -1,11 +1,13 @@
 # MA-PMO full stack — shippable form (docker compose up --build)
 # default: SQLite (volume) + host Ollama. Postgres is opt-in via a profile.
+# Published images instead of a local build: set MA_PMO_API_IMAGE and MA_PMO_WEB_IMAGE
+# (e.g. ghcr.io/ma-pmo/ma-pmo-api:latest) and run `docker compose up --no-build`.
 services:
   api:
     build:
       context: .
       dockerfile: Dockerfile
-    image: ma-pmo/api:latest
+    image: ${MA_PMO_API_IMAGE:-ma-pmo/api:latest}
     ports:
       - "8000:8000"
     environment:
@@ -29,7 +31,10 @@ services:
       args:
         # API URL the browser uses (inlined at build time)
         NEXT_PUBLIC_API_BASE: ${NEXT_PUBLIC_API_BASE:-http://localhost:8000}
-    image: ma-pmo/web:latest
+    image: ${MA_PMO_WEB_IMAGE:-ma-pmo/web:latest}
+    environment:
+      # API URL the browser uses, read when the container starts (overrides the build arg)
+      MA_PMO_API_BASE: ${MA_PMO_API_BASE:-}
     ports:
       - "3000:3000"
     depends_on:

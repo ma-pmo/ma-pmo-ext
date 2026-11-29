@@ -18,7 +18,7 @@ spec:
               service:
                 name: web
                 port: { number: 3000 }
-    - host: api.mapmo.local    # API (called directly by the browser -> build web with this URL)
+    - host: api.mapmo.local    # API (called directly by the browser -> MA_PMO_API_BASE in 50-web.yaml)
       http:
         paths:
           - path: /
