@@ -53,10 +53,10 @@ export default function OverviewPage() {
 
   const a = data?.attention;
   const groups = a ? [
-    { key: "late", title: o.late, href: "/approvals", items: a.late.map((l) =>
+    { key: "late", title: o.late, href: "/projects", items: a.late.map((l) =>
       l.slack_days != null && l.slack_days < 0 ? o.lateItem(l.project_id, l.slack_days, l.deadline)
         : o.toleranceItem(l.project_id)) },
-    { key: "risks", title: o.risks, href: "/approvals", items: a.risks.map((r) => o.riskItem(r.project_id, o.sev[r.severity] ?? r.severity)) },
+    { key: "risks", title: o.risks, href: "/projects", items: a.risks.map((r) => o.riskItem(r.project_id, o.sev[r.severity] ?? r.severity)) },
     { key: "approvals", title: o.approvals, href: "/approvals", count: a.approvals.waiting,
       items: a.approvals.waiting ? [o.approvalsItem(a.approvals.waiting, a.approvals.late, a.approvals.oldest_days)] : [] },
     { key: "commitments", title: o.commitments, href: "/inbox",
@@ -122,7 +122,10 @@ export default function OverviewPage() {
                   </tr>
                   {open === p.project_id && (
                     <tr className="reason-row"><td colSpan={5}>
-                      <b>{o.why}</b>
+                      <div className="row" style={{ justifyContent: "space-between" }}>
+                        <b>{o.why}</b>
+                        <a className="tap-link" href={`/projects?id=${encodeURIComponent(p.project_id)}`}>{t.pj.openProject}</a>
+                      </div>
                       <div className="table-wrap"><table>
                         <thead><tr><th>{o.part}</th><th>{o.value}</th><th>{o.points}</th><th>{o.weight}</th><th>{o.source}</th></tr></thead>
                         <tbody>{p.health.parts.map((pt) => (

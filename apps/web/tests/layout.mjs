@@ -44,6 +44,8 @@ async function pages() {
   return [
     { name: "overview", path: "/" },
     { name: "kpi", path: "/kpi" },
+    { name: "projects", path: "/projects" },
+    { name: "project", path: "/projects?id=PROJ-31" },
     { name: "scenarios", path: "/scenarios" },
     { name: "scenario-trace", path: "/scenarios", open: "trace" },
     { name: "workflows", path: "/workflows?id=risk_escalation" },

@@ -52,6 +52,10 @@ const json = (body: unknown): RequestInit => ({
 export const api = {
   portfolio: (id: string) => req(`/portfolio/${encodeURIComponent(id)}`),
   overview: (scope?: string) => req(scoped(`/overview`, scope)),
+  projects: (scope?: string) => req(scoped(`/projects`, scope)),
+  project: (id: string, scope?: string) => req(scoped(`/projects/${encodeURIComponent(id)}`, scope)),
+  whatIf: (id: string, task: string, days: number, scope?: string) =>
+    req(scoped(`/projects/${encodeURIComponent(id)}/what-if?task=${encodeURIComponent(task)}&days=${days}`, scope)),
   kpi: (axis?: string) => req(`/kpi${axis ? `?axis=${axis}` : ""}`),
   risks: (scope?: string) => req(scoped(`/risks`, scope)),
   allocations: (scope?: string) => req(scoped(`/allocations`, scope)),
