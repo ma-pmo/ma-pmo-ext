@@ -4,7 +4,7 @@ export type Lang = "en" | "ko";
 const en = {
   appTitle: "MA-PMO Admin",
   nav: {
-    overview: "Overview", projects: "Projects", dashboard: "KPI & agents", scenarios: "Scenarios", workflows: "Workflows", approvals: "Approvals", inbox: "Inbox", decisions: "Decision log", roles: "Roles",
+    overview: "Overview", projects: "Projects", raid: "RAID log", dashboard: "KPI & agents", scenarios: "Scenarios", workflows: "Workflows", approvals: "Approvals", inbox: "Inbox", decisions: "Decision log", roles: "Roles",
     policy: "Policy", guardrails: "Guardrail log",
     evaluation: "Evaluation", costs: "Costs", integrations: "Integrations", reports: "Reports",
     groups: { work: "Work", insights: "Insights", admin: "Admin" },
@@ -20,6 +20,7 @@ const en = {
   pages: {
     overview: "Which projects need you, and why. Every score shows where it comes from.",
     projects: "Each project's health, milestones and tasks, and what a late task would do to the finish.",
+    raid: "Risks, assumptions, issues and dependencies in one place. Give each an owner and an action; actions are tracked and escalated like any commitment.",
     dashboard: "Portfolio status, KPIs and agent activity at a glance.",
     scenarios: "Run a lifecycle use case and watch the agents plan, execute, complete and report.",
     approvals: "High-risk decisions and low-confidence outputs wait here for a human.",
@@ -100,6 +101,19 @@ const en = {
     auditFooter: "Every message is stored append-only · full audit log:",
   },
 
+  rd: {
+    kinds: { risk: "Risks", assumption: "Assumptions", issue: "Issues", dependency: "Dependencies" } as Record<string, string>,
+    kind1: { risk: "Risk", assumption: "Assumption", issue: "Issue", dependency: "Dependency" } as Record<string, string>,
+    show: "Show", open: "Open", closed: "Closed", all: "All",
+    sources: { risk: "A4 risk", blocked: "blocked task", commitment: "missed commitment", tolerance: "tolerance", manual: "written" } as Record<string, string>,
+    cleared: "no longer found by the agents",
+    add: "Add an item", kind: "Kind", project: "Project", none: "–", title: "Title", detail: "Detail", owner: "Owner", save: "Add",
+    action: "Assign an action", actionText: "What will be done", due: "Due", assign: "Assign",
+    close: "Close", resolution: "Resolution", closeIt: "Close the item",
+    actions: "Actions", noActions: "No action yet.", empty: "Nothing here.",
+    states: { active: "open", conditional: "waiting", satisfied: "done", violated: "missed", expired: "expired", cancelled: "cancelled", released: "released" } as Record<string, string>,
+    escalated: (n: number) => `escalated ${n}×`,
+  },
   pj: {
     back: "All projects", openProject: "Open the project", list: "Projects", listDesc: "Lowest health first. Open a project for its milestones and tasks.",
     risk: "Open risk", approvals: "Approvals waiting", missed: "Missed commitments",
@@ -515,7 +529,7 @@ export type Messages = typeof en;
 const ko: Messages = {
   appTitle: "MA-PMO 관리자",
   nav: {
-    overview: "개요", projects: "프로젝트", dashboard: "KPI·에이전트", scenarios: "시나리오", workflows: "워크플로", approvals: "승인 큐", inbox: "받은편지함", decisions: "결정 기록", roles: "역할",
+    overview: "개요", projects: "프로젝트", raid: "RAID 로그", dashboard: "KPI·에이전트", scenarios: "시나리오", workflows: "워크플로", approvals: "승인 큐", inbox: "받은편지함", decisions: "결정 기록", roles: "역할",
     policy: "정책", guardrails: "가드레일 기록",
     evaluation: "평가", costs: "비용", integrations: "연동", reports: "보고서",
     groups: { work: "업무", insights: "분석", admin: "관리" },
@@ -531,6 +545,7 @@ const ko: Messages = {
   pages: {
     overview: "어느 프로젝트에 손이 필요한지, 왜 그런지 봅니다. 모든 점수는 어디서 왔는지 보여 줍니다.",
     projects: "프로젝트별 건전성, 마일스톤, 태스크와, 태스크가 늦어지면 완료일이 어떻게 되는지 봅니다.",
+    raid: "위험·가정·이슈·의존성을 한곳에서 봅니다. 항목마다 담당자와 조치를 정하면, 조치는 약속처럼 추적되고 기한을 넘기면 보고됩니다.",
     dashboard: "포트폴리오 상태, KPI, 에이전트 활동을 한눈에 봅니다.",
     scenarios: "생애주기 유즈케이스를 실행하고 에이전트의 계획·수행·완료·보고 과정을 봅니다.",
     approvals: "고위험 결정과 저신뢰 결과가 사람의 승인을 기다립니다.",
@@ -611,6 +626,19 @@ const ko: Messages = {
     auditFooter: "모든 메시지는 append-only 로 저장됨 · 전체 감사 로그:",
   },
 
+  rd: {
+    kinds: { risk: "위험", assumption: "가정", issue: "이슈", dependency: "의존성" } as Record<string, string>,
+    kind1: { risk: "위험", assumption: "가정", issue: "이슈", dependency: "의존성" } as Record<string, string>,
+    show: "보기", open: "열림", closed: "닫힘", all: "전체",
+    sources: { risk: "A4 위험", blocked: "막힌 태스크", commitment: "놓친 약속", tolerance: "허용 범위", manual: "직접 작성" } as Record<string, string>,
+    cleared: "에이전트가 더 이상 찾지 않음",
+    add: "항목 추가", kind: "종류", project: "프로젝트", none: "–", title: "제목", detail: "내용", owner: "담당자", save: "추가",
+    action: "조치 지정", actionText: "할 일", due: "기한", assign: "지정",
+    close: "닫기", resolution: "해결 내용", closeIt: "항목 닫기",
+    actions: "조치", noActions: "아직 조치가 없습니다.", empty: "항목이 없습니다.",
+    states: { active: "진행", conditional: "대기", satisfied: "완료", violated: "놓침", expired: "만료", cancelled: "취소", released: "해제" } as Record<string, string>,
+    escalated: (n: number) => `${n}단계 보고됨`,
+  },
   pj: {
     back: "전체 프로젝트", openProject: "프로젝트 열기", list: "프로젝트", listDesc: "건전성이 낮은 것부터 보여 줍니다. 프로젝트를 열면 마일스톤과 태스크를 봅니다.",
     risk: "열린 위험", approvals: "승인 대기", missed: "놓친 약속",

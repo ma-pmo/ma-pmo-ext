@@ -100,7 +100,7 @@ TENANT_TABLES = ("portfolio", "project", "task", "resource", "allocation", "risk
                  "run_step", "agent_message", "approval", "knowledge_doc", "kpi_event",
                  "workflow_version", "llm_call", "budget", "recommendation", "decision_record",
                  "communication", "commitment", "role_assignment",
-                 "policy", "guardrail_check")
+                 "policy", "guardrail_check", "raid_item")
 
 
 @needs_postgres

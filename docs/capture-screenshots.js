@@ -51,6 +51,7 @@ fs.mkdirSync(outDir, { recursive: true });
     await go("/projects?id=PROJ-31", lang);
     await page.locator("button", { hasText: lang === "ko" ? "계산" : "Check" }).click();
     await page.waitForTimeout(700); await shot(`project-${lang}.png`);
+    await go("/raid", lang); await shot(`raid-${lang}.png`);
     await go("/scenarios", lang); await shot(`scenarios-${lang}.png`);
     const title = lang === "ko" ? "분기 포트폴리오 통합 리뷰" : "Quarterly portfolio review";
     await page.locator(".card", { hasText: title }).locator("button").click();
