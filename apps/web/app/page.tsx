@@ -61,7 +61,7 @@ export default function OverviewPage() {
       items: a.approvals.waiting ? [o.approvalsItem(a.approvals.waiting, a.approvals.late, a.approvals.oldest_days)] : [] },
     { key: "commitments", title: o.commitments, href: "/inbox",
       items: a.commitments.map((c) => o.commitmentItem(c.project_id || "–", c.consequent, c.debtor)) },
-    { key: "resources", title: o.resources, href: "/kpi",
+    { key: "resources", title: o.resources, href: "/resources",
       items: [...a.resources.map((r) => o.resourceItem(r.project_id, r.unstaffed_pct)), ...a.overloads] },
   ] : [];
   const urgent = groups.filter((g) => g.items.length);
