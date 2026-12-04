@@ -22,6 +22,7 @@ export const Icon = {
   policy: () => <Svg><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" /></Svg>,
   guardrails: () => <Svg><path d="M4 6h16M4 12h16M4 18h10" /><path d="M18 16l2 2 3-4" /></Svg>,
   projects: () => <Svg><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" /><path d="M7 13h6M7 16h10" /></Svg>,
+  resources: () => <Svg><path d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM4 16h4v4H4z" /></Svg>,
   raid: () => <Svg><path d="M4 4h16v16H4z" /><path d="M12 4v16M4 12h16" /></Svg>,
   kpi: () => <Svg><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" /></Svg>,
   evaluation: () => <Svg><path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 5-6" /></Svg>,

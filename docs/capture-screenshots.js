@@ -46,19 +46,23 @@ fs.mkdirSync(outDir, { recursive: true });
 
   for (const lang of ["en", "ko"]) {
     await go("/", lang); await shot(`overview-${lang}.png`);
+    await go("/?view=executive", lang); await shot(`overview-executive-${lang}.png`);
+    await go("/?view=pm", lang); await shot(`overview-pm-${lang}.png`);
     await go("/kpi", lang); await shot(`dashboard-${lang}.png`);
     // one project: milestones, gates, tasks with float, and a what-if for a late task
     await go("/projects?id=PROJ-31", lang);
     await page.locator("button", { hasText: lang === "ko" ? "계산" : "Check" }).click();
     await page.waitForTimeout(700); await shot(`project-${lang}.png`);
     await go("/raid", lang); await shot(`raid-${lang}.png`);
+    await go("/resources", lang); await shot(`resources-${lang}.png`);
     await go("/scenarios", lang); await shot(`scenarios-${lang}.png`);
     const title = lang === "ko" ? "분기 포트폴리오 통합 리뷰" : "Quarterly portfolio review";
     await page.locator(".card", { hasText: title }).locator("button").click();
     await page.waitForSelector(lang === "ko" ? "text=인사이트 —" : "text=Insight —");
     await page.waitForTimeout(900); await shot(`scenario-trace-${lang}.png`);
     await go("/approvals", lang); await shot(`approvals-${lang}.png`);
-    await top(page.locator("tr:has(+ tr + tr.rv-row)"));  // the item, its reason row, the review await shot(`review-${lang}.png`);
+    // the item, its reason row, the review
+    await top(page.locator("tr:has(+ tr + tr.rv-row)")); await shot(`review-${lang}.png`);
     // the seed's third weekly status report in this language: it has changes to show
     const weekly = (await (await fetch(`${API}/reports?kind=status&limit=100`)).json())
       .find((r) => r.language === lang && r.as_of === "2026-02-16");
@@ -125,6 +129,7 @@ fs.mkdirSync(outDir, { recursive: true });
     await nav("Reports", 700);
     await p.locator("button", { hasText: "Executive briefing" }).click();
     await p.waitForTimeout(1800); await snap(14);
+    await nav("Resource load", 700); await snap(12);
     await nav("Costs", 700); await snap(12);
     await nav("Evaluation", 700); await snap(14);
     await p.locator(".topbar button", { hasText: "한국어" }).click();

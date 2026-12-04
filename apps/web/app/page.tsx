@@ -7,6 +7,7 @@ import { useI18n } from "./lib/i18n";
 import { usePlace } from "./lib/place";
 import { Card, PageHeader, ErrorCard } from "./components/shell";
 import { Icon } from "./components/icons";
+import { AdminView, ExecutiveView, PmView, ViewSwitch, useView } from "./components/role-views";
 
 type Part = { key: string; value: any; points: number; weight: number; source: string };
 type Project = {
@@ -45,6 +46,7 @@ export default function OverviewPage() {
   const [data, setData] = useState<Overview | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [err, setErr] = useState("");
+  const [view, setView] = useView();
 
   const load = async () => {
     try { setData(await api.overview(scope)); setErr(""); } catch (e) { setErr(errorText(e)); }
@@ -61,7 +63,7 @@ export default function OverviewPage() {
       items: a.approvals.waiting ? [o.approvalsItem(a.approvals.waiting, a.approvals.late, a.approvals.oldest_days)] : [] },
     { key: "commitments", title: o.commitments, href: "/inbox",
       items: a.commitments.map((c) => o.commitmentItem(c.project_id || "–", c.consequent, c.debtor)) },
-    { key: "resources", title: o.resources, href: "/kpi",
+    { key: "resources", title: o.resources, href: "/resources",
       items: [...a.resources.map((r) => o.resourceItem(r.project_id, r.unstaffed_pct)), ...a.overloads] },
   ] : [];
   const urgent = groups.filter((g) => g.items.length);
@@ -70,6 +72,7 @@ export default function OverviewPage() {
     <div className="stack">
       <PageHeader title={t.nav.overview} desc={t.pages.overview}
         actions={<button className="ghost" onClick={load}><Icon.refresh />{t.common2.refresh}</button>} />
+      <ViewSwitch view={view} onChange={setView} />
       {err && <ErrorCard label={t.common.apiError}>{err}</ErrorCard>}
 
       {/* one compact row, so what needs attention stays on a phone's first screen */}
@@ -84,6 +87,10 @@ export default function OverviewPage() {
           ))}
       </div>
 
+      {view === "executive" && <ExecutiveView data={data} />}
+      {view === "pm" && <PmView data={data} />}
+      {view === "admin" && <AdminView data={data} />}
+      {view === "pmo" && <>
       <Card title={o.attention} desc={o.attentionDesc}>
         {data && !urgent.length && <div className="insight ok">{o.nothing}</div>}
         <div className="grid cols-2">
@@ -146,6 +153,7 @@ export default function OverviewPage() {
       </Card>
 
       <Card title={o.method}><p className="muted" style={{ margin: 0 }}>{o.methodText}</p></Card>
+      </>}
     </div>
   );
 }

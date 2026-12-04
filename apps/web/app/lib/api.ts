@@ -70,6 +70,7 @@ export const api = {
     req(scoped(`/projects/${encodeURIComponent(id)}/what-if?task=${encodeURIComponent(task)}&days=${days}`, scope)),
   kpi: (axis?: string) => req(`/kpi${axis ? `?axis=${axis}` : ""}`),
   risks: (scope?: string) => req(scoped(`/risks`, scope)),
+  resourceLoad: (scope?: string) => req(scoped(`/resources/load`, scope)),
   allocations: (scope?: string) => req(scoped(`/allocations`, scope)),
   messages: (limit = 15) => req(`/messages?limit=${limit}`),
   plan: (scope?: string) => req(scoped(`/plan`, scope), { method: "POST" }),

@@ -1,5 +1,5 @@
 """Sample history for the README screenshots: runs, LLM spend, budgets, recommendations, reports,
-roles, commitments, a question, tolerances and guardrail results.
+roles, commitments, a question, tolerances, guardrail results and another portfolio's bookings.
 
 The screenshots of the Costs page and the workflow views need some history, and the demo data
 has none (without an API key nothing is spent). This script makes it with a stand-in provider:
@@ -95,6 +95,22 @@ def _governance() -> None:
     safety.guard_input("Vendor contact: kim.minsu@example.co.kr, 010-1234-5678", "LLM call by A4")
 
 
+def other_portfolio() -> None:
+    """The resource heatmap: an operations portfolio books R-03 (the data engineer) for three
+    weeks after A3 planned this one, so those weeks go past 100% until A3 runs again."""
+    from ma_pmo.db.models import Allocation, Portfolio, Project
+    from ma_pmo.db.session import get_session
+
+    with get_session() as s:
+        s.merge(Portfolio(id="PORTFOLIO#OPS", name="Operations support", period="2026-Q1",
+                          plan_start="2026-W03"))
+        s.merge(Project(id="OPS-7", portfolio_id="PORTFOLIO#OPS", skill="data",
+                        status="green"))
+        s.flush()
+        for week in ("2026-W05", "2026-W06", "2026-W07"):
+            s.add(Allocation(project_id="OPS-7", resource_id="R-03", week=week, hours=12.0))
+
+
 def main() -> None:
     llm.litellm.completion = completion
     if not workspaces.exists("research"):
@@ -113,6 +129,7 @@ def main() -> None:
     replay.decide(approved["id"], "approved", "approver")
     replay.replay("executive_briefing", "A4", repeat=3, by="operator")
     governance()
+    other_portfolio()
 
     # three weekly status reports up to the as-of date the screenshots use, with nothing moving
     # in between, so the latest one has something to say since the last report
