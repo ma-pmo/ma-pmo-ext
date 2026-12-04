@@ -476,3 +476,5 @@ td.wrap { white-space: normal; min-width: 220px; }
 .hm-foot { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
 .hm-legend { gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
 .hm-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--border); }
+.view-switch { gap: 6px; flex-wrap: wrap; }
+.view-switch button { min-height: 36px; }
