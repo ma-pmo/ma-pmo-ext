@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- **Resource load** (UI/UX phase 4, [docs/OVERVIEW.md](docs/OVERVIEW.md#resource-load)): a heatmap of each person's load by week over A3's 12 weeks: this portfolio's allocation, other portfolios' bookings and calendar time, against weekly capacity. A cell shows what fills it. Over 100% means hours were taken after A3 planned, and "Run A3 again" moves this portfolio's work. Work nobody could take is listed with the reason. `GET /resources/load`. The demo seed books R-03 in a second portfolio so the screenshots show an overload.
+- **First screens by role** (UI/UX phase 4, [docs/OVERVIEW.md](docs/OVERVIEW.md#first-screens-by-role)): the overview opens as the executive's, the PMO's (default), a project manager's or an administrator's screen, kept per browser and linkable as `/?view=`. Built from existing endpoints only.
+
+### Fixed
+- The screenshot script did not retake `review-*.png` since 0.10.0: the call sat behind a comment.
+
 ## [0.11.0] - 2026-11-29
 
 The dashboard now opens on the work a PMO handles: an overview of what needs attention, projects with their milestones, and a RAID log whose actions are tracked as commitments. Each release also publishes Docker images. The causal and trust evaluations ran, and neither changed advice or confidence, because their effects did not pass the checks set in advance.
@@ -276,6 +283,10 @@ First public release.
 ## 변경 내역 (한국어)
 
 ### [Unreleased]
+
+- 추가: **인력 부하**(UI/UX 4단계, [docs/OVERVIEW.ko.md](docs/OVERVIEW.ko.md#인력-부하)). A3의 12주 동안 사람마다 주별 부하를 보여 주는 히트맵입니다. 이 포트폴리오의 배정, 다른 포트폴리오가 잡은 시간, 일정표 시간을 주당 가용 시간과 비교합니다. 칸을 누르면 무엇으로 찼는지 보입니다. 100%를 넘으면 A3가 계획한 뒤에 시간이 빠진 것이고, "A3 다시 돌리기"로 이 포트폴리오의 일을 옮깁니다. 아무도 맡지 못한 일은 이유와 함께 보여 줍니다. `GET /resources/load`. 데모 시드는 R-03을 두 번째 포트폴리오에도 잡아 두어, 스크린샷에 초과가 보입니다.
+- 추가: **역할별 첫 화면**(UI/UX 4단계, [docs/OVERVIEW.ko.md](docs/OVERVIEW.ko.md#역할별-첫-화면)). 개요를 경영진, PMO(기본), PM, 관리자 화면으로 엽니다. 고른 것은 브라우저에 남고 `/?view=`로 링크할 수 있습니다. 이미 있는 엔드포인트만 씁니다.
+- 수정: 스크린샷 스크립트가 0.10.0부터 `review-*.png`를 다시 찍지 않았습니다. 호출이 주석 뒤에 붙어 있었습니다.
 
 ### [0.11.0] - 2026-11-29
 

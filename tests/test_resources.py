@@ -37,7 +37,9 @@ def test_the_cells_add_up_to_what_a3_allocated():
     got = resources.load(DEFAULT_SCOPE)
     assert len(got["weeks"]) == 12
     with get_session() as s:
-        planned = sum(a.hours for a in s.scalars(select(Allocation)))
+        ours = set(s.scalars(select(Project.id).where(Project.portfolio_id == DEFAULT_SCOPE)))
+        planned = sum(a.hours for a in s.scalars(select(Allocation).where(
+            Allocation.project_id.in_(ours), Allocation.week.in_(got["weeks"]))))
     assert sum(r["hours_here"] for r in got["resources"]) == pytest.approx(planned)
     # A3 fills only free hours, so this portfolio alone never goes past 100%
     assert all(c["pct"] <= 100 for r in got["resources"] for c in r["cells"])

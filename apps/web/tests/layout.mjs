@@ -43,10 +43,14 @@ async function pages() {
   const run = runs[0]?.run_id;
   return [
     { name: "overview", path: "/" },
+    { name: "overview-executive", path: "/?view=executive" },
+    { name: "overview-pm", path: "/?view=pm" },
+    { name: "overview-admin", path: "/?view=admin" },
     { name: "kpi", path: "/kpi" },
     { name: "projects", path: "/projects" },
     { name: "project", path: "/projects?id=PROJ-31" },
     { name: "raid", path: "/raid" },
+    { name: "resources", path: "/resources" },
     { name: "scenarios", path: "/scenarios" },
     { name: "scenario-trace", path: "/scenarios", open: "trace" },
     { name: "workflows", path: "/workflows?id=risk_escalation" },

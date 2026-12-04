@@ -7,11 +7,24 @@ questions: which projects need attention, what is waiting on people, and why eac
 the way it does. The KPI and agent console that used to open first is under **Insights → KPI
 & agents** (`/kpi`).
 
+## First screens by role
+
+Above the counts, four buttons pick whose first screen the overview shows. The choice is kept
+in the browser, and `/?view=executive|pmo|pm|admin` links to one. Every view reads endpoints
+that already exist; none adds data of its own.
+
+| view | shows |
+|---|---|
+| Executive | decisions waiting (approvals, high risks, missed commitments), projects forecast past their deadline, AI cost this month against the budget |
+| PMO (default) | the full overview below: what needs attention and every project's health |
+| Project manager | one project (picked and remembered): health, milestones, its open RAID items and their actions |
+| Administrator | version, sign-in mode, the stop switch, tracing and calendar; guardrail checks that took effect and those only observed; AI cost; integrations active; approvals waiting |
+
 ## The menu
 
 | group | pages |
 |---|---|
-| Work | Overview, Projects, RAID log, Approvals, Inbox, Decision log, Reports |
+| Work | Overview, Projects, RAID log, Resource load, Approvals, Inbox, Decision log, Reports |
 | Insights | KPI & agents, Evaluation |
 | Admin | Scenarios, Workflows, Costs, Policy, Guardrail log, Roles, Integrations |
 
@@ -73,6 +86,24 @@ Opening one (`/projects?id=PROJ-31`, `GET /projects/{id}`) shows:
 The remaining-work schedule is used for float only. Its own finish date assumes one person
 works 8 hours a day on each task, so the forecast finish at the current pace stays the one
 finish date the dashboard shows.
+
+## Resource load
+
+**Resource load** (`/resources`, `GET /resources/load?scope=`) is a heatmap of each person's
+load by week over A3's 12-week horizon. A cell adds up:
+
+| part | from |
+|---|---|
+| this portfolio | A3's stored allocation for the portfolio's projects |
+| other portfolios | allocations stored for any other project |
+| calendar | busy hours from the person's calendar (`MA_PMO_CALENDAR_DIR`), when one is set |
+
+and divides by the person's weekly capacity. Bands: over (> 100%), full (90-100%), busy
+(50-89%), light (1-49%), free (0%). Pick a cell to see which projects fill it. A3 fills only
+free hours, so this portfolio alone never passes 100%; over 100% means another portfolio or
+the calendar took hours after A3 last planned. **Run A3 again** (`POST /allocate`) moves this
+portfolio's work around them. Work A3 could not give to anyone is listed apart, with the
+reason (nobody has the skill, or not enough hours in 12 weeks).
 
 ## RAID log
 
