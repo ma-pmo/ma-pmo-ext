@@ -364,6 +364,16 @@ def _cmd_benchmark(ns: argparse.Namespace) -> int:
                 json.dump(result, f, indent=1, default=str)
         print(trust.to_markdown(result))
         return 0
+    if ns.action == "policy":
+        from ma_pmo.benchmark import policy
+        from ma_pmo.benchmark.replay import ReplayTracker
+
+        result = policy.evaluate(ReplayTracker.load(ns.data))
+        if ns.out:
+            with open(ns.out, "w", encoding="utf-8") as f:
+                json.dump(result, f, indent=1, default=str)
+        print(policy.to_markdown(result))
+        return 0
     if ns.action == "replay":
         from ma_pmo.benchmark.replay import ReplayTracker
 
@@ -597,7 +607,7 @@ def main(argv: list[str] | None = None) -> int:
 
     bench = sub.add_parser(
         "benchmark", help='benchmark on public Jira history: coverage | prepare | replay | run | '
-                          'calibrate | trust | causal '
+                          'calibrate | trust | causal | policy '
                           '(needs "ma-pmo[benchmark]")'
     )
     bsub = bench.add_subparsers(dest="action", required=True)
@@ -633,6 +643,10 @@ def main(argv: list[str] | None = None) -> int:
                                          "(docs/TRUST-EVAL.md)")
     b_tr.add_argument("data", help="a folder written by prepare")
     b_tr.add_argument("--out", help="also write the JSON to this file")
+    b_po = bsub.add_parser("policy", help="A4's review policy: fixed, reacting, or updated "
+                                          "after a check (docs/POLICY-EVAL.md)")
+    b_po.add_argument("data", help="a folder written by prepare")
+    b_po.add_argument("--out", help="also write the JSON to this file")
     b_rep = bsub.add_parser("replay", help="show what the tracker showed for a release at T")
     b_rep.add_argument("data", help="a folder written by prepare")
     b_rep.add_argument("release", nargs="?",
