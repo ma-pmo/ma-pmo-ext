@@ -87,3 +87,55 @@ evaluation ([TRUST-EVAL.md](TRUST-EVAL.md)) and the causal evaluation. Those sho
 releases slip more than the training ones, and that updating per organisation with little prior
 (5 issues) made per-organisation calibration worse. Both point in the directions tested here, so
 a pass on this data is weaker evidence than a pass on new data would be.
+
+## Results (first run, 2026-12-05)
+
+Reproduced with the command above on the benchmark replay. The trust evaluation was rerun first
+on the same data and gave the same numbers as before (per-organisation ECE 0.1231 → 0.1268), so
+the data matches the earlier evaluations.
+
+**14 days before release** (main): 41,648 test issues, 711 releases, 10 organisations,
+50 checkpoints, no leakage.
+
+| arm | Brier | ECE | ECE/org | committed | wrong | to people | months over α | changes |
+|---|---:|---:|---:|---:|---:|---:|---|---:|
+| A. fixed | 0.1333 | 0.071 | 0.1231 | 0 | – | 100% | 0 of 0 | 0 |
+| B. react | 0.1285 | 0.023 | 0.1454 | 24,558 | 11.3% | 41.0% | 9 of 34 | 50 |
+| C. governed | 0.1321 | 0.062 | 0.1228 | 0 | – | 100% | 0 of 0 | 21 |
+
+Brier C − A, 95%: [−0.0015, −0.0008].
+
+**28 days before release:** 46,216 issues, 729 releases, 56 checkpoints, no leakage. A 0.1614 /
+B 0.1587 / C 0.1605 Brier; B committed 9,339 alerts, 14.8% wrong, and went over α in 8 of 14
+months; A and C committed nothing; C − A [−0.0012, −0.0007].
+
+| criterion | result |
+|---|---|
+| C1 constraint | **fail**: C committed no alert, so there is no wrong rate to hold under 15% |
+| C2 month by month | pass (0 months over for both, because neither committed) |
+| C3 quality | pass: the interval is below 0 |
+| C4 people's workload | pass only as a tie: both send every alert to a person |
+| leakage | pass |
+| H2 react breaks more | pass: 9 months over against 0 |
+
+**Decision: C is not adopted. The fixed table stays.** No runtime proposal feature follows from
+this run.
+
+What happened:
+
+- **Neither A nor C ever commits.** With three kinds of evidence, the highest slip rate in any
+  fitted table is about 0.83 (stalled). That leaves about 17% wrong at best, above α, so the
+  risk-controlled threshold is "nobody" every time. The guarantee does what it should: it refuses
+  to commit when it cannot keep the constraint. It also means the policy cannot reduce reviews
+  at α = 0.15 with this table.
+- **C changes the table 21 times out of 50 checks** and improves calibration slightly and
+  reliably (Brier interval below 0; per-organisation ECE 0.1231 → 0.1228). The candidates moved
+  little (stalled 0.818 → 0.838 over four years), so most rejections are "Brier not lower".
+- **B removes most reviews but breaks the constraint.** It sends 41% of alerts to people
+  instead of 100%, and its overall wrong rate (11.3%) is under α, but it is over α in 9 of the
+  34 months it committed enough to count (8 of 14 at 28 days). Its per-organisation ECE is the
+  worst of the three (0.1454). This is the failure the second hypothesis expected.
+
+What this does not show: that a governed update cannot reduce reviews. It shows that with a
+three-kind table and α = 0.15 no fixed-period table can, so the gain would have to come from a
+richer score (A4's features) or a looser α chosen by the approver, each a new pre-registered run.

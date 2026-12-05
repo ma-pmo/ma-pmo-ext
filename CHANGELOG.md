@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- **Policy update evaluation** ([docs/POLICY-EVAL.md](docs/POLICY-EVAL.md)), `ma-pmo benchmark policy`: a fixed review policy, one that reacts to the last 90 days, and one updated only after a pre-set check, on the public Jira benchmark. Criteria were committed before the run. Result: the governed update improves calibration slightly but commits no alert at α = 0.15, like the fixed one, so it is not adopted; the reacting one sends 41% of alerts to people instead of 100% but goes over α in 9 of 34 months.
+
 ## [0.12.0] - 2026-12-05
 
 The dashboard shows who is overloaded and opens on a screen for each role. A heatmap shows each person's load by week, across portfolios and the calendar, and the overview opens as the executive's, the PMO's, a project manager's or an administrator's screen.
@@ -289,6 +292,8 @@ First public release.
 ## 변경 내역 (한국어)
 
 ### [Unreleased]
+
+- 추가: **정책 갱신 평가**([docs/POLICY-EVAL.ko.md](docs/POLICY-EVAL.ko.md)), `ma-pmo benchmark policy`. 고정 검토 정책, 최근 90일에 바로 반응하는 정책, 미리 정한 점검을 통과할 때만 바꾸는 정책을 공개 Jira 벤치마크에서 비교합니다. 기준은 실행 전에 커밋했습니다. 결과: 점검 후 갱신은 보정을 조금 개선하지만 고정 정책처럼 α = 0.15에서 경보를 하나도 확정하지 못해 채택하지 않습니다. 반응하는 정책은 사람에게 가는 경보를 100%에서 41%로 줄이지만 34달 중 9달 α를 넘습니다.
 
 ### [0.12.0] - 2026-12-05
 
