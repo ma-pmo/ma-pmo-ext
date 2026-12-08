@@ -87,6 +87,8 @@ class Settings(BaseSettings):
     api_keys: str = Field(default="", alias="MA_PMO_API_KEYS")
     # custom mode: "package.module:factory" returning an object with authenticate(request)
     authenticator: str = Field(default="", alias="MA_PMO_AUTHENTICATOR")
+    # a public demo: every caller can read, nobody can change anything (docs/AUTH.md)
+    read_only: bool = Field(default=False, alias="MA_PMO_READ_ONLY")
 
     # observability
     otel_enabled: bool = Field(default=False, alias="OTEL_ENABLED")

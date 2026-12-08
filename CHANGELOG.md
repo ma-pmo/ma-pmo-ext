@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- **Public read-only demo** ([deploy/demo](deploy/demo/README.md)), linked under the README tagline: a static Hugging Face Space recorded from the read-only demo (`deploy/demo/static`: every page in both languages, answered from `snapshot.json`), and the same demo as one container with the API and the dashboard for any container host, on demo data, with no LLM or key. `MA_PMO_READ_ONLY=true` makes every caller a viewer and refuses every change with 403 ([docs/AUTH.md](docs/AUTH.md#read-only-demo)); the dashboard shows a "Read-only demo" badge. The dashboard runs there as a static export (`MA_PMO_STATIC_EXPORT=1`) served by Python with the API under `/api`, so no Next.js server is exposed.
 - **Policy update evaluation** ([docs/POLICY-EVAL.md](docs/POLICY-EVAL.md)), `ma-pmo benchmark policy`: a fixed review policy, one that reacts to the last 90 days, and one updated only after a pre-set check, on the public Jira benchmark. Criteria were committed before the run. Result: the governed update improves calibration slightly but commits no alert at α = 0.15, like the fixed one, so it is not adopted; the reacting one sends 41% of alerts to people instead of 100% but goes over α in 9 of 34 months.
 
 ### Changed
@@ -301,12 +302,12 @@ First public release.
 
 ### [Unreleased]
 
+- 추가: **공개 읽기 전용 데모**([deploy/demo](deploy/demo/README.ko.md)), README 소개 문구 아래에 링크했습니다. Hugging Face 정적 Space는 읽기 전용 데모에서 녹화한 응답(`deploy/demo/static`, 모든 페이지를 두 언어로, `snapshot.json`)으로 돌고, 같은 데모를 API와 대시보드를 담은 컨테이너 하나로도 돌릴 수 있습니다. 데모 데이터로 돌며 LLM도 키도 쓰지 않습니다. `MA_PMO_READ_ONLY=true`는 모든 호출자를 viewer로 만들고 바꾸는 요청을 모두 403으로 거부합니다([docs/AUTH.ko.md](docs/AUTH.ko.md#읽기-전용-데모)). 대시보드에는 "읽기 전용 데모" 배지가 뜹니다. 데모의 대시보드는 정적 파일(`MA_PMO_STATIC_EXPORT=1`)로 빌드해 Python이 API(`/api`)와 함께 내주므로, Next.js 서버가 노출되지 않습니다.
+- 추가: **정책 갱신 평가**([docs/POLICY-EVAL.ko.md](docs/POLICY-EVAL.ko.md)), `ma-pmo benchmark policy`. 고정 검토 정책, 최근 90일에 바로 반응하는 정책, 미리 정한 점검을 통과할 때만 바꾸는 정책을 공개 Jira 벤치마크에서 비교합니다. 기준은 실행 전에 커밋했습니다. 결과: 점검 후 갱신은 보정을 조금 개선하지만 고정 정책처럼 α = 0.15에서 경보를 하나도 확정하지 못해 채택하지 않습니다. 반응하는 정책은 사람에게 가는 경보를 100%에서 41%로 줄이지만 34달 중 9달 α를 넘습니다.
 - 변경: 의존성 업데이트. litellm 1.100.4, aiohttp 3.14.4, multidict 6.9.1, urllib3 2.8.0, mako 1.4.2, certifi 2026.10.18, filelock 4.3.0, langgraph-checkpoint-sqlite 3.1.2. 대시보드는 playwright-core 1.65.1, nanoid 3.3.20, source-map-js 1.3.0, 그리고 override로 postcss 8.5.34(Next 14가 8.4.31로 고정). 릴리스 워크플로는 최신 docker/* 액션을 씁니다(setup-qemu v4, setup-buildx v4, login v4, metadata v6, build-push v7). Next는 14.2.35에 머뭅니다. 수정된 버전은 15.5.29 이상이라 따로 옮겨야 합니다.
 - 수정: **처음 실행**(사용자 피드백). uv가 있으면 `make db-init`, `make api`, `make test`, `make lint`가 `make dev`가 설치한 환경에서 돕니다(`uv run`). 모듈이 없다는 오류가 나지 않습니다. `.python-version`으로 CI와 이미지처럼 3.11을 고정했습니다. 그렇지 않으면 uv가 가장 새 Python을 골랐고, 의존성(`fastuuid`)의 휠이 없어 `make dev`가 실패했습니다. `make dev`는 다음 단계로 `make db-init`과 `make api`를 안내하고 API 키가 필요 없다고 알립니다. `.env.example`에서 자리표시 Anthropic 키를 뺐습니다. 이 키 때문에 에이전트 호출마다 Anthropic에 요청이 갔다가 거절됐습니다.
 - 수정: **Docker Compose**가 공개 이미지로 오프라인 실행됩니다. `docker compose up`은 `ghcr.io/ma-pmo/ma-pmo-api`와 `-web`을 받고 모델을 정하지 않아, 없는 Ollama를 기다리지 않습니다. `LLM_MODEL`이 비어 있으면 오프라인이며 제공자를 부르지 않습니다. 소스 빌드는 `docker-compose.build.yml`로 옮겼습니다.
 - Dependabot이 보안 업데이트(pip, npm)와 GitHub Actions 업데이트를 각각 PR 하나로 묶습니다.
-
-- 추가: **정책 갱신 평가**([docs/POLICY-EVAL.ko.md](docs/POLICY-EVAL.ko.md)), `ma-pmo benchmark policy`. 고정 검토 정책, 최근 90일에 바로 반응하는 정책, 미리 정한 점검을 통과할 때만 바꾸는 정책을 공개 Jira 벤치마크에서 비교합니다. 기준은 실행 전에 커밋했습니다. 결과: 점검 후 갱신은 보정을 조금 개선하지만 고정 정책처럼 α = 0.15에서 경보를 하나도 확정하지 못해 채택하지 않습니다. 반응하는 정책은 사람에게 가는 경보를 100%에서 41%로 줄이지만 34달 중 9달 α를 넘습니다.
 
 ### [0.12.0] - 2026-12-05
 

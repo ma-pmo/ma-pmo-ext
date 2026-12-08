@@ -16,6 +16,15 @@ install. Before anyone else can reach the API — especially the approval endpoi
 A misconfigured mode stops the API at startup with a clear error, instead of running open by
 accident.
 
+## Read-only demo
+
+`MA_PMO_READ_ONLY=true` turns any mode into a public demo: every caller is a `viewer`, even with
+an admin key, and every request that would change something (approvals, agent and scenario
+runs, the stop switch, policy, budgets, roles, RAID edits, workflow drafts, webhooks) answers
+`403`. `POST /templates/validate` and `POST /workflows/validate` stay open because they store
+nothing. `/system` and `/auth/whoami` report `read_only`, and the dashboard shows a
+**Read-only demo** badge. The public demo runs this way: [deploy/demo](../deploy/demo/README.md).
+
 ## Roles
 
 | Role | Can |

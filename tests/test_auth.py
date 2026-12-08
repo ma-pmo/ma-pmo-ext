@@ -75,7 +75,7 @@ def test_api_key_roles():
                        headers={"X-API-Key": APPROVER}).status_code == 403
     me = client.get("/auth/whoami", headers={"X-API-Key": ADMIN}).json()
     assert me == {"subject": "root", "roles": ["admin"], "workspace": "default",
-                  "auth_enabled": True}
+                  "auth_enabled": True, "read_only": False}
 
 
 def test_approver_is_the_authenticated_user():
@@ -142,7 +142,7 @@ def test_route_policy():
 def test_system_status_lists_features_without_secrets():
     body = TestClient(default_app).get("/system").json()
     assert set(body) == {"version", "auth", "tracing", "retriever", "calendar", "mcp",
-                         "hitl_threshold"}
+                         "hitl_threshold", "read_only"}
     assert body["auth"] == {"mode": "off"} and body["retriever"]["mode"] == "lexical"
     assert "key" not in str(body).lower()
 

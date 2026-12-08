@@ -83,7 +83,8 @@ app = FastAPI(title="MA-PMO API", version=__version__, lifespan=lifespan)
 
 # Added first so it runs inside the language and CORS middleware: auth errors are translated
 # and still carry CORS headers. Misconfigured auth fails here, at startup, not per request.
-app.add_middleware(AuthMiddleware, authenticator=build_authenticator(get_settings()))
+app.add_middleware(AuthMiddleware, authenticator=build_authenticator(get_settings()),
+                   read_only=get_settings().read_only)
 
 
 @app.middleware("http")
@@ -164,6 +165,7 @@ def system_status() -> dict:
     return {
         "version": __version__,
         "auth": {"mode": s.auth_mode.strip().lower() or "off"},
+        "read_only": s.read_only,
         "tracing": {"enabled": tracing._tracer is not None,
                     "exporter": "otlp" if tracing._global_mode == "otlp" else
                     "console" if tracing._tracer is not None else None},
@@ -180,7 +182,8 @@ def system_status() -> dict:
 def whoami(principal: CurrentPrincipal) -> dict:
     """Who the API thinks you are, and with which roles in this workspace."""
     return {"subject": principal.subject, "roles": sorted(principal.roles),
-            "workspace": workspace.current(), "auth_enabled": principal is not ANONYMOUS}
+            "workspace": workspace.current(), "auth_enabled": principal is not ANONYMOUS,
+            "read_only": get_settings().read_only}
 
 
 @app.get("/portfolio/{portfolio_id}")

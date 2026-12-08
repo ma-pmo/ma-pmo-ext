@@ -101,6 +101,11 @@ Access: add `<ingress-ip> mapmo.local api.mapmo.local` to `/etc/hosts`, then ope
 
 ---
 
+## Public read-only demo
+
+One container with the API and the dashboard, read-only, on a Hugging Face Space:
+[deploy/demo](demo/README.md).
+
 ## Upgrading
 
 Back up the database, install the new version, then run `ma-pmo db upgrade` (`ma-pmo db status`

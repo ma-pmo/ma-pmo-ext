@@ -53,3 +53,6 @@ layout.db
 apps/web/layout-report.json
 api.log
 web.log
+
+# static demo build (deploy/demo/static/build.sh)
+deploy/demo/static/out/
