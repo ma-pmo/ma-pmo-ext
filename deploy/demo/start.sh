@@ -1,10 +1,7 @@
-#!/bin/bash
-# Public demo: seed the demo portfolio, start the API on localhost only, then the dashboard
-# on $PORT. The dashboard passes /api/* to the API (app/api/[...path]/route.ts). If either
-# process stops, the container stops, so the host restarts it with fresh demo data.
+#!/bin/sh
+# Public demo: seed the demo portfolio, then serve the dashboard's static files and the API
+# on $PORT (serve.py). Every start brings the demo data back to where it began.
 set -e
 python -m ma_pmo.db.init
-uvicorn ma_pmo.api.main:app --host 127.0.0.1 --port 8000 &
-node web/server.js &
-wait -n
-exit 1
+# behind the host's HTTPS proxy: keep https in redirects such as /projects -> /projects/
+exec uvicorn serve:app --host 0.0.0.0 --port "${PORT:-7860}" --proxy-headers --forwarded-allow-ips "*"

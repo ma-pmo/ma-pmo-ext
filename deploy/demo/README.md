@@ -24,10 +24,13 @@ always brings the demo back to where it began.
 ## How it is built
 
 [`Dockerfile`](Dockerfile) clones the repository at `MA_PMO_REF` (default `main`), builds the
-dashboard, installs the API, and starts both with [`start.sh`](start.sh): the API on
-`127.0.0.1:8000`, the dashboard on `$PORT` (7860). The dashboard passes `/api/*` to the API
-(`MA_PMO_API_PROXY`, [apps/web/app/api/[...path]/route.ts](../../apps/web/app/api/%5B...path%5D/route.ts)),
-so the browser talks to one address and the API needs no public port or CORS.
+dashboard as a **static export** (`MA_PMO_STATIC_EXPORT=1`: plain HTML and JavaScript, no Next.js
+server), installs the API, and [`start.sh`](start.sh) runs [`serve.py`](serve.py) on `$PORT`
+(7860). `serve.py` serves the pages and sends `/api/*` to the API with the prefix taken off, so
+the API sees its usual paths and role checks, and the browser talks to one address.
+
+No Next.js server faces the internet, so Next.js server advisories (the image optimizer, server
+components, middleware) do not reach the demo. `/_next/image` answers 404.
 
 Try it locally from your checkout:
 
@@ -36,7 +39,7 @@ docker build -f deploy/demo/Dockerfile --build-context source=. -t ma-pmo/demo .
 docker run --rm -p 7860:7860 ma-pmo/demo     # http://localhost:7860
 ```
 
-About 400 MB of memory. Any host that runs one container works.
+About 350 MB of memory. Any host that runs one container works.
 
 ## Hugging Face Space
 

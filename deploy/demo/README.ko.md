@@ -22,10 +22,14 @@ API와 대시보드를 컨테이너 하나에 담았고, 가상의 데모 데이
 
 ## 만드는 방식
 
-[`Dockerfile`](Dockerfile)이 저장소를 `MA_PMO_REF`(기본 `main`)에서 내려받아 대시보드를 빌드하고 API를
-설치한 뒤 [`start.sh`](start.sh)로 둘 다 띄웁니다. API는 `127.0.0.1:8000`, 대시보드는 `$PORT`(7860)에서
-돕니다. 대시보드가 `/api/*`를 API로 넘겨 주므로(`MA_PMO_API_PROXY`) 브라우저는 주소 하나만 쓰고, API는
-공개 포트도 CORS도 필요 없습니다.
+[`Dockerfile`](Dockerfile)이 저장소를 `MA_PMO_REF`(기본 `main`)에서 내려받아 대시보드를 **정적 파일**로
+빌드하고(`MA_PMO_STATIC_EXPORT=1`: HTML과 JavaScript만, Next.js 서버 없음) API를 설치합니다.
+[`start.sh`](start.sh)가 [`serve.py`](serve.py)를 `$PORT`(7860)에서 띄웁니다. `serve.py`는 페이지를 내주고
+`/api/*`는 앞의 `/api`를 떼고 API로 넘깁니다. 그래서 API는 평소와 같은 경로와 역할 검사를 쓰고, 브라우저는
+주소 하나만 씁니다.
+
+인터넷에 노출되는 Next.js 서버가 없으므로 Next.js 서버 쪽 보안 권고(이미지 최적화, 서버 컴포넌트,
+미들웨어)가 데모에는 닿지 않습니다. `/_next/image`는 404입니다.
 
 내 체크아웃으로 직접 돌려 보기:
 
@@ -34,7 +38,7 @@ docker build -f deploy/demo/Dockerfile --build-context source=. -t ma-pmo/demo .
 docker run --rm -p 7860:7860 ma-pmo/demo     # http://localhost:7860
 ```
 
-메모리는 약 400 MB입니다. 컨테이너 하나를 돌릴 수 있는 곳이면 어디든 됩니다.
+메모리는 약 350 MB입니다. 컨테이너 하나를 돌릴 수 있는 곳이면 어디든 됩니다.
 
 ## Hugging Face Space
 

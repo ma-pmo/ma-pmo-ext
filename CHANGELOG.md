@@ -7,7 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
-- **Public read-only demo** ([deploy/demo](deploy/demo/README.md)), linked under the README tagline: the API and the dashboard in one container on a Hugging Face Space, on demo data, with no LLM or key. `MA_PMO_READ_ONLY=true` makes every caller a viewer and refuses every change with 403 ([docs/AUTH.md](docs/AUTH.md#read-only-demo)); the dashboard shows a "Read-only demo" badge. `MA_PMO_API_PROXY` lets the dashboard pass `/api/*` to the API, so one address serves both.
+- **Public read-only demo** ([deploy/demo](deploy/demo/README.md)), linked under the README tagline: the API and the dashboard in one container on a Hugging Face Space, on demo data, with no LLM or key. `MA_PMO_READ_ONLY=true` makes every caller a viewer and refuses every change with 403 ([docs/AUTH.md](docs/AUTH.md#read-only-demo)); the dashboard shows a "Read-only demo" badge. The dashboard runs there as a static export (`MA_PMO_STATIC_EXPORT=1`) served by Python with the API under `/api`, so no Next.js server is exposed.
 - **Policy update evaluation** ([docs/POLICY-EVAL.md](docs/POLICY-EVAL.md)), `ma-pmo benchmark policy`: a fixed review policy, one that reacts to the last 90 days, and one updated only after a pre-set check, on the public Jira benchmark. Criteria were committed before the run. Result: the governed update improves calibration slightly but commits no alert at α = 0.15, like the fixed one, so it is not adopted; the reacting one sends 41% of alerts to people instead of 100% but goes over α in 9 of 34 months.
 
 ## [0.12.0] - 2026-12-05
@@ -294,7 +294,7 @@ First public release.
 
 ### [Unreleased]
 
-- 추가: **공개 읽기 전용 데모**([deploy/demo](deploy/demo/README.ko.md)), README 소개 문구 아래에 링크했습니다. API와 대시보드를 컨테이너 하나에 담아 Hugging Face Space에서 데모 데이터로 돌리며, LLM도 키도 쓰지 않습니다. `MA_PMO_READ_ONLY=true`는 모든 호출자를 viewer로 만들고 바꾸는 요청을 모두 403으로 거부합니다([docs/AUTH.ko.md](docs/AUTH.ko.md#읽기-전용-데모)). 대시보드에는 "읽기 전용 데모" 배지가 뜹니다. `MA_PMO_API_PROXY`로 대시보드가 `/api/*`를 API에 넘겨 주어 주소 하나로 둘 다 씁니다.
+- 추가: **공개 읽기 전용 데모**([deploy/demo](deploy/demo/README.ko.md)), README 소개 문구 아래에 링크했습니다. API와 대시보드를 컨테이너 하나에 담아 Hugging Face Space에서 데모 데이터로 돌리며, LLM도 키도 쓰지 않습니다. `MA_PMO_READ_ONLY=true`는 모든 호출자를 viewer로 만들고 바꾸는 요청을 모두 403으로 거부합니다([docs/AUTH.ko.md](docs/AUTH.ko.md#읽기-전용-데모)). 대시보드에는 "읽기 전용 데모" 배지가 뜹니다. 데모의 대시보드는 정적 파일(`MA_PMO_STATIC_EXPORT=1`)로 빌드해 Python이 API(`/api`)와 함께 내주므로, Next.js 서버가 노출되지 않습니다.
 - 추가: **정책 갱신 평가**([docs/POLICY-EVAL.ko.md](docs/POLICY-EVAL.ko.md)), `ma-pmo benchmark policy`. 고정 검토 정책, 최근 90일에 바로 반응하는 정책, 미리 정한 점검을 통과할 때만 바꾸는 정책을 공개 Jira 벤치마크에서 비교합니다. 기준은 실행 전에 커밋했습니다. 결과: 점검 후 갱신은 보정을 조금 개선하지만 고정 정책처럼 α = 0.15에서 경보를 하나도 확정하지 못해 채택하지 않습니다. 반응하는 정책은 사람에게 가는 경보를 100%에서 41%로 줄이지만 34달 중 9달 α를 넘습니다.
 
 ### [0.12.0] - 2026-12-05
