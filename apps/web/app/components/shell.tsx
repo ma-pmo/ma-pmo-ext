@@ -55,8 +55,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const [apiUp, setApiUp] = useState<boolean | null>(null);
   const [pending, setPending] = useState(0);
   const [stopped, setStopped] = useState(false);
-  const [me, setMe] = useState<{ subject: string; auth_enabled: boolean; roles?: string[] } | null>(null);
-  const admin = !!me && (!me.auth_enabled || (me.roles ?? []).includes("admin"));
+  const [me, setMe] = useState<{ subject: string; auth_enabled: boolean; roles?: string[]; read_only?: boolean } | null>(null);
+  const admin = !!me && !me.read_only && (!me.auth_enabled || (me.roles ?? []).includes("admin"));
   const toggleStop = async () => {
     if (!stopped && !window.confirm(t.pol.confirmStop)) return;
     try { const s = await api.setStop({ all: !stopped }); setStopped(!!s.all); } catch { /* shown on the policy page */ }
@@ -149,7 +149,10 @@ export function Shell({ children }: { children: ReactNode }) {
               {stopped ? t.pol.resume : t.pol.stopTitle}
             </button>
           )}
-          {me && (me.auth_enabled
+          {me && (me.read_only
+            ? <a className="badge accent tip" data-tip={t.shell.readOnlyTip}
+                href="https://github.com/ma-pmo/ma-pmo-ext#quick-start" target="_blank" rel="noreferrer">{t.shell.readOnly}</a>
+            : me.auth_enabled
             ? <span className="badge accent">{me.subject}</span>
             : <span className="badge amber tip" data-tip={t.shell.authOffTip}>{t.shell.authOff}</span>)}
           <span className={`status ${apiUp === null ? "" : apiUp ? "up" : "down"}`}

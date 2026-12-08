@@ -6,6 +6,8 @@
 
 <p align="center"><i>Seven little AI agents that run your PMO — and always ask a human before the big decisions.</i></p>
 
+<p align="center"><a href="https://huggingface.co/spaces/ma-pmo/demo"><b>▶ Try the live demo</b></a> · read-only, nothing to install</p>
+
 <p align="center"><b>English</b> | <a href="https://github.com/ma-pmo/ma-pmo-ext/blob/main/README.ko.md">한국어</a></p>
 
 [![CI](https://github.com/ma-pmo/ma-pmo-ext/actions/workflows/ci.yml/badge.svg)](https://github.com/ma-pmo/ma-pmo-ext/actions/workflows/ci.yml)

@@ -101,6 +101,10 @@ kubectl -n ma-pmo get pods,svc,ingress
 
 ---
 
+## 공개 읽기 전용 데모
+
+API와 대시보드를 컨테이너 하나에 담은 읽기 전용 데모(Hugging Face Space): [deploy/demo](demo/README.ko.md).
+
 ## 업그레이드
 
 데이터베이스를 백업하고 새 버전을 설치한 뒤 `ma-pmo db upgrade`를 실행합니다(`ma-pmo db status`로

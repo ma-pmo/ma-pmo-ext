@@ -15,6 +15,14 @@ API에 접근할 수 있게 되기 전에, 특히 승인 API를 열기 전에 �
 
 설정이 잘못되면 API가 실수로 열린 채 돌지 않고, 시작할 때 명확한 오류를 내고 멈춥니다.
 
+## 읽기 전용 데모
+
+`MA_PMO_READ_ONLY=true`를 켜면 어떤 모드든 공개 데모가 됩니다. 관리자 키를 보내도 모든 호출자가
+`viewer`이고, 무언가를 바꾸는 요청(승인, 에이전트·시나리오 실행, 긴급 정지, 정책, 예산, 역할, RAID 수정,
+워크플로 초안, 웹훅)은 모두 `403`입니다. 아무것도 저장하지 않는 `POST /templates/validate`와
+`POST /workflows/validate`만 열려 있습니다. `/system`과 `/auth/whoami`가 `read_only`를 알려 주고,
+대시보드에는 **읽기 전용 데모** 배지가 뜹니다. 공개 데모가 이렇게 돕니다: [deploy/demo](../deploy/demo/README.ko.md).
+
 ## 역할
 
 | 역할 | 할 수 있는 일 |

@@ -6,6 +6,8 @@
 
 <p align="center"><i>PMO를 대신 굴려주는 7명의 작은 AI 에이전트 — 중요한 결정은 꼭 사람에게 물어봐요.</i></p>
 
+<p align="center"><a href="https://huggingface.co/spaces/ma-pmo/demo"><b>▶ 라이브 데모 보기</b></a> · 읽기 전용, 설치 없이</p>
+
 <p align="center"><a href="README.md">English</a> | <b>한국어</b></p>
 
 [![CI](https://github.com/ma-pmo/ma-pmo-ext/actions/workflows/ci.yml/badge.svg)](https://github.com/ma-pmo/ma-pmo-ext/actions/workflows/ci.yml)
