@@ -28,6 +28,19 @@ T = TypeVar("T", bound=BaseModel)
 # LiteLLM global settings
 litellm.drop_params = True  # drop unsupported params automatically (provider portability)
 
+
+class Offline(RuntimeError):
+    """No model can be called (LLM_MODEL is empty, or an Anthropic model without a key and
+    without a gateway): agents use their deterministic answers, and no request is sent."""
+
+
+def _offline(model: str) -> bool:
+    if not model:
+        return True
+    return (model.startswith("anthropic/") and not _settings.anthropic_api_key
+            and not _settings.llm_api_base)
+
+
 # the model tier of the workflow step running now (set by core/executor.py)
 _tier: ContextVar[str | None] = ContextVar("ma_pmo_model_tier", default=None)
 
@@ -124,6 +137,8 @@ def complete(
     from ma_pmo.core import safety
 
     model = model or model_for()
+    if _offline(model):
+        raise Offline(f"no model to call ({model or 'LLM_MODEL is empty'})")
     budgets.check(agent)
     user = safety.guard_input(user, f"LLM call by {agent}")
     language = "Korean" if get_lang() == "ko" else "English"
