@@ -109,6 +109,7 @@ make web          # 대시보드 http://localhost:3000
 도커로는 릴리스마다 올라가는 이미지를 그대로 씁니다.
 
 ```bash
+docker compose up   # 클론한 폴더에서. 클론 없이는 아래 두 줄
 docker run -d -p 8000:8000 -v ma-pmo-data:/app/data ghcr.io/ma-pmo/ma-pmo-api:latest
 docker run -d -p 3000:3000 -e MA_PMO_API_BASE=http://localhost:8000 ghcr.io/ma-pmo/ma-pmo-web:latest
 ```
