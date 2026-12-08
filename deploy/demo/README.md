@@ -4,8 +4,9 @@
 
 Live: **<https://huggingface.co/spaces/ma-pmo/demo>**
 
-One container with the API and the dashboard, on fictional demo data, with no LLM and no key.
-Anyone can look around; nobody can change anything.
+The dashboard on fictional demo data, with no LLM and no key. Anyone can look around; nobody
+can change anything. It comes in two forms: one container with the API and the dashboard (any
+container host), and a static copy recorded from it (the Hugging Face Space, below).
 
 ## What makes it read-only
 
@@ -41,15 +42,22 @@ docker run --rm -p 7860:7860 ma-pmo/demo     # http://localhost:7860
 
 About 350 MB of memory. Any host that runs one container works.
 
-## Hugging Face Space
+## Hugging Face Space (static)
 
-The Space `ma-pmo/demo` holds two files:
+Docker Spaces in an organization need a paid Hugging Face plan, but static Spaces are free, so
+the public demo at `ma-pmo/demo` is static: no server runs at all.
+[`static/build.sh`](static/build.sh) starts the container above, copies its static dashboard,
+and [`static/record.mjs`](static/record.mjs) opens every page in both languages (detail pages,
+select options and buttons included) and keeps every answer the dashboard read from `/api` as
+`snapshot.json`. In the Space, [`static/runtime-config.js`](static/runtime-config.js) answers
+the dashboard's API calls from that file: a change gets the read-only 403, a read that was not
+recorded a 404 saying so.
 
-| In the Space | From |
-|---|---|
-| `Dockerfile` | [deploy/demo/Dockerfile](Dockerfile) |
-| `README.md` | [deploy/demo/space-README.md](space-README.md) (the Space settings: Docker SDK, port 7860) |
+```bash
+deploy/demo/static/build.sh                      # -> deploy/demo/static/out (Docker, Chrome)
+hf upload ma-pmo/demo deploy/demo/static/out . --repo-type space
+```
 
-To update the demo after a change lands on `main`, open the Space's **Settings** and choose
-**Factory rebuild**. To pin a release instead, set `ARG MA_PMO_REF=v0.13.0` in the Space's
-`Dockerfile`.
+Run both again to refresh the demo after a change to the dashboard or the demo data. On a host
+that runs containers, use the [Dockerfile](Dockerfile) instead: everything works there,
+including reads the recording missed.

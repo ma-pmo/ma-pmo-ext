@@ -4,8 +4,9 @@
 
 바로 가기: **<https://huggingface.co/spaces/ma-pmo/demo>**
 
-API와 대시보드를 컨테이너 하나에 담았고, 가상의 데모 데이터로 돌며 LLM도 키도 쓰지 않습니다.
-누구나 둘러볼 수 있지만 아무도 바꿀 수 없습니다.
+가상의 데모 데이터로 도는 대시보드이며 LLM도 키도 쓰지 않습니다. 누구나 둘러볼 수 있지만 아무도 바꿀 수
+없습니다. 두 가지 형태가 있습니다. API와 대시보드를 담은 컨테이너 하나(컨테이너를 돌리는 곳 어디서나)와,
+거기서 녹화한 정적 사본(아래의 Hugging Face Space)입니다.
 
 ## 읽기 전용이 되는 방식
 
@@ -40,14 +41,19 @@ docker run --rm -p 7860:7860 ma-pmo/demo     # http://localhost:7860
 
 메모리는 약 350 MB입니다. 컨테이너 하나를 돌릴 수 있는 곳이면 어디든 됩니다.
 
-## Hugging Face Space
+## Hugging Face Space (정적)
 
-Space `ma-pmo/demo`에는 파일 두 개만 있습니다.
+조직의 Docker Space는 Hugging Face 유료 플랜이 필요하지만 정적 Space는 무료라서, `ma-pmo/demo`의 공개
+데모는 정적입니다. 서버가 전혀 돌지 않습니다. [`static/build.sh`](static/build.sh)가 위의 컨테이너를 띄워
+정적 대시보드를 꺼내고, [`static/record.mjs`](static/record.mjs)가 모든 페이지를 두 언어로 열어(상세 페이지,
+선택 항목, 버튼 포함) 대시보드가 `/api`에서 읽은 응답을 모두 `snapshot.json`에 담습니다. Space에서는
+[`static/runtime-config.js`](static/runtime-config.js)가 그 파일로 대시보드의 API 호출에 답합니다. 바꾸는
+요청은 읽기 전용 403, 녹화되지 않은 읽기는 그렇다고 알려 주는 404를 받습니다.
 
-| Space 안 | 가져오는 곳 |
-|---|---|
-| `Dockerfile` | [deploy/demo/Dockerfile](Dockerfile) |
-| `README.md` | [deploy/demo/space-README.md](space-README.md) (Space 설정: Docker SDK, 포트 7860) |
+```bash
+deploy/demo/static/build.sh                      # -> deploy/demo/static/out (Docker, Chrome 필요)
+hf upload ma-pmo/demo deploy/demo/static/out . --repo-type space
+```
 
-`main`에 바뀐 내용이 들어간 뒤 데모를 갱신하려면 Space의 **Settings**에서 **Factory rebuild**를 누르세요.
-특정 릴리스에 고정하려면 Space의 `Dockerfile`에서 `ARG MA_PMO_REF=v0.13.0`처럼 바꾸면 됩니다.
+대시보드나 데모 데이터가 바뀌면 두 명령을 다시 돌려 갱신합니다. 컨테이너를 돌릴 수 있는 곳이라면
+[Dockerfile](Dockerfile)을 쓰세요. 녹화에서 빠진 읽기까지 모두 동작합니다.

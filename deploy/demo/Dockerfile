@@ -1,7 +1,7 @@
 # MA-PMO public demo: the API and the dashboard in one container, read-only, no LLM, no key.
 # The dashboard is a static export served by Python, so no Next.js server is exposed.
-# Made for a Hugging Face Docker Space (one port, 7860, user 1000) and works on any host that
-# runs one container. The sources come from GitHub at MA_PMO_REF, so this file is all a Space
+# Runs on any host that runs one container (one port, 7860, user 1000, as a Hugging Face Docker
+# Space expects); the public static Space is recorded from it (deploy/demo/static). The sources come from GitHub at MA_PMO_REF, so this file is all a Space
 # needs. To build from a local checkout instead:
 #   docker build -f deploy/demo/Dockerfile --build-context source=. -t ma-pmo/demo .
 # Every start seeds the demo portfolio again (SQLite inside the container), so the demo is back
