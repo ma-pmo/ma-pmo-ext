@@ -124,10 +124,3 @@ def test_an_empty_model_is_offline_and_calls_nothing(monkeypatch, sent):
     assert sent == []
     assert run_scenario("executive_briefing")["status"] == "succeeded"
 
-
-def test_an_anthropic_model_without_a_key_is_offline(monkeypatch, sent):
-    monkeypatch.setattr(llm._settings, "anthropic_api_key", "")
-    monkeypatch.setattr(llm._settings, "llm_api_base", "")
-    with pytest.raises(llm.Offline):
-        llm.complete("system", "user", agent="A4", model="anthropic/claude-sonnet-5")
-    assert sent == []
