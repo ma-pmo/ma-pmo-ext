@@ -1,0 +1,17 @@
+# Build the images from this checkout instead of pulling the published ones:
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up --build
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${MA_PMO_API_IMAGE:-ma-pmo/api:latest}
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+      args:
+        # API URL the browser uses (inlined at build time; MA_PMO_API_BASE overrides it at start)
+        NEXT_PUBLIC_API_BASE: ${NEXT_PUBLIC_API_BASE:-http://localhost:8000}
+    image: ${MA_PMO_WEB_IMAGE:-ma-pmo/web:latest}
