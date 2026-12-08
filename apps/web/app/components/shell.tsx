@@ -1,7 +1,7 @@
 "use client";
 // Admin app shell: grouped sidebar navigation, top bar with API status and language switch.
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { api } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { usePlace } from "../lib/place";
@@ -13,7 +13,7 @@ const LANGS: { code: Lang; label: string }[] = [
   { code: "ko", label: "한국어" },
 ];
 
-type Item = { href: string; key: "overview" | "projects" | "raid" | "resources" | "dashboard" | "scenarios" | "workflows" | "approvals" | "inbox" | "decisions" | "reports" | "evaluation" | "costs" | "integrations" | "roles" | "policy" | "guardrails"; icon: () => JSX.Element };
+type Item = { href: string; key: "overview" | "projects" | "raid" | "resources" | "dashboard" | "scenarios" | "workflows" | "approvals" | "inbox" | "decisions" | "reports" | "evaluation" | "costs" | "integrations" | "roles" | "policy" | "guardrails"; icon: () => ReactElement };
 // what a PMO works with first; then analysis; agent and platform settings last (UI/UX phase 1)
 const GROUPS: { key: "work" | "insights" | "admin"; items: Item[] }[] = [
   {
