@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- Dependencies: litellm 1.100.4, aiohttp 3.14.4, multidict 6.9.1, urllib3 2.8.0, mako 1.4.2, certifi 2026.10.18, filelock 4.3.0, langgraph-checkpoint-sqlite 3.1.2; dashboard: playwright-core 1.65.1, nanoid 3.3.20, source-map-js 1.3.0, and postcss 8.5.34 through an override (Next 14 pins 8.4.31). The release workflow uses the current docker/* actions (setup-qemu v4, setup-buildx v4, login v4, metadata v6, build-push v7). Next itself stays on 14.2.35: the fixed versions are 15.5.29 and later, a separate migration.
+
 ### Added
 - **Policy update evaluation** ([docs/POLICY-EVAL.md](docs/POLICY-EVAL.md)), `ma-pmo benchmark policy`: a fixed review policy, one that reacts to the last 90 days, and one updated only after a pre-set check, on the public Jira benchmark. Criteria were committed before the run. Result: the governed update improves calibration slightly but commits no alert at α = 0.15, like the fixed one, so it is not adopted; the reacting one sends 41% of alerts to people instead of 100% but goes over α in 9 of 34 months.
 
@@ -292,6 +295,8 @@ First public release.
 ## 변경 내역 (한국어)
 
 ### [Unreleased]
+
+- 변경: 의존성 업데이트. litellm 1.100.4, aiohttp 3.14.4, multidict 6.9.1, urllib3 2.8.0, mako 1.4.2, certifi 2026.10.18, filelock 4.3.0, langgraph-checkpoint-sqlite 3.1.2. 대시보드는 playwright-core 1.65.1, nanoid 3.3.20, source-map-js 1.3.0, 그리고 override로 postcss 8.5.34(Next 14가 8.4.31로 고정). 릴리스 워크플로는 최신 docker/* 액션을 씁니다(setup-qemu v4, setup-buildx v4, login v4, metadata v6, build-push v7). Next는 14.2.35에 머뭅니다. 수정된 버전은 15.5.29 이상이라 따로 옮겨야 합니다.
 
 - 추가: **정책 갱신 평가**([docs/POLICY-EVAL.ko.md](docs/POLICY-EVAL.ko.md)), `ma-pmo benchmark policy`. 고정 검토 정책, 최근 90일에 바로 반응하는 정책, 미리 정한 점검을 통과할 때만 바꾸는 정책을 공개 Jira 벤치마크에서 비교합니다. 기준은 실행 전에 커밋했습니다. 결과: 점검 후 갱신은 보정을 조금 개선하지만 고정 정책처럼 α = 0.15에서 경보를 하나도 확정하지 못해 채택하지 않습니다. 반응하는 정책은 사람에게 가는 경보를 100%에서 41%로 줄이지만 34달 중 9달 α를 넘습니다.
 
