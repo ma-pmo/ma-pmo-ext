@@ -46,24 +46,27 @@ docker run -d --name ma-pmo-web -p 3000:3000 -e MA_PMO_API_BASE=http://localhost
 - `MA_PMO_API_KEY`: API를 `MA_PMO_AUTH_MODE=api_key`로 돌릴 때만 씁니다. 대시보드를 여는
   사람은 누구나 볼 수 있으니 조회자나 승인자 키를 쓰세요.
 - API 설정은 `docker-compose.yml`과 같습니다(`LLM_MODEL`, `DB_URL` 등).
-- Compose로: `MA_PMO_API_IMAGE=ghcr.io/ma-pmo/ma-pmo-api:latest MA_PMO_WEB_IMAGE=ghcr.io/ma-pmo/ma-pmo-web:latest docker compose up --no-build`
+- Compose로: `docker compose up`이 이 이미지를 쓴다(아래). 버전을 고정하려면
+  `MA_PMO_API_IMAGE=ghcr.io/ma-pmo/ma-pmo-api:X.Y.Z MA_PMO_WEB_IMAGE=ghcr.io/ma-pmo/ma-pmo-web:X.Y.Z`.
 
 ---
 
 ## ② Docker Compose (전달 가능 형태)
 
-한 번에 전체 스택 빌드·기동. 호스트에 Ollama 가 떠 있으면 그대로 사용한다.
+공개 이미지로 전체 스택을 띄운다. API 키도 Ollama도 빌드도 필요 없다. 모델을 정하지 않으면 모든 에이전트가
+결정론적 로직으로 오프라인 실행된다.
 
 ```bash
-# 대시보드가 호출할 API 주소(브라우저 기준)를 빌드 인자로 전달
-NEXT_PUBLIC_API_BASE=http://localhost:8000 docker compose up --build
+docker compose up
 
 # 접속: 대시보드 http://localhost:3000 · API http://localhost:8000/docs
 ```
 
-- 기본 LLM: `ollama_chat/llama3.1:8b` @ `host.docker.internal:11434` (호스트 Ollama)
-- Anthropic 사용: `ANTHROPIC_API_KEY=sk-... LLM_MODEL=anthropic/claude-sonnet-5 LLM_API_BASE= docker compose up`
-- Postgres 사용: `DB_URL=postgresql+psycopg://mapmo:mapmo@postgres:5432/mapmo docker compose --profile postgres up --build`
+- 호스트 Ollama 사용: `LLM_MODEL=ollama_chat/llama3.1:8b LLM_MODEL_FAST=ollama_chat/llama3.1:8b LLM_API_BASE=http://host.docker.internal:11434 docker compose up`
+- Anthropic 사용: `ANTHROPIC_API_KEY=sk-... LLM_MODEL=anthropic/claude-sonnet-5 docker compose up`
+- Postgres 사용: `DB_URL=postgresql+psycopg://mapmo:mapmo@postgres:5432/mapmo docker compose --profile postgres up`
+- 이 체크아웃에서 직접 빌드: `docker compose -f docker-compose.yml -f docker-compose.build.yml up --build`
+  (`NEXT_PUBLIC_API_BASE`로 대시보드에 넣을 API 주소를 정한다)
 
 전달: `docker save ma-pmo/api ma-pmo/web | gzip > ma-pmo-images.tar.gz` 로 이미지 번들 배포 가능.
 

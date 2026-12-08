@@ -28,6 +28,12 @@ T = TypeVar("T", bound=BaseModel)
 # LiteLLM global settings
 litellm.drop_params = True  # drop unsupported params automatically (provider portability)
 
+
+class Offline(RuntimeError):
+    """No model is configured (LLM_MODEL is empty): agents use their deterministic answers,
+    and no request is sent."""
+
+
 # the model tier of the workflow step running now (set by core/executor.py)
 _tier: ContextVar[str | None] = ContextVar("ma_pmo_model_tier", default=None)
 
@@ -124,6 +130,8 @@ def complete(
     from ma_pmo.core import safety
 
     model = model or model_for()
+    if not model:
+        raise Offline("LLM_MODEL is empty")
     budgets.check(agent)
     user = safety.guard_input(user, f"LLM call by {agent}")
     language = "Korean" if get_lang() == "ko" else "English"

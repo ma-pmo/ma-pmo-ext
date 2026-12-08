@@ -111,3 +111,16 @@ def test_a_tier_is_validated_saved_published_and_used(sent):
     with get_session() as s:
         a5 = {r.model for r in s.scalars(select(LlmCall).where(LlmCall.agent == "A5"))}
     assert a5 == {FAST}
+
+
+def test_an_empty_model_is_offline_and_calls_nothing(monkeypatch, sent):
+    # docker-compose.yml leaves LLM_MODEL empty: agents fall back without a provider call
+    monkeypatch.setattr(llm._settings, "llm_model", "")
+    monkeypatch.setattr(llm._settings, "llm_model_fast", "")
+    with pytest.raises(llm.Offline):
+        llm.complete("system", "user", agent="A4")
+    with pytest.raises(llm.Offline):
+        llm.complete_structured("system", "user", WorkflowSpec, agent="A4")
+    assert sent == []
+    assert run_scenario("executive_briefing")["status"] == "succeeded"
+
