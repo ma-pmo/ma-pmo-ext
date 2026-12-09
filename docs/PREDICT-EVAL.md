@@ -185,3 +185,41 @@ the fields, A4 scores with the model, screens show the probability and its reaso
 guarantee assumes releases are exchangeable; the test period is later than calibration, so it is
 checked on test rather than assumed. If a criterion fails, the result is reported here and A4
 keeps its calibrated table.
+
+### Round 2 results
+
+Same run as round 1 (`ma-pmo benchmark predict`); round 1's numbers came out identical.
+
+| criterion | result |
+|---|---|
+| a threshold is found, at least one alert committed | **fail**: no candidate passed, nothing committed |
+| committed alerts, error per test release at most 0.15 | **fail** (nothing committed) |
+| round 1's first four criteria | pass |
+
+**Decision: not adopted as A4's default.** A4 keeps its calibrated table.
+
+Why. The model's alerts are mostly right at every candidate, measured per calibration release:
+
+| alerted share of fit split | releases with an alert | mean error per release | Hoeffding p (needed ≤ 0.005) |
+|---|---|---|---|
+| 15% | 51 | 0.047 | 0.34 |
+| 30% | 168 | 0.062 | **0.073** (lowest) |
+| 50% | 291 | 0.095 | 0.17 |
+| 70% | 329 | 0.116 | 0.47 |
+| 85% | 332 | 0.145 | 0.99 |
+
+The error rates are well under α = 0.15, but 332 calibration releases are too few for
+Hoeffding's bound to show it at δ / 20 = 0.005. The release-level guarantee needs more releases
+than the benchmark's calibration period has (book note 13 found the same: 330 releases could not
+guarantee anything stricter than α = 0.2). This is a limit of the data size, not of the model.
+
+Side finding, about the product today. Round 1's method on A4's calibrated table (the threshold
+`HITL_RISK_ALPHA` = 0.15 sets now) commits 31,887 of the test alerts, with a pooled error rate of
+0.107 but a mean error **per release** of 0.162, above 0.15. The issue-level guarantee holds
+across issues and fails per release, because errors cluster. `HITL_RISK_ALPHA` is off by
+default; its documentation should say the bound is per issue, not per release.
+
+**What can follow without new criteria:** the model can be offered behind a setting that is off
+by default, with every alert still going to a person, as round 1's decision said. Showing its
+probability on the screens, or committing alerts without a person, needs a new round with its
+own criteria fixed first (for example a larger calibration period or α = 0.2).
