@@ -374,6 +374,16 @@ def _cmd_benchmark(ns: argparse.Namespace) -> int:
                 json.dump(result, f, indent=1, default=str)
         print(policy.to_markdown(result))
         return 0
+    if ns.action == "predict":
+        from ma_pmo.benchmark import predict
+        from ma_pmo.benchmark.replay import ReplayTracker
+
+        result = predict.evaluate(ReplayTracker.load(ns.data))
+        if ns.out:
+            with open(ns.out, "w", encoding="utf-8") as f:
+                json.dump(result, f, indent=1, default=str)
+        print(predict.to_markdown(result))
+        return 0
     if ns.action == "replay":
         from ma_pmo.benchmark.replay import ReplayTracker
 
@@ -647,6 +657,10 @@ def main(argv: list[str] | None = None) -> int:
                                           "after a check (docs/POLICY-EVAL.md)")
     b_po.add_argument("data", help="a folder written by prepare")
     b_po.add_argument("--out", help="also write the JSON to this file")
+    b_pr = bsub.add_parser("predict", help="A4's learned slip scorer on tracker features "
+                                           "(docs/PREDICT-EVAL.md)")
+    b_pr.add_argument("data", help="a folder written by prepare")
+    b_pr.add_argument("--out", help="also write the JSON to this file")
     b_rep = bsub.add_parser("replay", help="show what the tracker showed for a release at T")
     b_rep.add_argument("data", help="a folder written by prepare")
     b_rep.add_argument("release", nargs="?",

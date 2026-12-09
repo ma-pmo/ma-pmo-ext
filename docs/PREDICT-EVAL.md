@@ -92,4 +92,50 @@ table, and the result is reported here as it is.
 
 ## Results
 
-Not run yet.
+Reproduce with `ma-pmo benchmark predict bench-data --out predict.json` (about 2 minutes).
+14 days before release: trained on 1,656 releases (93,646 issues), tested on the latest 711
+releases (41,648 issues). No labelled issue lacked features.
+
+| scorer | PR-AUC [95% CI] | ROC-AUC | Brier | ECE |
+|---|---|---|---|---|
+| **forest on tracker features** | **0.961** [0.954, 0.968] | 0.849 | 0.105 | **0.043** |
+| same, without `since_status_days` (Linear, GitHub) | 0.959 [0.951, 0.966] | 0.838 | 0.109 | 0.045 |
+| A4's calibrated table (today) | 0.883 [0.868, 0.895] | 0.675 | 0.133 | 0.070 |
+
+Leaving out the change history costs little: the benchmark's forest with it had 0.964.
+
+| criterion | result |
+|---|---|
+| PR-AUC at least 0.95 | pass: 0.961 |
+| ECE at most 0.05 | pass: 0.043 |
+| above A4's calibrated table | pass: +0.079, interval [+0.070, +0.087] |
+| leakage | pass: `test_tracker_features_ignore_everything_after_t`; features equal the benchmark's history features where both exist |
+| committed alerts, error per release at most 0.15 | **fail**: no threshold found, so no alert would be committed without a person |
+
+**Decision: not adopted as A4's default.** One criterion failed, so the model stays behind a
+setting that is off by default and A4 keeps its calibrated table, as fixed above.
+
+Why the last criterion failed. Among the calibration releases' highest scores the errors are
+few: 0 of the top 50, 2 of the top 100, 85 of the top 1,000 (8.5%). But
+`core/risk_control.threshold` tests one confidence value at a time, from the highest down, and
+stops at the first that fails. With A4's table there are three values with thousands of issues
+each. With a continuous score the first value holds one issue, whose upper bound (no errors in
+one, δ = 0.1) is 0.9, so the search stops at once. The method, not the model, gave no threshold.
+The errors also cluster: 70 of the 85 errors in the top 1,000 come from one Apache release,
+as in book note 13.
+
+Also measured, without a target:
+
+- 28 days before release: forest 0.929 [0.904, 0.946], ECE 0.036; A4's table 0.833.
+- Issues already started (9,868): forest 0.862, A4's table 0.621.
+- Informative releases (some issues slip, some do not): forest 0.890.
+- Per organisation (at least 200 test issues): RedHat 0.966, Apache 0.971, Qt 0.932,
+  Hyperledger 0.913, IntelDAOS 0.880, MongoDB 0.829, MariaDB 0.779. Jira's own tracker: 0.025
+  against 0.034 for the table, on 236 issues of which almost none slipped.
+- Largest feature importances: days since the last status change 0.33, age 0.24, open issues in
+  the release 0.13, their share 0.10, started 0.06, assignee load 0.05.
+
+**Next.** A second round needs a threshold method for continuous scores, fixed before it runs:
+candidate thresholds on a coarse grid, each step large enough to be tested, and errors counted
+per release (book note 13, as `release-slip-triage` does). It will be a new section with its own
+criteria. The results above stay as they are.

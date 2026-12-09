@@ -1,0 +1,210 @@
+"""`ma-pmo benchmark predict DIR`: A4's learned slip scorer, measured as the product would run it.
+
+Roadmap 13, docs/PREDICT-EVAL.md (method and criteria fixed before the first run). The features
+come from the project `ReplayTracker.get_portfolio_status` returns, through the function A4 uses
+(`agents/risk_features.py`), so nothing here reads the issue history directly. Releases, labels
+and the train/test split are the benchmark's (`run.rows_at`, `run.split`).
+
+Criteria, 14 days before release, on the test releases:
+
+1. PR-AUC at least 0.95;
+2. ECE at most 0.05;
+3. PR-AUC above A4's calibrated table, the 95% bootstrap interval of the difference (resampling
+   releases) entirely above 0;
+4. no leakage (tests/test_benchmark_replay.py: nothing after T changes the tracker's project or
+   these features);
+5. alerts committed without a person at the `HITL_RISK_ALPHA` = 0.15 threshold: mean error rate
+   per test release at most 0.15. The threshold comes from `core/risk_control.threshold` on the
+   last 20% of the training releases, scored by a forest fitted on the first 80%, so no release
+   scores itself.
+"""
+from __future__ import annotations
+
+import random
+from collections import defaultdict
+from datetime import timedelta
+from typing import Any
+
+from ma_pmo.agents.risk_features import NAMES, task_features
+from ma_pmo.benchmark.calibrate import KIND_OF_SCORE, fit
+from ma_pmo.benchmark.replay import ReplayTracker, as_of, portfolio_id
+from ma_pmo.benchmark.run import Row, _sklearn, informative, metrics, rows_at, split
+
+ALPHA, DELTA = 0.15, 0.1
+CAL_SHARE = 0.2  # the last share of the training releases that sets the review threshold
+DIFF_BOOTSTRAP = 1000
+NO_HISTORY = tuple(n for n in NAMES if n != "since_status_days")  # Linear, GitHub
+
+
+def contract_rows(tracker: ReplayTracker, k: int) -> tuple[list[Row], int]:
+    """The benchmark's rows, with features computed from the tracker's project instead of the
+    issue history. Also returns how many labelled issues had no features (expected: 0)."""
+    rows, missing = [], 0
+    by_release: dict[tuple[str, str], list[Row]] = defaultdict(list)
+    for r in rows_at(tracker, k):
+        by_release[r.release].append(r)
+    for ref, rs in by_release.items():
+        release = tracker.releases[ref]
+        day = release.release_date - timedelta(days=k)
+        status = tracker.get_portfolio_status(portfolio_id(release, k))
+        feats = task_features(status["projects"][0], as_of(day).date()) \
+            if status["projects"] else {}
+        for r in rs:
+            if r.key in feats:
+                rows.append(Row(r.release, r.collection, r.release_date, r.key, feats[r.key],
+                                r.a4, r.label))
+            else:
+                missing += 1
+    return rows, missing
+
+
+def _forest(train: list[Row], names: tuple[str, ...]) -> Any:
+    ensemble, _ = _sklearn()
+    model = ensemble.RandomForestClassifier(n_estimators=200, min_samples_leaf=20,
+                                            random_state=0, n_jobs=-1)
+    model.fit([[r.features[n] for n in names] for r in train], [r.label for r in train])
+    return model
+
+
+def _scores(model: Any, rows: list[Row], names: tuple[str, ...]) -> dict[int, float]:
+    if not rows:
+        return {}
+    col = list(model.classes_).index(1)
+    proba = model.predict_proba([[r.features[n] for n in names] for r in rows])
+    return {id(r): float(p[col]) for r, p in zip(rows, proba, strict=True)}
+
+
+def pr_auc_difference(rows: list[Row], a: dict[int, float], b: dict[int, float],
+                      seed: int = 0) -> dict[str, Any]:
+    """PR-AUC of b minus a, with a 95% bootstrap interval resampling releases."""
+    _, m = _sklearn()
+    groups: dict[tuple[str, str], list[Row]] = defaultdict(list)
+    for r in rows:
+        groups[r.release].append(r)
+    gs = list(groups.values())
+
+    def diff(rs: list[Row]) -> float:
+        y = [r.label for r in rs]
+        return m.average_precision_score(y, [b[id(r)] for r in rs]) - \
+            m.average_precision_score(y, [a[id(r)] for r in rs])
+
+    rnd, boot = random.Random(seed), []
+    for _ in range(DIFF_BOOTSTRAP):
+        rs = [r for g in (rnd.choice(gs) for _ in gs) for r in g]
+        if len({r.label for r in rs}) == 2:
+            boot.append(diff(rs))
+    boot.sort()
+    return {"difference": round(diff(rows), 4),
+            "ci95": [round(boot[int(0.025 * len(boot))], 4),
+                     round(boot[int(0.975 * len(boot)) - 1], 4)]}
+
+
+def risk_threshold(train: list[Row], names: tuple[str, ...] = NAMES) -> dict[str, Any]:
+    """The review threshold at α = 0.15, set on the last 20% of the training releases by a
+    forest fitted on the first 80%."""
+    from ma_pmo.core.risk_control import Group, threshold
+
+    dates = sorted({(r.release_date, r.release) for r in train})
+    cut = int(len(dates) * (1 - CAL_SHARE))
+    early = {ref for _, ref in dates[:cut]}
+    fit_rows = [r for r in train if r.release in early]
+    cal = [r for r in train if r.release not in early]
+    scores = _scores(_forest(fit_rows, names), cal, names)
+    by_value: dict[float, list[int]] = defaultdict(lambda: [0, 0])
+    for r in cal:
+        v = round(scores[id(r)], 4)
+        by_value[v][0] += 1
+        by_value[v][1] += 1 - r.label  # an alert on an issue that made it is wrong
+    tau = threshold([Group(v, n, e) for v, (n, e) in by_value.items()], ALPHA, DELTA)
+    return {"threshold": tau, "calibration_issues": len(cal),
+            "calibration_releases": len(dates) - cut}
+
+
+def committed_errors(rows: list[Row], scores: dict[int, float], tau: float) -> dict[str, Any]:
+    """Alerts at or above τ, as committed without a person: their error rate per release."""
+    per: dict[tuple[str, str], list[int]] = defaultdict(list)
+    for r in rows:
+        if scores[id(r)] >= tau:
+            per[r.release].append(1 - r.label)
+    n = sum(len(v) for v in per.values())
+    return {"committed": n, "of": len(rows), "releases": len(per),
+            "error_rate_per_release": round(sum(sum(v) / len(v) for v in per.values())
+                                            / len(per), 4) if per else None,
+            "error_rate_pooled": round(sum(sum(v) for v in per.values()) / n, 4) if n else None}
+
+
+def measure(tracker: ReplayTracker, k: int) -> dict[str, Any]:
+    rows, missing = contract_rows(tracker, k)
+    train, test = split(rows)
+    model = _forest(train, NAMES)
+    forest = _scores(model, test, NAMES)
+    kinds = fit(train)
+    table = {id(r): kinds[KIND_OF_SCORE[r.a4]]["rate"] for r in test}
+    no_hist = _scores(_forest(train, NO_HISTORY), test, NO_HISTORY)
+    risk = risk_threshold(train)
+    by_collection: dict[str, list[Row]] = defaultdict(list)
+    for r in test:
+        by_collection[r.collection].append(r)
+    started = [r for r in test if r.features["started"]]
+    return {
+        "k": k, "missing_features": missing,
+        "train": {"issues": len(train), "releases": len({r.release for r in train})},
+        "test": {"issues": len(test), "releases": len({r.release for r in test})},
+        "forest": metrics(test, lambda r: forest[id(r)]),
+        "a4_table": metrics(test, lambda r: table[id(r)]),
+        "forest_no_history": metrics(test, lambda r: no_hist[id(r)]),
+        "versus_a4_table": pr_auc_difference(test, table, forest),
+        "started": {"forest": metrics(started, lambda r: forest[id(r)]).get("pr_auc"),
+                    "a4_table": metrics(started, lambda r: table[id(r)]).get("pr_auc"),
+                    "issues": len(started)},
+        "informative": metrics(informative(test), lambda r: forest[id(r)]).get("pr_auc"),
+        "risk_control": risk | committed_errors(test, forest, risk["threshold"]),
+        "per_collection": {
+            c: {"issues": len(rs), "forest": metrics(rs, lambda r: forest[id(r)]).get("pr_auc"),
+                "a4_table": metrics(rs, lambda r: table[id(r)]).get("pr_auc")}
+            for c, rs in sorted(by_collection.items(), key=lambda kv: -len(kv[1]))
+            if len(rs) >= 200},
+        "importance": dict(sorted(((n, round(float(v), 4)) for n, v in
+                                   zip(NAMES, model.feature_importances_, strict=True)),
+                                  key=lambda kv: -kv[1])),
+    }
+
+
+def verdict(r: dict[str, Any]) -> dict[str, bool]:
+    risk = r["risk_control"]["error_rate_per_release"]
+    return {
+        "pr_auc >= 0.95": r["forest"]["pr_auc"] >= 0.95,
+        "ece <= 0.05": r["forest"]["ece"] <= 0.05,
+        "beats A4 table (interval > 0)": r["versus_a4_table"]["ci95"][0] > 0,
+        "no missing features": r["missing_features"] == 0,
+        "committed alerts error <= 0.15 per release": risk is not None and risk <= ALPHA,
+    }
+
+
+def evaluate(tracker: ReplayTracker) -> dict[str, Any]:
+    main = measure(tracker, 14)
+    return {"k=14": main, "k=28": measure(tracker, 28), "verdict": verdict(main)}
+
+
+def to_markdown(result: dict[str, Any]) -> str:
+    lines = ["# Prediction evaluation", ""]
+    for key in ("k=14", "k=28"):
+        r = result[key]
+        lines += [f"## {r['k']} days before release: {r['test']['issues']} test issues, "
+                  f"{r['test']['releases']} releases (trained on {r['train']['releases']})", "",
+                  "| scorer | PR-AUC [95% CI] | ROC-AUC | Brier | ECE |", "|---|---|---|---|---|"]
+        for name in ("forest", "forest_no_history", "a4_table"):
+            v = r[name]
+            lines.append(f"| {name} | {v['pr_auc']} {v['pr_auc_ci']} | {v['roc_auc']} | "
+                         f"{v['brier']} | {v['ece']} |")
+        d, rc = r["versus_a4_table"], r["risk_control"]
+        lines += ["", f"forest − A4 table, PR-AUC: {d['difference']} {d['ci95']}",
+                  f"started issues ({r['started']['issues']}): forest {r['started']['forest']}, "
+                  f"A4 table {r['started']['a4_table']}",
+                  f"risk control: τ = {rc['threshold']}, committed {rc['committed']} of "
+                  f"{rc['of']} in {rc['releases']} releases, error per release "
+                  f"{rc['error_rate_per_release']}, pooled {rc['error_rate_pooled']}",
+                  f"missing features: {r['missing_features']}", ""]
+    lines += ["## Verdict (14 days)", ""]
+    lines += [f"- {k}: {'pass' if v else 'FAIL'}" for k, v in result["verdict"].items()]
+    return "\n".join(lines) + "\n"
