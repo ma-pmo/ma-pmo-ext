@@ -54,6 +54,9 @@ class Settings(BaseSettings):
     # A4's alerts: instead of the fixed threshold, one that keeps the share of wrong alerts
     # committed without a person at most this, with probability 1 - delta (core/risk_control.py)
     hitl_risk_alpha: float | None = Field(default=None, alias="HITL_RISK_ALPHA")
+    # A4's learned slip scorer (docs/PREDICT-EVAL.md), off by default; its alerts always go to
+    # a person
+    a4_model: str = Field(default="", alias="MA_PMO_A4_MODEL")
     hitl_risk_delta: float = Field(default=0.1, alias="HITL_RISK_DELTA")
     # a fast-tier A4 rating two or more levels from the rule baseline is asked again of the
     # standard model (agents/risk.py)

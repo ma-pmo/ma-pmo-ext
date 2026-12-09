@@ -223,3 +223,29 @@ default; its documentation should say the bound is per issue, not per release.
 by default, with every alert still going to a person, as round 1's decision said. Showing its
 probability on the screens, or committing alerts without a person, needs a new round with its
 own criteria fixed first (for example a larger calibration period or α = 0.2).
+
+## Using the model
+
+Following the decision above, the model is offered behind a setting that is off by default.
+
+```bash
+ma-pmo benchmark fit-a4 bench-data --out a4_model.json   # the evaluated model, about 2 minutes
+export MA_PMO_A4_MODEL=a4_model.json
+```
+
+- The file is plain JSON (the trees' splits and leaf probabilities, about 14 MB), with what it was
+  fitted on in `meta`. Loading it needs neither pickle nor scikit-learn. On 2,000 test issues its
+  scores differ from scikit-learn's by at most 6 × 10⁻⁷.
+- A4 uses it for a project when every task carries the fields the model reads. The Jira connector
+  now fetches them in the same request. Linear and GitHub do not, so A4 keeps its calibrated
+  table there, as it does when the file cannot be read; the fallback is traced.
+- Jira gives the date the status *category* last changed, not every status change, so
+  `since_status_days` there can be longer than in the benchmark. Its effect on accuracy has not
+  been measured on real Jira sites.
+- An alert the model scores reports the model's probability as its confidence and **always goes
+  to a person** (`human_gate_required`), whatever the confidence and whatever
+  `HITL_RISK_ALPHA` says.
+- The file is not shipped with MA-PMO: fit it from the benchmark (`ma-pmo benchmark prepare`).
+
+Example, a real replayed release 14 days before its date (Spring 5.1 RC2, 26 open issues, three
+stalled): the model gives the stalled tasks 0.70. Half of the release's issues were moved out.
