@@ -139,3 +139,49 @@ Also measured, without a target:
 candidate thresholds on a coarse grid, each step large enough to be tested, and errors counted
 per release (book note 13, as `release-slip-triage` does). It will be a new section with its own
 criteria. The results above stay as they are.
+
+## Round 2: a review threshold for continuous scores (set before it runs)
+
+Round 1's fifth criterion failed because the threshold search stops at the first single-issue
+score. Round 2 changes only how the threshold is chosen. The model, the features, the data, the
+split and the other four results stay as in round 1; the run recomputes them with the same seed
+and reports them again.
+
+### Method
+
+Release-level Learn then Test (Angelopoulos et al. 2021), as `ma-pmo/release-slip-triage` uses
+it, for A4's alerts (an alert says a task will slip; it is wrong if the task made it):
+
+1. Split the training releases by date: the earliest 80% fit a forest, the latest 20% calibrate
+   (as in round 1).
+2. **Candidates without labels.** The candidate thresholds are the scores at which 5%, 10%, …,
+   100% of the fit split's issues would be alerted, read from the fitted forest's scores on the
+   fit split. No calibration label is used to choose them.
+3. **Release as the unit.** For a candidate τ, the risk is the error rate among alerts with
+   score ≥ τ, averaged over the calibration releases that have at least one such alert.
+4. **Test every candidate.** Each candidate's null "risk > α" is tested with Hoeffding's bound
+   over the n releases with an alert, p = exp(−2 n (α − risk)²), at level δ / 20 (Bonferroni over
+   the 20 candidates). The lowest candidate that passes is kept. α = 0.15 and δ = 0.1, the values
+   round 1 used.
+5. If none passes, no alert is committed without a person (as in round 1).
+
+### Criteria
+
+On the test releases, 14 days before release:
+
+| criterion | target |
+|---|---|
+| a threshold is found | yes, and at least one test alert is committed without a person |
+| committed alerts, mean error rate per test release | at most 0.15 |
+| round 1's first four criteria | still pass (same model, same seed) |
+
+Also reported, without a target: the share of test issues committed without a person and the
+error rate per release, each with a 95% bootstrap interval over releases; the chosen candidate;
+the same at 28 days; and round 1's method on A4's calibrated table, for comparison.
+
+**Decision.** If all hold, the model is adopted as A4's scorer where a tracker supplies the
+fields, with this threshold method for `HITL_RISK_ALPHA`, in the following PRs (connectors fetch
+the fields, A4 scores with the model, screens show the probability and its reasons). The
+guarantee assumes releases are exchangeable; the test period is later than calibration, so it is
+checked on test rather than assumed. If a criterion fails, the result is reported here and A4
+keeps its calibrated table.

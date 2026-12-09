@@ -93,3 +93,40 @@ def threshold_for(sender: str, default: float) -> float:
     if sender == "A4" and settings.hitl_risk_alpha is not None:
         return a4_threshold(settings.hitl_risk_alpha, settings.hitl_risk_delta)
     return default
+
+
+def hoeffding_p(risk: float, n: int, alpha: float) -> float:
+    """p-value of "risk > α" for a mean of n values in [0, 1] observed as `risk` (Hoeffding)."""
+    if n == 0 or risk >= alpha:
+        return 1.0
+    return math.exp(-2 * n * (alpha - risk) ** 2)
+
+
+def release_threshold(candidates: Iterable[float],
+                      releases: Iterable[Iterable[tuple[float, bool]]],
+                      alpha: float, delta: float = 0.1) -> float:
+    """The lowest candidate threshold whose committed decisions are wrong at most α of the time,
+    averaged over releases, with probability 1 − δ; `NOBODY` if none (docs/PREDICT-EVAL.md,
+    round 2).
+
+    For continuous scores, where `threshold` would stop at the first single-decision value.
+    `releases` holds each release's decisions as (confidence, wrong). Mistakes cluster by
+    release, so the release is the unit: a candidate's risk is the error rate among decisions at
+    or above it, averaged over the releases that have one. Every candidate is tested with
+    Hoeffding's bound at level δ / (number of candidates) (Bonferroni), so candidates must be
+    fixed without looking at whether decisions were wrong.
+    """
+    cands = list(candidates)
+    groups = [list(r) for r in releases]
+    if not cands:
+        return NOBODY
+    level, best = delta / len(cands), NOBODY
+    for tau in cands:
+        rates = []
+        for r in groups:
+            above = [wrong for conf, wrong in r if conf >= tau]
+            if above:
+                rates.append(sum(above) / len(above))
+        if rates and hoeffding_p(sum(rates) / len(rates), len(rates), alpha) <= level:
+            best = min(best, tau)
+    return best

@@ -258,3 +258,9 @@ def test_the_prediction_evaluation_runs(monkeypatch):
     assert r["forest"]["pr_auc"] == 1.0 and r["missing_features"] == 0
     assert r["risk_control"]["error_rate_per_release"] == 0.0
     assert predict.verdict(r)["pr_auc >= 0.95"]
+    assert predict.candidates([0.9, 0.8, 0.7, 0.6])[:4] == [0.9, 0.9, 0.9, 0.9]
+    assert predict.candidates([0.9, 0.8, 0.7, 0.6])[-1] == 0.6
+    assert set(r["round2"]) >= {"threshold", "committed", "share_ci95", "a4_table"}
+    assert set(predict.verdict2(r)) == {"threshold found, an alert committed",
+                                        "committed alerts error <= 0.15 per release",
+                                        "round 1's first four criteria"}

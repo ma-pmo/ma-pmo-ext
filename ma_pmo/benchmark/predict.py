@@ -17,9 +17,16 @@ Criteria, 14 days before release, on the test releases:
    per test release at most 0.15. The threshold comes from `core/risk_control.threshold` on the
    last 20% of the training releases, scored by a forest fitted on the first 80%, so no release
    scores itself.
+
+Round 2 (set before it ran) changes only the threshold: candidates at which 5%, 10%, …, 100% of
+the fit split's issues would be alerted (no labels), tested with release-level Hoeffding bounds
+and Bonferroni (`core/risk_control.release_threshold`), as `ma-pmo/release-slip-triage` does.
+Criteria: a threshold is found and commits at least one test alert, and the committed alerts'
+mean error rate per test release is at most 0.15; round 1's first four still pass.
 """
 from __future__ import annotations
 
+import math
 import random
 from collections import defaultdict
 from datetime import timedelta
@@ -33,6 +40,7 @@ from ma_pmo.benchmark.run import Row, _sklearn, informative, metrics, rows_at, s
 ALPHA, DELTA = 0.15, 0.1
 CAL_SHARE = 0.2  # the last share of the training releases that sets the review threshold
 DIFF_BOOTSTRAP = 1000
+SHARES = tuple(round(0.05 * i, 2) for i in range(1, 21))  # round 2: alerted shares of the fit split
 NO_HISTORY = tuple(n for n in NAMES if n != "since_status_days")  # Linear, GitHub
 
 
@@ -120,6 +128,71 @@ def risk_threshold(train: list[Row], names: tuple[str, ...] = NAMES) -> dict[str
             "calibration_releases": len(dates) - cut}
 
 
+def _split_train(train: list[Row]) -> tuple[list[Row], list[Row]]:
+    dates = sorted({(r.release_date, r.release) for r in train})
+    early = {ref for _, ref in dates[:int(len(dates) * (1 - CAL_SHARE))]}
+    return [r for r in train if r.release in early], [r for r in train if r.release not in early]
+
+
+def candidates(fit_scores: list[float]) -> list[float]:
+    """Round 2: the scores at which each of `SHARES` of the fit split would be alerted."""
+    ranked = sorted(fit_scores, reverse=True)
+    return [ranked[max(0, math.ceil(share * len(ranked)) - 1)] for share in SHARES]
+
+
+def _by_release(rows: list[Row], scores: dict[int, float]) -> list[list[tuple[float, bool]]]:
+    groups: dict[tuple[str, str], list[tuple[float, bool]]] = defaultdict(list)
+    for r in rows:
+        groups[r.release].append((scores[id(r)], r.label == 0))
+    return list(groups.values())
+
+
+def _intervals(rows: list[Row], scores: dict[int, float], tau: float,
+               seed: int = 0) -> dict[str, list[float] | None]:
+    """95% bootstrap intervals (resampling releases) of the committed share and the error rate
+    per release."""
+    groups = _by_release(rows, scores)
+    rnd, shares, errors = random.Random(seed), [], []
+    for _ in range(DIFF_BOOTSTRAP):
+        pick = [rnd.choice(groups) for _ in groups]
+        above = [[w for s, w in g if s >= tau] for g in pick]
+        shares.append(sum(len(a) for a in above) / sum(len(g) for g in pick))
+        rates = [sum(a) / len(a) for a in above if a]
+        if rates:
+            errors.append(sum(rates) / len(rates))
+
+    def ci(v: list[float]) -> list[float] | None:
+        v = sorted(v)
+        return [round(v[int(0.025 * len(v))], 4), round(v[int(0.975 * len(v)) - 1], 4)] \
+            if v else None
+    return {"share_ci95": ci(shares), "error_per_release_ci95": ci(errors)}
+
+
+def round2(train: list[Row], test: list[Row], forest: dict[int, float]) -> dict[str, Any]:
+    """Round 2's threshold on the calibration releases, applied to the test releases."""
+    from ma_pmo.core.risk_control import Group, release_threshold, threshold
+
+    fit_rows, cal = _split_train(train)
+    model = _forest(fit_rows, NAMES)
+    cands = candidates(list(_scores(model, fit_rows, NAMES).values()))
+    cal_scores = _scores(model, cal, NAMES)
+    tau = release_threshold(cands, _by_release(cal, cal_scores), ALPHA, DELTA)
+    chosen = SHARES[cands.index(tau)] if tau in cands else None
+    result: dict[str, Any] = {"threshold": tau, "fit_share": chosen,
+                              "candidates": [round(c, 4) for c in cands]}
+    result |= committed_errors(test, forest, tau)
+    result["share"] = round(result["committed"] / len(test), 4) if test else None
+    result |= _intervals(test, forest, tau)
+    # round 1's method on A4's calibrated table (fitted on the fit split), for comparison
+    kinds = fit(fit_rows)
+    groups = [Group(kinds[k]["rate"], sum(KIND_OF_SCORE[r.a4] == k for r in cal),
+                    sum(KIND_OF_SCORE[r.a4] == k and r.label == 0 for r in cal)) for k in kinds]
+    a4_tau = threshold(groups, ALPHA, DELTA)
+    a4_scores = {id(r): kinds[KIND_OF_SCORE[r.a4]]["rate"] for r in test}
+    result["a4_table"] = {"threshold": a4_tau} | committed_errors(test, a4_scores, a4_tau)
+    return result
+
+
 def committed_errors(rows: list[Row], scores: dict[int, float], tau: float) -> dict[str, Any]:
     """Alerts at or above τ, as committed without a person: their error rate per release."""
     per: dict[tuple[str, str], list[int]] = defaultdict(list)
@@ -159,6 +232,7 @@ def measure(tracker: ReplayTracker, k: int) -> dict[str, Any]:
                     "issues": len(started)},
         "informative": metrics(informative(test), lambda r: forest[id(r)]).get("pr_auc"),
         "risk_control": risk | committed_errors(test, forest, risk["threshold"]),
+        "round2": round2(train, test, forest),
         "per_collection": {
             c: {"issues": len(rs), "forest": metrics(rs, lambda r: forest[id(r)]).get("pr_auc"),
                 "a4_table": metrics(rs, lambda r: table[id(r)]).get("pr_auc")}
@@ -181,9 +255,20 @@ def verdict(r: dict[str, Any]) -> dict[str, bool]:
     }
 
 
+def verdict2(r: dict[str, Any]) -> dict[str, bool]:
+    r2, first = r["round2"], verdict(r)
+    err = r2["error_rate_per_release"]
+    return {
+        "threshold found, an alert committed": r2["committed"] > 0,
+        "committed alerts error <= 0.15 per release": err is not None and err <= ALPHA,
+        "round 1's first four criteria": all(list(first.values())[:4]),
+    }
+
+
 def evaluate(tracker: ReplayTracker) -> dict[str, Any]:
     main = measure(tracker, 14)
-    return {"k=14": main, "k=28": measure(tracker, 28), "verdict": verdict(main)}
+    return {"k=14": main, "k=28": measure(tracker, 28), "verdict": verdict(main),
+            "verdict_round2": verdict2(main)}
 
 
 def to_markdown(result: dict[str, Any]) -> str:
@@ -205,6 +290,18 @@ def to_markdown(result: dict[str, Any]) -> str:
                   f"{rc['of']} in {rc['releases']} releases, error per release "
                   f"{rc['error_rate_per_release']}, pooled {rc['error_rate_pooled']}",
                   f"missing features: {r['missing_features']}", ""]
-    lines += ["## Verdict (14 days)", ""]
+    lines += ["## Round 2 threshold", ""]
+    for key in ("k=14", "k=28"):
+        r2 = result[key]["round2"]
+        lines.append(f"- {key}: τ = {r2['threshold']} (fit share {r2['fit_share']}), committed "
+                     f"{r2['committed']} of {r2['of']} ({r2['share']}, {r2['share_ci95']}) in "
+                     f"{r2['releases']} releases, error per release "
+                     f"{r2['error_rate_per_release']} {r2['error_per_release_ci95']}, pooled "
+                     f"{r2['error_rate_pooled']}; A4 table: τ = {r2['a4_table']['threshold']}, "
+                     f"committed {r2['a4_table']['committed']}, error per release "
+                     f"{r2['a4_table']['error_rate_per_release']}")
+    lines += ["", "## Verdict, round 1 (14 days)", ""]
     lines += [f"- {k}: {'pass' if v else 'FAIL'}" for k, v in result["verdict"].items()]
+    lines += ["", "## Verdict, round 2 (14 days)", ""]
+    lines += [f"- {k}: {'pass' if v else 'FAIL'}" for k, v in result["verdict_round2"].items()]
     return "\n".join(lines) + "\n"
