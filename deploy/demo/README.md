@@ -28,7 +28,9 @@ always brings the demo back to where it began.
 dashboard as a **static export** (`MA_PMO_STATIC_EXPORT=1`: plain HTML and JavaScript, no Next.js
 server), installs the API, and [`start.sh`](start.sh) runs [`serve.py`](serve.py) on `$PORT`
 (7860). `serve.py` serves the pages and sends `/api/*` to the API with the prefix taken off, so
-the API sees its usual paths and role checks, and the browser talks to one address.
+the API sees its usual paths and role checks, and the browser talks to one address. Before
+that, `start.sh` loads the demo portfolio and runs [`seed.py`](seed.py): A3 plans the portfolio
+and an operations portfolio books one person, so the resource heatmap has something to show.
 
 No Next.js server faces the internet, so Next.js server advisories (the image optimizer, server
 components, middleware) do not reach the demo. `/_next/image` answers 404.

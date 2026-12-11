@@ -27,7 +27,8 @@
 빌드하고(`MA_PMO_STATIC_EXPORT=1`: HTML과 JavaScript만, Next.js 서버 없음) API를 설치합니다.
 [`start.sh`](start.sh)가 [`serve.py`](serve.py)를 `$PORT`(7860)에서 띄웁니다. `serve.py`는 페이지를 내주고
 `/api/*`는 앞의 `/api`를 떼고 API로 넘깁니다. 그래서 API는 평소와 같은 경로와 역할 검사를 쓰고, 브라우저는
-주소 하나만 씁니다.
+주소 하나만 씁니다. 그 전에 `start.sh`가 데모 포트폴리오를 넣고 [`seed.py`](seed.py)를 실행합니다. A3가
+포트폴리오를 계획하고 운영 포트폴리오가 한 사람을 예약해서, 인력 부하 히트맵에 보여 줄 내용이 생깁니다.
 
 인터넷에 노출되는 Next.js 서버가 없으므로 Next.js 서버 쪽 보안 권고(이미지 최적화, 서버 컴포넌트,
 미들웨어)가 데모에는 닿지 않습니다. `/_next/image`는 404입니다.

@@ -41,3 +41,22 @@ def test_dashboard_is_told_to_call_the_prefix(client):  # type: ignore[no-untype
 
 def test_no_next_server_routes(client):  # type: ignore[no-untyped-def]
     assert client.get("/_next/image?url=%2Flogo.png&w=64&q=75").status_code == 404
+
+
+def test_the_demo_seed_fills_the_resource_heatmap(tmp_path):
+    """start.sh runs db.init then seed.py: without seed.py every heatmap cell was 0%."""
+    import os
+    import subprocess
+    import sys
+
+    env = {**os.environ, "DB_URL": f"sqlite:///{tmp_path / 'demo.db'}",
+           "CHECKPOINT_DB": str(tmp_path / "ck.sqlite"), "ANTHROPIC_API_KEY": "", "LLM_MODEL": ""}
+    seed = SERVE.parent / "seed.py"
+    check = ("from ma_pmo.core import resources;"
+             "d = resources.load('PORTFOLIO#2026-Q1');"
+             "pct = {r['id']: max(c['pct'] for c in r['cells']) for r in d['resources']};"
+             "print(pct['R-01'] > 0, pct['R-03'] > 100)")
+    for args in (["-m", "ma_pmo.db.init"], [str(seed)], ["-c", check]):
+        out = subprocess.run([sys.executable, *args], env=env, cwd=tmp_path, check=True,
+                             capture_output=True, text=True).stdout
+    assert out.strip().splitlines()[-1] == "True True"
