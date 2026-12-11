@@ -12,7 +12,7 @@ import json
 import uuid
 from datetime import UTC, datetime
 
-from ma_pmo.agents import common, risk_calibration
+from ma_pmo.agents import common, risk_calibration, risk_model
 from ma_pmo.agents.base import BaseAgent
 from ma_pmo.agents.risk_signals import (
     SIGNAL_FIELDS,
@@ -204,15 +204,29 @@ class RiskAgent(BaseAgent[RiskAlertV1]):
         kpi.record(Axis.RISK, "risk_detected", 1, project_id=sig.project_id)
 
         gate = alert.severity in _HIGH
+        # the calibrated chance that the tasks this alert points at slip (risk_calibration.py),
+        # or, when MA_PMO_A4_MODEL is set and the tracker gives the fields, the learned scorer's
+        # (risk_model.py), whose alerts always go to a person
+        confidence = risk_calibration.alert_confidence(sig, project or {})
+        if risk_model.configured():
+            try:
+                learned = risk_model.alert_probability(sig, project or {})
+            except (OSError, ValueError, KeyError) as e:
+                learned = None
+                _log.warning("a4_model_unreadable", error=type(e).__name__)
+            if learned is None:
+                tracing.mark_fallback("A4 learned scorer: calibrated table")
+            else:
+                confidence, gate = learned, True
         msg = AgentMessage(
             sender=self.agent_id,
             receiver="A1",
             intent=Intent.PROPOSE if gate else Intent.INFORM,
             task_ref=f"{scope}/{sig.project_id}",
             payload=MessagePayload(schema_="risk_alert.v1", data=alert.model_dump()),
-            # the calibrated chance that the tasks this alert points at slip (risk_calibration.py)
-            confidence=risk_calibration.alert_confidence(sig, project or {}),
-            human_gate_required=gate,  # high severity goes through the human approval gate
+            confidence=confidence,
+            # high severity, or a learned score, goes through the human approval gate
+            human_gate_required=gate,
             evidence=[EvidenceRef(kind="tracker", ref=sig.project_id, field=f)
                       for f in SIGNAL_FIELDS if f in (project or {})],  # what the signals read
         )

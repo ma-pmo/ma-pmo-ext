@@ -214,7 +214,10 @@ JIRA_PAGES = [
             {"key": "PAY-2", "fields": {
                 "created": "2026-01-06T09:00:00.000+0900", "duedate": "2099-02-10",
                 "timeoriginalestimate": None, "story_points": 3,
-                "status": {"statusCategory": {"key": "indeterminate"}},
+                "status": {"name": "In Review", "statusCategory": {"key": "indeterminate"}},
+                "statuscategorychangedate": "2026-01-12T10:00:00.000+0900",
+                "assignee": {"accountId": "acc-7"}, "priority": {"name": "High"},
+                "issuetype": {"name": "Bug"},
                 "aggregateprogress": {"percent": 40}, "components": [],
                 "issuelinks": [{"type": {"inward": "is blocked by", "outward": "blocks"},
                                 "inwardIssue": {"key": "PAY-3"}}]}},
@@ -248,6 +251,7 @@ def test_jira_tracker_maps_issues_to_portfolio_status():
     status = tracker.get_portfolio_status("PORTFOLIO#JIRA")
 
     assert len(calls) == 2 and calls[0].url.path == "/rest/api/3/search/jql"
+    assert "statuscategorychangedate" in calls[0].url.params["fields"]
     assert 'project = "PAY"' in calls[0].url.params["jql"]
     (project,) = status["projects"]
     assert project == {
@@ -260,11 +264,17 @@ def test_jira_tracker_maps_issues_to_portfolio_status():
         "percent_complete": round((16 * 100 + 24 * 40 + 8 * 0) / 48, 1),
         "tasks": [
             {"task_id": "PAY-1", "wbs": "PAY-1", "effort": 16.0, "deps": [],
-             "percent_complete": 100.0},
+             "percent_complete": 100.0, "status": "", "type": "", "priority": "",
+             "assignee": "", "created": "2026-01-05", "status_changed": "2026-01-05",
+             "has_estimate": True},
             {"task_id": "PAY-2", "wbs": "PAY-2", "effort": 24.0, "deps": ["PAY-3"],
-             "percent_complete": 40.0},
+             "percent_complete": 40.0, "status": "in review", "type": "bug",
+             "priority": "high", "assignee": "acc-7", "created": "2026-01-06",
+             "status_changed": "2026-01-12", "has_estimate": False},
             {"task_id": "PAY-3", "wbs": "PAY-3", "effort": 8.0, "deps": [],
-             "percent_complete": 0.0},
+             "percent_complete": 0.0, "status": "", "type": "", "priority": "",
+             "assignee": "", "created": "2026-01-07", "status_changed": "2026-01-07",
+             "has_estimate": False},
         ],
     }
 

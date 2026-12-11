@@ -115,6 +115,10 @@ How Jira data is mapped:
 | planned start | earliest issue creation date |
 | planned finish / deadline | latest due date of open issues / of all issues |
 | status color | red: open issues past due · amber: blocked issues · green otherwise |
+| task fields for A4's learned scorer | status, issue type, priority, assignee, creation date, when the status category last changed, whether there is an original estimate |
+
+The last row is read in the same request (no extra calls) and is used only when
+`MA_PMO_A4_MODEL` is set ([PREDICT-EVAL.md](PREDICT-EVAL.md#using-the-model)).
 
 The resource master (people, skills, capacity) still comes from MA-PMO's database.
 

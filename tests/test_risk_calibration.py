@@ -151,3 +151,18 @@ def test_a_fast_rating_far_from_the_rules_goes_to_the_standard_model(monkeypatch
     calls.clear()
     RiskAgent().run({"task_ref": "PORTFOLIO#2026-Q1"})  # standard tier: nothing to defer
     assert calls == [settings.llm_model, settings.llm_model]
+
+
+def test_release_threshold_tests_every_candidate_by_release():
+    """Round 2 of docs/PREDICT-EVAL.md: a single-decision top score does not end the search."""
+    from ma_pmo.core.risk_control import NOBODY, hoeffding_p, release_threshold
+
+    assert hoeffding_p(0.2, 100, 0.15) == 1.0 and round(hoeffding_p(0.0, 100, 0.15), 4) == 0.0111
+    # 200 releases: decisions at 0.9 are right, at 0.6 half are wrong
+    releases = [[(0.99, False), (0.9, False), (0.9, False), (0.6, True), (0.6, False)]
+                for _ in range(200)]
+    assert release_threshold([0.99, 0.9, 0.6], releases, alpha=0.15) == 0.9
+    assert release_threshold([0.6], releases, alpha=0.15) == NOBODY
+    assert release_threshold([], releases, alpha=0.15) == NOBODY
+    # one release where every decision is wrong cannot pass alone
+    assert release_threshold([0.9], [[(0.9, True)]], alpha=0.15) == NOBODY

@@ -16,7 +16,9 @@ unchanged. A portfolio is one release: `BENCH#<collection>/<version id>@<YYYY-MM
 | planned finish, deadline | the release date |
 | status colour | the trackers' rule (`integrations/mapping.py`) with today = T |
 
-Tasks also carry their status, priority, assignee and type at T, for baselines. Every value
+Tasks also carry their status, priority, assignee, type, creation date, the date of their last
+status change and whether they have an estimate at T, for baselines and A4's learned scorer
+(`agents/risk_features.py`). Every value
 comes from `IssueHistory.snapshot(T)`; tests/test_benchmark_replay.py checks that changing
 anything after T changes nothing.
 """
@@ -91,7 +93,8 @@ class ReplayTracker:
         for task in project["tasks"]:
             s = extra[task["task_id"]]
             task.update(status=s["status"], priority=s["priority"], assignee=s["assignee"],
-                        type=s["type"])
+                        type=s["type"], status_changed=s["status_changed"],
+                        has_estimate=s["estimate_hours"] is not None, created=s["created"])
         project.update(planned_finish=release.release_date.isoformat(),
                        deadline=release.release_date.isoformat())
         return {

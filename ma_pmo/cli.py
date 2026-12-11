@@ -374,6 +374,31 @@ def _cmd_benchmark(ns: argparse.Namespace) -> int:
                 json.dump(result, f, indent=1, default=str)
         print(policy.to_markdown(result))
         return 0
+    if ns.action == "fit-a4":
+        from pathlib import Path
+
+        from ma_pmo.benchmark import predict
+        from ma_pmo.benchmark.replay import ReplayTracker
+
+        data_file = Path(ns.data) / "manifest.json"
+        model = predict.fit_a4(ReplayTracker.load(ns.data),
+                               json.loads(data_file.read_text()) if data_file.exists() else None)
+        with open(ns.out, "w", encoding="utf-8") as f:
+            json.dump(model, f, separators=(",", ":"))
+        print(json.dumps(model["meta"], indent=1))
+        print(f"wrote {ns.out}: set MA_PMO_A4_MODEL={ns.out} to use it (alerts it scores "
+              "always go to a person)")
+        return 0
+    if ns.action == "predict":
+        from ma_pmo.benchmark import predict
+        from ma_pmo.benchmark.replay import ReplayTracker
+
+        result = predict.evaluate(ReplayTracker.load(ns.data))
+        if ns.out:
+            with open(ns.out, "w", encoding="utf-8") as f:
+                json.dump(result, f, indent=1, default=str)
+        print(predict.to_markdown(result))
+        return 0
     if ns.action == "replay":
         from ma_pmo.benchmark.replay import ReplayTracker
 
@@ -647,6 +672,14 @@ def main(argv: list[str] | None = None) -> int:
                                           "after a check (docs/POLICY-EVAL.md)")
     b_po.add_argument("data", help="a folder written by prepare")
     b_po.add_argument("--out", help="also write the JSON to this file")
+    b_pr = bsub.add_parser("predict", help="A4's learned slip scorer on tracker features "
+                                           "(docs/PREDICT-EVAL.md)")
+    b_pr.add_argument("data", help="a folder written by prepare")
+    b_pr.add_argument("--out", help="also write the JSON to this file")
+    b_fit = bsub.add_parser("fit-a4", help="write A4's learned slip scorer for MA_PMO_A4_MODEL "
+                                           "(docs/PREDICT-EVAL.md)")
+    b_fit.add_argument("data", help="a folder written by prepare")
+    b_fit.add_argument("--out", required=True, help="the model file (JSON) to write")
     b_rep = bsub.add_parser("replay", help="show what the tracker showed for a release at T")
     b_rep.add_argument("data", help="a folder written by prepare")
     b_rep.add_argument("release", nargs="?",

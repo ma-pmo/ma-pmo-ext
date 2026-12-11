@@ -150,6 +150,8 @@ class IssueHistory:
         return {
             "key": self.key, "created": self.created.date().isoformat(),
             "type": self.issuetype, "status": self.status_at(t),
+            "status_changed": max([at for at, _ in self.status_changes if at <= t],
+                                  default=self.created).date().isoformat(),
             "resolved": bool(_at(self.resolution_changes, self.resolution, t)),
             "priority": _at(self.priority_changes, self.priority, t),
             "assignee": _at(self.assignee_changes, self.assignee, t),

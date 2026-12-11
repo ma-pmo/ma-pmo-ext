@@ -55,7 +55,8 @@ def test_snapshot_replays_every_field_to_t():
         ]))
     snap = h.snapshot(T)
     assert snap == {"key": "A-1", "created": "2020-01-01", "type": "bug",
-                    "status": "in progress", "resolved": False, "priority": "major",
+                    "status": "in progress", "status_changed": "2020-02-01", "resolved": False,
+                    "priority": "major",
                     "assignee": "u1", "estimate_hours": 2.0, "fix_versions": ["1"],
                     "blocked_by": []}
     later = h.snapshot(datetime(2020, 2, 21))
@@ -169,6 +170,29 @@ def test_features_ignore_everything_after_t():
         assert release_features([_after_t(h, rnd) for h in issues], "1", RELEASE, T) == before
 
 
+def test_tracker_features_ignore_everything_after_t():
+    """A4's learned scorer reads only the tracker's project (roadmap 13): its features match the
+    benchmark's where both have them, and nothing after T moves them."""
+    from ma_pmo.agents.risk_features import NAMES, has_required, task_features
+    from ma_pmo.benchmark.features import release_features
+
+    tracker, release = _tracker()
+    pid = portfolio_id(release, 14)
+    [project] = tracker.get_portfolio_status(pid)["projects"]
+    assert has_required(project)
+    before = task_features(project, T.date())
+    assert set(before) == {"A-1", "A-2"} and set(before["A-1"]) == set(NAMES)
+    history = release_features([h for hs in tracker.issues.values() for h in hs], "1", RELEASE, T)
+    for key in before:
+        assert before[key] == {n: history[key][n] for n in NAMES}
+    issues = [h for hs in tracker.issues.values() for h in hs]
+    rnd = random.Random(13)
+    for _ in range(20):
+        changed = ReplayTracker([release], [_after_t(h, rnd) for h in issues])
+        [p] = changed.get_portfolio_status(pid)["projects"]
+        assert task_features(p, T.date()) == before
+
+
 def test_the_benchmark_scores_and_measures(monkeypatch):
     import pytest
 
@@ -203,3 +227,40 @@ def test_the_benchmark_scores_and_measures(monkeypatch):
     result = run.evaluate(tracker, ks=[14])
     assert result["k=14"]["progress"]["all"]["roc_auc"] == 1.0
     assert "| forest |" in run.to_markdown(result)
+
+
+def test_the_prediction_evaluation_runs(monkeypatch):
+    import pytest
+
+    pytest.importorskip("sklearn")
+    from ma_pmo.benchmark import predict, run
+
+    docs = []
+    for v in range(10):
+        day = date(2019, 1 + v, 28)
+        version = {"id": str(v), "name": f"1.{v}", "released": True,
+                   "releaseDate": day.isoformat()}
+        for i in range(30):
+            started = i % 2 == 0
+            docs.append(doc(f"R{v}-{i}", created=f"2019-{1 + v:02d}-01", fix=(version,),
+                            status="In Progress" if started else "Open",
+                            resolution="Fixed" if started else None,
+                            resolved_on=f"2019-{1 + v:02d}-25" if started else None))
+    cov = coverage.Coverage()
+    for d in docs:
+        cov.add("C", d)
+    tracker = ReplayTracker(list(cov.releases.values()),
+                            [h for hs in cov.issues.values() for h in hs])
+    monkeypatch.setattr(run, "MIN_ISSUES", 6)
+    rows, missing = predict.contract_rows(tracker, 14)
+    assert len(rows) == 300 and missing == 0
+    r = predict.measure(tracker, 14)
+    assert r["forest"]["pr_auc"] == 1.0 and r["missing_features"] == 0
+    assert r["risk_control"]["error_rate_per_release"] == 0.0
+    assert predict.verdict(r)["pr_auc >= 0.95"]
+    assert predict.candidates([0.9, 0.8, 0.7, 0.6])[:4] == [0.9, 0.9, 0.9, 0.9]
+    assert predict.candidates([0.9, 0.8, 0.7, 0.6])[-1] == 0.6
+    assert set(r["round2"]) >= {"threshold", "committed", "share_ci95", "a4_table"}
+    assert set(predict.verdict2(r)) == {"threshold found, an alert committed",
+                                        "committed alerts error <= 0.15 per release",
+                                        "round 1's first four criteria"}

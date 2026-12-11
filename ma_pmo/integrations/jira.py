@@ -13,6 +13,10 @@ become tasks. Mapping:
 | deadline            | latest due date in the project                                    |
 | status color        | red: overdue unfinished issues · amber: blocked issues · green    |
 
+Tasks also carry their status, type, priority, assignee, creation date, the date their status
+category last changed and whether they have an original estimate, for A4's learned scorer
+(`agents/risk_features.py`, off unless `MA_PMO_A4_MODEL` is set).
+
 Uses the Jira Cloud REST API v3 (`/rest/api/3/search/jql`) with basic auth
 (account email + API token).
 """
@@ -28,6 +32,8 @@ from ma_pmo.integrations.mapping import HOURS_PER_POINT, IssueRecord, build_proj
 _FIELDS = [
     "summary", "status", "duedate", "created", "timeoriginalestimate",
     "issuelinks", "project", "components", "aggregateprogress",
+    # for A4's learned scorer (agents/risk_features.py), no extra calls
+    "assignee", "priority", "issuetype", "statuscategorychangedate",
 ]
 _MAX_ISSUES = 1000
 
@@ -125,4 +131,25 @@ class JiraTracker:
                 created=str(f["created"])[:10] if f.get("created") else None,
                 due=f.get("duedate"), skill=components[0] if components else None,
             ))
-        return build_project(key, records)
+        project = build_project(key, records)
+        by_key = {issue["key"]: issue.get("fields") or {} for issue in issues}
+        for task in project["tasks"]:
+            task.update(self._task_fields(by_key.get(task["task_id"], {})))
+        return project
+
+    @staticmethod
+    def _task_fields(f: dict[str, Any]) -> dict[str, Any]:
+        """What A4's learned scorer reads (`agents/risk_features.py`). Jira records when the
+        status *category* last changed, not every status change: the closest it offers without
+        a changelog call per issue."""
+        created = str(f["created"])[:10] if f.get("created") else None
+        changed = f.get("statuscategorychangedate")
+        return {
+            "status": ((f.get("status") or {}).get("name") or "").lower(),
+            "type": ((f.get("issuetype") or {}).get("name") or "").lower(),
+            "priority": ((f.get("priority") or {}).get("name") or "").lower(),
+            "assignee": (f.get("assignee") or {}).get("accountId") or "",
+            "created": created,
+            "status_changed": str(changed)[:10] if changed else created,
+            "has_estimate": f.get("timeoriginalestimate") is not None,
+        }
