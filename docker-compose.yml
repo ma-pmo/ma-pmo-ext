@@ -1,20 +1,18 @@
-# MA-PMO full stack — shippable form (docker compose up --build)
-# default: SQLite (volume) + host Ollama. Postgres is opt-in via a profile.
-# Published images instead of a local build: set MA_PMO_API_IMAGE and MA_PMO_WEB_IMAGE
-# (e.g. ghcr.io/ma-pmo/ma-pmo-api:latest) and run `docker compose up --no-build`.
+# MA-PMO full stack: `docker compose up`, then http://localhost:3000
+# default: the published images, SQLite (volume) and no LLM, so every agent runs offline.
+# Optional: an LLM (LLM_MODEL=..., see deploy/README.md), Postgres (--profile postgres),
+# your own build (docker compose -f docker-compose.yml -f docker-compose.build.yml up --build).
 services:
   api:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: ${MA_PMO_API_IMAGE:-ma-pmo/api:latest}
+    image: ${MA_PMO_API_IMAGE:-ghcr.io/ma-pmo/ma-pmo-api:latest}
     ports:
       - "8000:8000"
     environment:
-      # use local (host) Ollama — no API key needed
-      LLM_MODEL: ${LLM_MODEL:-ollama_chat/llama3.1:8b}
-      LLM_MODEL_FAST: ${LLM_MODEL_FAST:-ollama_chat/llama3.1:8b}
-      LLM_API_BASE: ${LLM_API_BASE:-http://host.docker.internal:11434}
+      # empty = offline. Host Ollama: LLM_MODEL=ollama_chat/llama3.1:8b
+      # LLM_API_BASE=http://host.docker.internal:11434. Anthropic: LLM_MODEL=anthropic/... + key.
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_MODEL_FAST: ${LLM_MODEL_FAST:-}
+      LLM_API_BASE: ${LLM_API_BASE:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       # default SQLite (volume). For Postgres: DB_URL=postgresql+psycopg://mapmo:mapmo@postgres:5432/mapmo
       DB_URL: ${DB_URL:-sqlite:////app/data/ma_pmo.db}
@@ -25,16 +23,10 @@ services:
       - "host.docker.internal:host-gateway"  # reach host Ollama on Linux
 
   web:
-    build:
-      context: ./apps/web
-      dockerfile: Dockerfile
-      args:
-        # API URL the browser uses (inlined at build time)
-        NEXT_PUBLIC_API_BASE: ${NEXT_PUBLIC_API_BASE:-http://localhost:8000}
-    image: ${MA_PMO_WEB_IMAGE:-ma-pmo/web:latest}
+    image: ${MA_PMO_WEB_IMAGE:-ghcr.io/ma-pmo/ma-pmo-web:latest}
     environment:
-      # API URL the browser uses, read when the container starts (overrides the build arg)
-      MA_PMO_API_BASE: ${MA_PMO_API_BASE:-}
+      # API URL the browser uses, read when the container starts
+      MA_PMO_API_BASE: ${MA_PMO_API_BASE:-http://localhost:8000}
     ports:
       - "3000:3000"
     depends_on:

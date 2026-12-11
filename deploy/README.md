@@ -44,25 +44,28 @@ docker run -d --name ma-pmo-web -p 3000:3000 -e MA_PMO_API_BASE=http://localhost
 - `MA_PMO_API_KEY`: only when the API runs with `MA_PMO_AUTH_MODE=api_key`. Anyone who can open
   the dashboard can read it, so use a viewer or approver key.
 - The API takes the same settings as `docker-compose.yml` (`LLM_MODEL`, `DB_URL`, ...).
-- With Compose: `MA_PMO_API_IMAGE=ghcr.io/ma-pmo/ma-pmo-api:latest MA_PMO_WEB_IMAGE=ghcr.io/ma-pmo/ma-pmo-web:latest docker compose up --no-build`
+- With Compose: `docker compose up` uses these images (below). Pin a version with
+  `MA_PMO_API_IMAGE=ghcr.io/ma-pmo/ma-pmo-api:X.Y.Z MA_PMO_WEB_IMAGE=ghcr.io/ma-pmo/ma-pmo-web:X.Y.Z`.
 
 ---
 
 ## ② Docker Compose (shippable)
 
-Builds and starts the whole stack in one go. A host Ollama is used if it is running.
+Starts the whole stack from the published images. No API key, no Ollama, nothing to build:
+with no model configured every agent runs its deterministic logic offline.
 
 ```bash
-# pass the API URL the dashboard (browser) will call as a build argument
-NEXT_PUBLIC_API_BASE=http://localhost:8000 docker compose up --build
+docker compose up
 
 # dashboard http://localhost:3000 · API http://localhost:8000/docs
 ```
 
-- Default LLM: `ollama_chat/llama3.1:8b` @ `host.docker.internal:11434` (host Ollama)
-- Anthropic: `ANTHROPIC_API_KEY=sk-... LLM_MODEL=anthropic/claude-sonnet-5 LLM_API_BASE= docker compose up`
-- Postgres: `DB_URL=postgresql+psycopg://mapmo:mapmo@postgres:5432/mapmo docker compose --profile postgres up --build`
+- Host Ollama: `LLM_MODEL=ollama_chat/llama3.1:8b LLM_MODEL_FAST=ollama_chat/llama3.1:8b LLM_API_BASE=http://host.docker.internal:11434 docker compose up`
+- Anthropic: `ANTHROPIC_API_KEY=sk-... LLM_MODEL=anthropic/claude-sonnet-5 docker compose up`
+- Postgres: `DB_URL=postgresql+psycopg://mapmo:mapmo@postgres:5432/mapmo docker compose --profile postgres up`
 - Korean by default: add `MA_PMO_LANG=ko` to the API environment
+- Build from this checkout instead: `docker compose -f docker-compose.yml -f docker-compose.build.yml up --build`
+  (`NEXT_PUBLIC_API_BASE` sets the API URL built into the dashboard)
 
 Shipping: `docker save ma-pmo/api ma-pmo/web | gzip > ma-pmo-images.tar.gz` bundles the images.
 
@@ -97,6 +100,11 @@ Access: add `<ingress-ip> mapmo.local api.mapmo.local` to `/etc/hosts`, then ope
 - **Secret**: for Anthropic, fill `ma-pmo-secrets.ANTHROPIC_API_KEY` and adjust `LLM_MODEL`/`LLM_API_BASE` in the ConfigMap.
 
 ---
+
+## Public read-only demo
+
+One container with the API and the dashboard, read-only, on a Hugging Face Space:
+[deploy/demo](demo/README.md).
 
 ## Upgrading
 

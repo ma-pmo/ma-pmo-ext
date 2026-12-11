@@ -15,6 +15,10 @@ Off by default so the demo and the dashboard work out of the box. Turn it on wit
 Roles: `viewer` (read), `operator` (run agents and scenarios), `approver` (resolve HITL
 approvals), `admin` (everything, including integration tests). Every role can read.
 
+Read-only (`MA_PMO_READ_ONLY=true`, for a public demo): on top of any mode, every caller is
+a viewer. Reads work; anything that changes data, runs agents or scenarios, or flips the stop
+switch answers 403. Only the checks that change nothing stay open (`READ_ONLY_OPEN`).
+
 Workspaces: a request runs in the workspace named by `X-Workspace` (else `MA_PMO_WORKSPACE`).
 The caller's roles there are their roles everywhere, plus `workspace/role` grants, plus
 memberships in the database (`ma-pmo workspace grant`). With none, the workspace answers 404,
@@ -42,6 +46,8 @@ PUBLIC_PATHS = {"/health", "/docs", "/docs/oauth2-redirect", "/redoc", "/openapi
 # about the caller, not about a workspace: authenticated, but no workspace is picked
 ACCOUNT_PATHS = {"/workspaces"}
 MIN_KEY_LENGTH = 16
+# POSTs that only check what they are sent and store nothing: open in read-only mode too
+READ_ONLY_OPEN = {"/templates/validate", "/workflows/validate"}
 
 
 @dataclass(frozen=True)
@@ -63,6 +69,8 @@ class Principal:
 
 
 ANONYMOUS = Principal("anonymous", frozenset(ROLES))
+# who everyone is in read-only mode when auth is off
+DEMO_VISITOR = Principal("demo-visitor", frozenset({"viewer"}))
 
 
 class Authenticator(Protocol):
@@ -200,13 +208,29 @@ class AuthMiddleware(BaseHTTPMiddleware):
     the roles the caller has there. Stores that Principal on `request.state.principal` for
     handlers (see `get_principal`) and runs the request in the workspace."""
 
-    def __init__(self, app, authenticator: Authenticator | None = None) -> None:  # type: ignore[no-untyped-def]
+    def __init__(self, app, authenticator: Authenticator | None = None,  # type: ignore[no-untyped-def]
+                 read_only: bool = False) -> None:
         super().__init__(app)
         self.authenticator = authenticator
+        self.read_only = read_only
 
     async def dispatch(self, request: Request, call_next) -> Response:  # type: ignore[no-untyped-def]
         role = required_role(request.method, request.url.path)
+        if self.read_only and role not in (None, "viewer"):
+            if request.url.path not in READ_ONLY_OPEN:
+                return JSONResponse(
+                    {"detail": tr("this is a read-only demo: install MA-PMO to change data or "
+                                  "run agents",
+                                  "읽기 전용 데모입니다: 데이터를 바꾸거나 에이전트를 실행하려면 "
+                                  "MA-PMO를 설치해 주세요")},
+                    status_code=403,
+                )
+            role = "viewer"
         found = self.authenticator.authenticate(request) if self.authenticator else ANONYMOUS
+        if self.read_only and found is not None:
+            found = DEMO_VISITOR if found is ANONYMOUS else Principal(
+                found.subject, frozenset({"viewer"}) if found.roles else frozenset(),
+                {w: frozenset({"viewer"}) for w, r in found.memberships.items() if r})
         if role is None:  # public: no credentials or workspace needed
             request.state.principal = found or Principal("anonymous")
             return await call_next(request)
@@ -221,7 +245,8 @@ class AuthMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
         name = request.headers.get(workspace.HEADER) or workspace.current()
         granted = await run_in_threadpool(_roles_in, name, found.subject)
-        principal = found.in_workspace(name, granted or frozenset())
+        principal = found.in_workspace(name, frozenset({"viewer"}) if self.read_only and granted
+                                       else granted or frozenset())
         if granted is None or not principal.roles:  # a stranger cannot tell it exists
             return _not_found(name)
         if not principal.has(role):

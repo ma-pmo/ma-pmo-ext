@@ -6,6 +6,8 @@
 
 <p align="center"><i>Seven little AI agents that run your PMO — and always ask a human before the big decisions.</i></p>
 
+<p align="center"><a href="https://huggingface.co/spaces/ma-pmo/demo"><b>▶ Try the live demo</b></a> · read-only, nothing to install</p>
+
 <p align="center"><b>English</b> | <a href="https://github.com/ma-pmo/ma-pmo-ext/blob/main/README.ko.md">한국어</a></p>
 
 [![CI](https://github.com/ma-pmo/ma-pmo-ext/actions/workflows/ci.yml/badge.svg)](https://github.com/ma-pmo/ma-pmo-ext/actions/workflows/ci.yml)
@@ -104,9 +106,10 @@ make web          # dashboard on http://localhost:3000
 | Local Ollama (free) | `ollama pull llama3.1:8b` then `make api-ollama` |
 | Anthropic Claude | set `ANTHROPIC_API_KEY` in `.env`, then `make api` |
 
-Or with Docker, from the images published with each release:
+Or with Docker, from the images published with each release (offline, nothing to configure):
 
 ```bash
+docker compose up   # from a clone; or without one:
 docker run -d -p 8000:8000 -v ma-pmo-data:/app/data ghcr.io/ma-pmo/ma-pmo-api:latest
 docker run -d -p 3000:3000 -e MA_PMO_API_BASE=http://localhost:8000 ghcr.io/ma-pmo/ma-pmo-web:latest
 ```

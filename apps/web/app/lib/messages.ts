@@ -15,6 +15,7 @@ const en = {
     apiUp: "API connected", apiDown: "API offline", menu: "Menu",
     docs: "Docs", github: "GitHub",
     authOff: "Auth off", authOffTip: "Local mode: anyone who can reach the API can approve. See docs/AUTH.md.",
+    readOnly: "Read-only demo", readOnlyTip: "You can look around but not change anything here. Install MA-PMO to run agents and approve decisions.",
     workspace: "Workspace", portfolio: "Portfolio",
   },
   pages: {
@@ -571,6 +572,7 @@ const ko: Messages = {
     apiUp: "API 연결됨", apiDown: "API 연결 안 됨", menu: "메뉴",
     docs: "문서", github: "GitHub",
     authOff: "인증 꺼짐", authOffTip: "로컬 모드: API에 접근 가능한 누구나 승인할 수 있습니다. docs/AUTH.ko.md 참고.",
+    readOnly: "읽기 전용 데모", readOnlyTip: "둘러볼 수만 있고 바꿀 수는 없습니다. 에이전트를 실행하고 결정을 승인하려면 MA-PMO를 설치하세요.",
     workspace: "워크스페이스", portfolio: "포트폴리오",
   },
   pages: {

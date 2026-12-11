@@ -6,6 +6,8 @@
 
 <p align="center"><i>PMO를 대신 굴려주는 7명의 작은 AI 에이전트 — 중요한 결정은 꼭 사람에게 물어봐요.</i></p>
 
+<p align="center"><a href="https://huggingface.co/spaces/ma-pmo/demo"><b>▶ 라이브 데모 보기</b></a> · 읽기 전용, 설치 없이</p>
+
 <p align="center"><a href="README.md">English</a> | <b>한국어</b></p>
 
 [![CI](https://github.com/ma-pmo/ma-pmo-ext/actions/workflows/ci.yml/badge.svg)](https://github.com/ma-pmo/ma-pmo-ext/actions/workflows/ci.yml)
@@ -107,6 +109,7 @@ make web          # 대시보드 http://localhost:3000
 도커로는 릴리스마다 올라가는 이미지를 그대로 씁니다.
 
 ```bash
+docker compose up   # 클론한 폴더에서. 클론 없이는 아래 두 줄
 docker run -d -p 8000:8000 -v ma-pmo-data:/app/data ghcr.io/ma-pmo/ma-pmo-api:latest
 docker run -d -p 3000:3000 -e MA_PMO_API_BASE=http://localhost:8000 ghcr.io/ma-pmo/ma-pmo-web:latest
 ```
