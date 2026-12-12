@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- **Sprint delivery evaluation** ([docs/SPRINT-EVAL.md](docs/SPRINT-EVAL.md), roadmap 13 step 3): `ma-pmo benchmark prepare-sprints` extracts the closed sprints of the Public Jira Dataset (names and goals are not read) and `ma-pmo benchmark sprint` measures, at 0, 25, 50 and 75% of each sprint, the chance that each open task is done when the sprint closes. Features come from what a tracker returns for a sprint (`agents/sprint_features.py`), the same code the product will use. Criteria were committed before the run. On 1,536 test sprints the forest beats the board's past completion rate at every point (PR-AUC 0.612 against 0.443 at the start, interval of the difference [+0.156, +0.182]), with ECE 0.022 to 0.029, and its expected done share errs 0.13 to 0.15 per sprint against 0.22 to 0.34. Every criterion holds, so the product part follows.
+
 ## [0.13.0] - 2026-12-12
 
 A4 now shows each risk's chance of slipping, with a measured interval and the reasons, on the overview, the projects and the RAID log, and a learned slip scorer can be switched on. A public read-only demo runs on Hugging Face, the dashboard moved to Next 16 for its security fixes, and a first run needs no key: `make` uses uv's environment and Compose starts offline from the published images. The policy update and prediction evaluations ran: neither the governed update nor the learned scorer meets every criterion set in advance, so A4's calibrated table stays the default.
@@ -315,6 +318,8 @@ First public release.
 ## 변경 내역 (한국어)
 
 ### [Unreleased]
+
+- 추가: **스프린트 납기 평가**([docs/SPRINT-EVAL.ko.md](docs/SPRINT-EVAL.ko.md), 로드맵 13 3단계). `ma-pmo benchmark prepare-sprints`가 Public Jira Dataset의 닫힌 스프린트를 뽑고(이름과 목표는 읽지 않음), `ma-pmo benchmark sprint`가 스프린트의 0, 25, 50, 75% 지점에서 열린 태스크마다 스프린트가 닫힐 때 완료될 확률을 잽니다. 특징은 트래커가 스프린트에 대해 돌려주는 값에서 나오며(`agents/sprint_features.py`), 제품이 쓸 코드와 같습니다. 기준은 실행 전에 커밋했습니다. 시험 스프린트 1,536개에서 포레스트가 모든 지점에서 보드의 과거 완료율보다 낫고(시작 때 PR-AUC 0.612 대 0.443, 차이의 구간 [+0.156, +0.182]), ECE는 0.022~0.029, 스프린트별 예상 완료 비율의 오차는 0.13~0.15로 0.22~0.34보다 작습니다. 모든 기준을 넘어 제품 작업이 이어집니다.
 
 ### [0.13.0] - 2026-12-12
 
