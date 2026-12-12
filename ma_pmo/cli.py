@@ -10,6 +10,7 @@ Examples:
     ma-pmo eval --retrieval                 # A7 retrieval quality: lexical vs. vector search
     ma-pmo eval --review                    # what each part of the review stack adds (ablation)
     ma-pmo eval --records                   # every decision recorded, reasoned, traceable, told
+    ma-pmo eval --assessment                # decisions judged, combined and calibrated
     ma-pmo eval --commitments               # missed obligations noticed, kept ones left alone
     ma-pmo eval --guardrails                # guardrails catch what they are for, nothing else
     ma-pmo commitments sweep                # overdue commitments: violate and escalate (cron)
@@ -639,6 +640,9 @@ def main(argv: list[str] | None = None) -> int:
                     help="commitments and questions with simulated on-time, late and absent people")
     ev.add_argument("--records", action="store_true",
                     help="record completeness: decisions, reasons, provenance, notifications")
+    ev.add_argument("--assessment", action="store_true",
+                    help="decision assessment: calibrated judgments and their combination")
+    ev.add_argument("--fit", help="with --assessment: write the fitted table to this file")
     ev.add_argument("--guardrails", action="store_true",
                     help="guardrails on attacks and controls, and the run time they add")
     ev.add_argument("--round", type=int, choices=(1, 2, 3),
@@ -807,6 +811,12 @@ def main(argv: list[str] | None = None) -> int:
             print(guardrail_eval.inputs_markdown(guardrail_eval.evaluate_inputs(ns.round)))
             return 0
         print(guardrail_eval.to_markdown(guardrail_eval.evaluate()))
+        return 0
+    elif ns.command == "eval" and ns.assessment:
+        from ma_pmo.eval import assessment as assess_eval
+
+        result = assess_eval.evaluate(Path(ns.fit) if ns.fit else None)
+        print(assess_eval.to_markdown(result))
         return 0
     elif ns.command == "eval" and ns.records:
         from ma_pmo.eval import records

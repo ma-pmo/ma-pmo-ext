@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- **Decision assessment evaluation, not adopted** ([docs/ASSESS-EVAL.md](docs/ASSESS-EVAL.md), roadmap 14 step 1): `ma-pmo eval --assessment` calibrates each judgment on a decision (proposer, builder, dedicated reviewer) and combines them through a pattern table, on 70 labelled decisions from the review evaluation's cases, scored leave one case out against criteria committed before the run. Conflicts still reach a person (100%), no control is held, and every committed decision gets evidence and a combined confidence, but the combined confidence's ECE (0.044) is above the proposer's (0.028), which is calibrated while separating nothing. So the assessment does not ship in the API; the code and the evaluation stay, and a second round needs a criterion that rewards discrimination and new labelled decisions.
+
 ## [0.14.0] - 2026-12-13
 
 Roadmap 13 is done. The project page now forecasts the active sprint: how many of its tasks will be done by the end, with a measured interval and each open task's chance and reasons, from a model evaluated on 5,117 sprints of the Public Jira Dataset against criteria set in advance (adopted; off unless `MA_PMO_SPRINT_MODEL` is set). It also shows cost as earned value in hours (CPI, EAC, VAC, TCPI) from the hours logged in the tracker, computed only when every started task has logged hours.
@@ -325,6 +328,8 @@ First public release.
 ## 변경 내역 (한국어)
 
 ### [Unreleased]
+
+- 추가: **결정 평가의 평가, 채택하지 않음**([docs/ASSESS-EVAL.ko.md](docs/ASSESS-EVAL.ko.md), 로드맵 14 1단계). `ma-pmo eval --assessment`가 결정에 붙은 판단(제안자, 빌더, 전담 검토자)을 각각 보정하고 패턴 표로 합칩니다. 검토 평가 사례에서 나온 라벨 결정 70개에서 사례 하나씩 떼어 놓고, 실행 전에 커밋한 기준으로 쟀습니다. 충돌은 여전히 사람에게 가고(100%), 대조군은 보류되지 않으며, 확정된 결정 모두에 근거와 종합 신뢰도가 붙습니다. 하지만 종합 신뢰도의 ECE(0.044)가 제안자(0.028)보다 높습니다. 제안자 신뢰도는 보정되어 있지만 아무것도 가르지 않습니다. 그래서 API에 넣지 않습니다. 코드와 평가는 남기며, 2차에는 가르는 힘을 보상하는 기준과 새 라벨 결정이 필요합니다.
 
 ### [0.14.0] - 2026-12-13
 

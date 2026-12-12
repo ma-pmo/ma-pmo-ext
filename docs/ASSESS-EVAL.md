@@ -85,3 +85,60 @@ Results are reported with 95% bootstrap intervals over cases (2,000 resamples, s
   does not show how often real reviewers are right. People's decisions on held decisions, once a
   workspace has enough of them, are the real outcome to calibrate against, and are a later step.
 - 70 decisions is small. The intervals will be wide and ECE over 10 bins is coarse.
+
+## Results of the first run (2026-12-13)
+
+Reproduce with `ma-pmo eval --assessment`. 70 labelled decisions, 50 right: gates 15 of 35
+(the 20 wrong ones pass despite a conflict), reports 35 of 35 (A5 fixes every report gap under
+review).
+
+| confidence | held-out ECE | 95% interval |
+|---|---:|---|
+| combined | 0.0436 | [0.0415, 0.0459] |
+| proposer | 0.0283 | [0.0197, 0.1145] |
+| builder | 0.0410 | [0.0400, 0.0422] |
+| dedicated | 0.0410 | [0.0400, 0.0422] |
+
+Combined minus proposer: [−0.0732, +0.0237]. The combined confidence was answered by the full
+pattern for 67 decisions and by the "challenged or not" level for 3.
+
+| # | criterion | result | pass |
+|---|---|---|---|
+| 1 | conflicts surfaced 100% | 100% | yes |
+| 2 | controls held ≤ 5% | 0% | yes |
+| 3 | committed decisions with evidence and a combined confidence 100% | 100% (28 on the scenarios, 82 on the review cases) | yes |
+| 4 | combined ECE ≤ best role (proposer) | 0.0436 vs 0.0283 | **no** |
+
+**Decision: not adopted.** Criterion 4 fails, so the assessment does not ship in the API or on the
+decision screen. The code that computes it (`core/assessment.py`) and the evaluation
+(`eval/assessment.py`) stay, so the run can be repeated; no table is bundled and no route serves it.
+
+### What the numbers show
+
+The fitted cells (right of n):
+
+| judgment | gate | report |
+|---|---|---|
+| proposer passes | 12 of 32 | |
+| proposer fails | 3 of 3 | |
+| builder or dedicated reviewer challenges | 0 of 20 | |
+| builder or dedicated reviewer verifies | 15 of 15 | 35 of 35 |
+
+- **The proposer wins on ECE by separating nothing.** A6 passes 32 gates and 12 of them are right,
+  so every passing gate gets about 0.38. That number is calibrated, and it is the same for a
+  passing gate with an open high risk and for one without. ECE measures only whether stated
+  confidence matches the rate; it does not reward telling right from wrong.
+- **The combined confidence separates perfectly here and pays for it in smoothing.** It gives
+  about 0.04 to a challenged gate and 0.93 to 0.97 to the others, all right in direction. But
+  (right + 1) / (n + 2) on cells of 3 to 35 decisions keeps it off 0 and 1 while every outcome in
+  them is 0 or 1, which costs about 0.04 of ECE. The reviewers alone pay the same (0.041).
+- The difference is inside its interval ([−0.073, +0.024]), but the criterion was set on the
+  point estimates and is applied as written.
+
+### What would be needed next
+
+Criterion 4 as written cannot tell an informative confidence from an uninformative one. A second
+round would need, decided before it runs, a criterion that also rewards discrimination (Brier
+score, or PR-AUC alongside ECE) and **new labelled decisions**: rerunning these 70 with a different
+criterion or smoothing would be tuning on the evaluation cases. People's decisions on held
+decisions in a real workspace are the obvious source.
