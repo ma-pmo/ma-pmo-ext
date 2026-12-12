@@ -401,6 +401,22 @@ def _cmd_benchmark(ns: argparse.Namespace) -> int:
         print(f"✓ {manifest['closed_sprints']} closed sprints, {manifest['issues']} issues "
               f"→ {ns.out}")
         return 0
+    if ns.action == "fit-sprint":
+        from pathlib import Path
+
+        from ma_pmo.benchmark import sprint_eval
+        from ma_pmo.benchmark.sprints import SprintReplayTracker
+
+        data_file = Path(ns.data) / "manifest.json"
+        model = sprint_eval.fit_sprint(
+            SprintReplayTracker.load(ns.data),
+            json.loads(data_file.read_text()) if data_file.exists() else None)
+        with open(ns.out, "w", encoding="utf-8") as f:
+            json.dump(model, f, separators=(",", ":"))
+        print(json.dumps({k: v for k, v in model["meta"].items() if k != "reliability"},
+                         indent=1))
+        print(f"wrote {ns.out}: set MA_PMO_SPRINT_MODEL={ns.out} to show sprint forecasts")
+        return 0
     if ns.action == "sprint":
         from ma_pmo.benchmark import sprint_eval
         from ma_pmo.benchmark.sprints import SprintReplayTracker
@@ -710,6 +726,10 @@ def main(argv: list[str] | None = None) -> int:
                                           "(docs/SPRINT-EVAL.md)")
     b_sp.add_argument("data", help="a folder written by prepare-sprints")
     b_sp.add_argument("--out", help="also write the JSON to this file")
+    b_fs = bsub.add_parser("fit-sprint", help="write the sprint delivery model for "
+                                              "MA_PMO_SPRINT_MODEL (docs/SPRINT-EVAL.md)")
+    b_fs.add_argument("data", help="a folder written by prepare-sprints")
+    b_fs.add_argument("--out", required=True, help="the model file (JSON) to write")
     b_rep = bsub.add_parser("replay", help="show what the tracker showed for a release at T")
     b_rep.add_argument("data", help="a folder written by prepare")
     b_rep.add_argument("release", nargs="?",

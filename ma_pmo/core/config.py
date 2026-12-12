@@ -57,6 +57,8 @@ class Settings(BaseSettings):
     # A4's learned slip scorer (docs/PREDICT-EVAL.md), off by default; its alerts always go to
     # a person
     a4_model: str = Field(default="", alias="MA_PMO_A4_MODEL")
+    # sprint delivery model (roadmap 13 step 3, docs/SPRINT-EVAL.md): `ma-pmo benchmark fit-sprint`
+    sprint_model: str = Field(default="", alias="MA_PMO_SPRINT_MODEL")
     hitl_risk_delta: float = Field(default=0.1, alias="HITL_RISK_DELTA")
     # a fast-tier A4 rating two or more levels from the rule baseline is asked again of the
     # standard model (agents/risk.py)

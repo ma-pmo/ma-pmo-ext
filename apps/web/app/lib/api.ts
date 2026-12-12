@@ -68,6 +68,7 @@ export const api = {
   project: (id: string, scope?: string) => req(scoped(`/projects/${encodeURIComponent(id)}`, scope)),
   whatIf: (id: string, task: string, days: number, scope?: string) =>
     req(scoped(`/projects/${encodeURIComponent(id)}/what-if?task=${encodeURIComponent(task)}&days=${days}`, scope)),
+  projectSprint: (id: string) => req(`/projects/${encodeURIComponent(id)}/sprint`),
   kpi: (axis?: string) => req(`/kpi${axis ? `?axis=${axis}` : ""}`),
   risks: (scope?: string) => req(scoped(`/risks`, scope)),
   resourceLoad: (scope?: string) => req(scoped(`/resources/load`, scope)),

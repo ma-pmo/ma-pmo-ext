@@ -87,6 +87,9 @@ PATH = {
     "/projects/{project_id}/what-if": (
         f"/projects/{MARK}-P/what-if?task={MARK}-T&scope=PORTFOLIO%23{MARK}",
         lambda r: r.status_code == 404),
+    # read from the tracker only (no workspace data); the demo tracker has no sprints
+    "/projects/{project_id}/sprint": (f"/projects/{MARK}-P/sprint",
+                                      lambda r: r.json()["available"] is False),
 }
 
 

@@ -19,9 +19,18 @@ category last changed and whether they have an original estimate, for A4's learn
 
 Uses the Jira Cloud REST API v3 (`/rest/api/3/search/jql`) with basic auth
 (account email + API token).
+
+`get_active_sprint(project_key)` reads the project's scrum board through the Jira Software Agile
+API (`/rest/agile/1.0`) for the sprint forecast (`agents/sprint_model.py`, off unless
+`MA_PMO_SPRINT_MODEL` is set): the active sprint's issues, with story points
+(`JIRA_STORY_POINTS_FIELD`) and the sprints each was in before (`closedSprints`), and for the
+board's last 10 closed sprints, the share of their issues resolved by the sprint's completion.
+That is 3 to 13 requests, one per page of issues.
 """
 from __future__ import annotations
 
+import re
+from datetime import UTC, datetime
 from typing import Any
 
 import httpx
@@ -36,6 +45,21 @@ _FIELDS = [
     "assignee", "priority", "issuetype", "statuscategorychangedate",
 ]
 _MAX_ISSUES = 1000
+_SPRINT_FIELDS = ["status", "issuetype", "priority", "assignee", "created",
+                  "statuscategorychangedate", "closedSprints"]
+_BOARD_HISTORY = 10  # as the benchmark (benchmark/sprints.py)
+
+
+def utc(value: Any) -> datetime | None:
+    """A Jira time (`…Z`, `…+0000` or `…+10:00`) as a naive UTC datetime."""
+    if not value:
+        return None
+    text = re.sub(r"([+-]\d{2})(\d{2})$", r"\1:\2", str(value).replace("Z", "+00:00"))
+    try:
+        t = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    return t.astimezone(UTC).replace(tzinfo=None) if t.tzinfo else t
 
 
 class JiraTracker:
@@ -68,6 +92,71 @@ class JiraTracker:
             "found": True,
             "projects": projects,
         }
+
+    def get_active_sprint(self, project_key: str) -> dict[str, Any] | None:
+        """The project's active sprint in the shape `agents/sprint_features.py` reads, or None
+        when the project has no scrum board or no active sprint."""
+        if project_key not in self.project_keys:
+            return None
+        boards = self._agile("/board", {"projectKeyOrId": project_key, "type": "scrum"})
+        if not boards:
+            return None
+        board = boards[0]["id"]
+        active = self._agile(f"/board/{board}/sprint", {"state": "active"})
+        if not active:
+            return None
+        sprint = active[0]
+        fields = list(_SPRINT_FIELDS)
+        if self.story_points_field:
+            fields.append(self.story_points_field)
+        issues = self._agile(f"/sprint/{sprint['id']}/issue", {"fields": ",".join(fields)},
+                             key="issues")
+        closed = [s for s in self._agile(f"/board/{board}/sprint", {"state": "closed"})
+                  if utc(s.get("completeDate")) and s["id"] != sprint["id"]]
+        closed.sort(key=lambda s: utc(s["completeDate"]) or datetime.min)
+        history = []
+        for past in reversed(closed[-_BOARD_HISTORY:]):
+            done_at = utc(past["completeDate"])
+            listed = self._agile(f"/sprint/{past['id']}/issue", {"fields": "resolutiondate"},
+                                 key="issues")
+            if listed and done_at:
+                history.append(sum(1 for i in listed if (r := utc(
+                    (i.get("fields") or {}).get("resolutiondate"))) and r <= done_at)
+                    / len(listed))
+        start, end = utc(sprint.get("startDate")), utc(sprint.get("endDate"))
+        return {
+            "sprint": {"id": str(sprint["id"]), "name": sprint.get("name", ""),
+                       "board": str(board), "start": start.isoformat() if start else None,
+                       "end": end.isoformat() if end else None, "board_history": history},
+            "tasks": [self._sprint_task(i, sprint["id"]) for i in issues],
+        }
+
+    def _sprint_task(self, issue: dict[str, Any], sprint_id: Any) -> dict[str, Any]:
+        f = issue.get("fields") or {}
+        points = f.get(self.story_points_field) if self.story_points_field else None
+        before = [s for s in f.get("closedSprints") or [] if s.get("id") != sprint_id]
+        return {"task_id": issue["key"], **self._task_fields(f),
+                "percent_complete": {"done": 100, "indeterminate": 50}.get(
+                    str(((f.get("status") or {}).get("statusCategory") or {}).get("key")), 0),
+                "story_points": float(points) if isinstance(points, int | float) else None,
+                "sprints_before": len(before)}
+
+    def _agile(self, path: str, params: dict[str, Any], key: str = "values"
+               ) -> list[dict[str, Any]]:
+        """Every page of an Agile API list (`startAt` / `maxResults`)."""
+        out: list[dict[str, Any]] = []
+        params = {**params, "maxResults": 100, "startAt": 0}
+        while len(out) < _MAX_ISSUES:
+            resp = self.client.get(f"{self.base_url}/rest/agile/1.0{path}", params=params)
+            resp.raise_for_status()
+            body = resp.json()
+            page = body.get(key) or []
+            out.extend(page)
+            total = body.get("total")
+            if not page or body.get("isLast") or (total is not None and len(out) >= total):
+                break
+            params["startAt"] = len(out)
+        return out
 
     # ── REST ──────────────────────────────────────────────────────
     def _issues(self, project_key: str) -> list[dict[str, Any]]:
