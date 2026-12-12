@@ -102,3 +102,51 @@ the active sprint, and the project page shows the expected done count with its i
 task's probability and its three largest reasons, when a model file is set (`MA_PMO_SPRINT_MODEL`,
 not shipped, as for A4). If any fails, no screen is built, and the result is reported here as it
 is.
+
+## Results (first run, 2026-12-13)
+
+Reproduce with `ma-pmo benchmark prepare-sprints DUMP --out sprint-data` (about 4 minutes) and
+`ma-pmo benchmark sprint sprint-data --out sprint.json` (about 10 minutes). 9,625 closed sprints
+were extracted; 5,117 meet the rules. Trained on 3,581 sprints starting until 2020-05-29
+(335,019 rows over the four points), tested on the latest 1,536 (168,853 rows).
+
+| f | test rows | done | model PR-AUC [95% CI] | best reference | model minus it [95% CI] | ECE |
+|---|---|---|---|---|---|---|
+| 0 | 42,361 | 37.1% | 0.612 [0.600, 0.625] | `board_record` 0.443 | +0.169 [+0.156, +0.182] | 0.025 |
+| 0.25 | 44,889 | 31.7% | 0.573 [0.557, 0.588] | `board_record` 0.388 | +0.185 [+0.173, +0.196] | 0.029 |
+| 0.5 | 43,001 | 26.0% | 0.515 [0.500, 0.532] | `board_record` 0.335 | +0.180 [+0.168, +0.193] | 0.022 |
+| 0.75 | 38,602 | 17.3% | 0.380 [0.362, 0.399] | `board_record` 0.240 | +0.141 [+0.126, +0.153] | 0.022 |
+
+Sprint level, mean absolute error of the expected done share:
+
+| f | model | `board_record` | difference [95% CI] |
+|---|---|---|---|
+| 0 | 0.151 | 0.217 | −0.066 [−0.073, −0.059] |
+| 0.25 | 0.141 | 0.237 | −0.096 [−0.104, −0.088] |
+| 0.5 | 0.133 | 0.271 | −0.139 [−0.148, −0.130] |
+| 0.75 | 0.129 | 0.342 | −0.213 [−0.222, −0.203] |
+
+| criterion | result |
+|---|---|
+| PR-AUC above the best reference, at every f | pass |
+| ECE at most 0.05, at every f | pass (0.022 to 0.029) |
+| sprint-level error below `board_record`'s, at every f | pass |
+| leakage | pass: `test_nothing_after_t_changes_the_sprint_or_its_features` |
+
+**Decision: adopted.** Every criterion holds at every f, so the product PRs follow as fixed above.
+
+Also measured, without a target:
+
+- Without `since_status_days` and `sprints_before` (what Linear can supply), PR-AUC is 0.595,
+  0.549, 0.494 and 0.360: about 0.02 lower at every f.
+- ROC-AUC is 0.73 to 0.74 at every f. PR-AUC falls as the sprint goes on because fewer of the
+  open tasks still get done (37% at the start, 17% at three quarters).
+- `board_record` is badly calibrated (ECE 0.15 to 0.34). It is a board's past rate over all
+  its tasks, not a probability for the tasks still open, and the gap grows as fewer of those
+  get done.
+- Per collection at the start, PR-AUC ranges from 0.36 (Jira, 194 rows) to 0.69 (MongoDB,
+  15,928 rows). MongoDB and RedHat hold 83% of the test rows, so the overall numbers mostly
+  describe them.
+- The HF start model published 0.604 against `board_record` 0.460 on its own rows and features.
+  The model here gets 0.612 at f = 0 without the two history features, on slightly different
+  rows and a different board rate.
