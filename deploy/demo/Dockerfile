@@ -36,7 +36,7 @@ COPY --from=source /pyproject.toml /README.md /README.ko.md ./
 COPY --from=source /ma_pmo ./ma_pmo
 RUN pip install --no-cache-dir . && rm -rf /root/.cache
 COPY --from=web /web/out ./web
-COPY --from=source /deploy/demo/serve.py /deploy/demo/start.sh ./
+COPY --from=source /deploy/demo/serve.py /deploy/demo/seed.py /deploy/demo/start.sh ./
 RUN chmod +x start.sh && mkdir -p /app/data && chown -R user /app/data
 USER user
 EXPOSE 7860
