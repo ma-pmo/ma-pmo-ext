@@ -262,3 +262,45 @@ def to_markdown(result: dict[str, Any]) -> str:
     lines += ["## Verdict", ""]
     lines += [f"- {k}: {'pass' if v else 'FAIL'}" for k, v in result["verdict"].items()]
     return "\n".join(lines) + "\n"
+
+
+def sprint_error_quantiles(rows: list[Row], p: list[float]) -> dict[str, Any]:
+    """Per point f, the 2.5% and 97.5% quantiles over test sprints of actual minus expected done
+    share: the interval the screen puts around the expected count."""
+    out: dict[str, Any] = {}
+    for f in POINTS:
+        idx = [i for i, r in enumerate(rows) if r.f == f]
+        by: dict[tuple[str, str], list[int]] = defaultdict(list)
+        for i in idx:
+            by[rows[i].sprint].append(i)
+        errs = sorted(sum(rows[i].label for i in g) / len(g) - sum(p[i] for i in g) / len(g)
+                      for g in by.values())
+        if errs:
+            out[str(f)] = {"sprints": len(errs), "q025": round(errs[int(0.025 * len(errs))], 3),
+                           "q975": round(errs[int(0.975 * len(errs)) - 1], 3)}
+    return out
+
+
+def fit_sprint(tracker: SprintReplayTracker, data_manifest: dict[str, Any] | None = None
+               ) -> dict[str, Any]:
+    """`ma-pmo benchmark fit-sprint`: the evaluated model (fitted on the training sprints,
+    seed 0), as the JSON file `MA_PMO_SPRINT_MODEL` reads (`agents/sprint_model.py`)."""
+    import sklearn
+
+    from ma_pmo.agents.risk_model import export
+    from ma_pmo.agents.sprint_model import FORMAT
+    from ma_pmo.benchmark.predict import reliability
+
+    train, test, info = build(tracker)
+    model = _forest(train, NAMES)
+    scored = _predict(model, test, NAMES)
+    p = [scored[id(r)] for r in test]
+    meta = {
+        "sprints": info, "train_rows": len(train), "data": data_manifest or {},
+        "scikit_learn": sklearn.__version__,
+        "evaluation": "docs/SPRINT-EVAL.md: every criterion passed at 0, 25, 50 and 75% of the "
+                      "sprint (PR-AUC 0.612 at the start against 0.443 for the board's past rate)",
+        "reliability": reliability(test, scored),  # type: ignore[arg-type]
+        "sprint_errors": sprint_error_quantiles(test, p),
+    }
+    return export(model, NAMES, meta, fmt=FORMAT)
