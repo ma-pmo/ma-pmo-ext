@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-13
+
+Roadmap 13 is done. The project page now forecasts the active sprint: how many of its tasks will be done by the end, with a measured interval and each open task's chance and reasons, from a model evaluated on 5,117 sprints of the Public Jira Dataset against criteria set in advance (adopted; off unless `MA_PMO_SPRINT_MODEL` is set). It also shows cost as earned value in hours (CPI, EAC, VAC, TCPI) from the hours logged in the tracker, computed only when every started task has logged hours.
+
 ### Added
 - **Sprint delivery evaluation** ([docs/SPRINT-EVAL.md](docs/SPRINT-EVAL.md), roadmap 13 step 3): `ma-pmo benchmark prepare-sprints` extracts the closed sprints of the Public Jira Dataset (names and goals are not read) and `ma-pmo benchmark sprint` measures, at 0, 25, 50 and 75% of each sprint, the chance that each open task is done when the sprint closes. Features come from what a tracker returns for a sprint (`agents/sprint_features.py`), the same code the product will use. Criteria were committed before the run. On 1,536 test sprints the forest beats the board's past completion rate at every point (PR-AUC 0.612 against 0.443 at the start, interval of the difference [+0.156, +0.182]), with ECE 0.022 to 0.029, and its expected done share errs 0.13 to 0.15 per sprint against 0.22 to 0.34. Every criterion holds, so the product part follows.
 - **Sprint forecast on the project page** ([docs/SPRINT-EVAL.md](docs/SPRINT-EVAL.md#using-the-model), roadmap 13 step 3): with `MA_PMO_SPRINT_MODEL` set to a file from `ma-pmo benchmark fit-sprint`, the project page shows the active Jira sprint's expected done count with the interval measured on test sprints, and each open task's chance of being done with the three features that moved it most. The Jira connector reads the sprint through the Agile API (`get_active_sprint`); `GET /projects/{id}/sprint`. Shown only: it changes no decision or alert.
@@ -298,7 +302,8 @@ First public release.
 ### Fixed
 - Progress bars on the dashboard did not render their fill.
 
-[Unreleased]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.10.1...v0.11.0
@@ -320,6 +325,10 @@ First public release.
 ## 변경 내역 (한국어)
 
 ### [Unreleased]
+
+### [0.14.0] - 2026-12-13
+
+로드맵 13을 마쳤습니다. 프로젝트 화면이 진행 중인 스프린트를 예측합니다. 끝날 때 태스크가 몇 개 끝나 있을지를 측정한 구간과 함께 보여 주고, 열린 태스크마다 확률과 이유를 붙입니다. 모델은 공개 Jira 데이터셋의 스프린트 5,117개에서 미리 정한 기준으로 평가해 채택했으며, `MA_PMO_SPRINT_MODEL`을 정해야 켜집니다. 트래커에 기록된 작업 시간으로 시간 단위 획득 가치 비용(CPI, EAC, VAC, TCPI)도 보여 주며, 시작한 태스크 모두에 작업 시간이 있을 때만 계산합니다.
 
 - 추가: **스프린트 납기 평가**([docs/SPRINT-EVAL.ko.md](docs/SPRINT-EVAL.ko.md), 로드맵 13 3단계). `ma-pmo benchmark prepare-sprints`가 Public Jira Dataset의 닫힌 스프린트를 뽑고(이름과 목표는 읽지 않음), `ma-pmo benchmark sprint`가 스프린트의 0, 25, 50, 75% 지점에서 열린 태스크마다 스프린트가 닫힐 때 완료될 확률을 잽니다. 특징은 트래커가 스프린트에 대해 돌려주는 값에서 나오며(`agents/sprint_features.py`), 제품이 쓸 코드와 같습니다. 기준은 실행 전에 커밋했습니다. 시험 스프린트 1,536개에서 포레스트가 모든 지점에서 보드의 과거 완료율보다 낫고(시작 때 PR-AUC 0.612 대 0.443, 차이의 구간 [+0.156, +0.182]), ECE는 0.022~0.029, 스프린트별 예상 완료 비율의 오차는 0.13~0.15로 0.22~0.34보다 작습니다. 모든 기준을 넘어 제품 작업이 이어집니다.
 - 추가: **프로젝트 화면의 스프린트 예측**([docs/SPRINT-EVAL.ko.md](docs/SPRINT-EVAL.ko.md#모델-쓰기), 로드맵 13 3단계). `MA_PMO_SPRINT_MODEL`에 `ma-pmo benchmark fit-sprint`로 만든 파일을 정하면, 프로젝트 화면이 진행 중인 Jira 스프린트의 예상 완료 수와 시험 스프린트로 잰 구간, 열린 태스크마다 끝날 확률과 그 확률을 가장 많이 움직인 특징 세 가지를 보여 줍니다. Jira 커넥터가 Agile API로 스프린트를 읽습니다(`get_active_sprint`). `GET /projects/{id}/sprint`. 보여 주기만 하며 결정이나 경보를 바꾸지 않습니다.
