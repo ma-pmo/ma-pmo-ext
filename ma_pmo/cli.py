@@ -389,6 +389,28 @@ def _cmd_benchmark(ns: argparse.Namespace) -> int:
         print(f"wrote {ns.out}: set MA_PMO_A4_MODEL={ns.out} to use it (alerts it scores "
               "always go to a person)")
         return 0
+    if ns.action == "prepare-sprints":
+        from pathlib import Path
+
+        from ma_pmo.benchmark.dump import iter_documents
+        from ma_pmo.benchmark.sprints import prepare_sprints
+
+        dump = Path(ns.dump)
+        manifest = prepare_sprints(iter_documents(dump), Path(ns.out),
+                                   source={"file": dump.name, "bytes": dump.stat().st_size})
+        print(f"✓ {manifest['closed_sprints']} closed sprints, {manifest['issues']} issues "
+              f"→ {ns.out}")
+        return 0
+    if ns.action == "sprint":
+        from ma_pmo.benchmark import sprint_eval
+        from ma_pmo.benchmark.sprints import SprintReplayTracker
+
+        result = sprint_eval.evaluate(SprintReplayTracker.load(ns.data))
+        if ns.out:
+            with open(ns.out, "w", encoding="utf-8") as f:
+                json.dump(result, f, indent=1, default=str)
+        print(sprint_eval.to_markdown(result))
+        return 0
     if ns.action == "predict":
         from ma_pmo.benchmark import predict
         from ma_pmo.benchmark.replay import ReplayTracker
@@ -680,6 +702,14 @@ def main(argv: list[str] | None = None) -> int:
                                            "(docs/PREDICT-EVAL.md)")
     b_fit.add_argument("data", help="a folder written by prepare")
     b_fit.add_argument("--out", required=True, help="the model file (JSON) to write")
+    b_ps = bsub.add_parser("prepare-sprints", help="write the closed sprints and their issues' "
+                                                   "history (docs/SPRINT-EVAL.md)")
+    b_ps.add_argument("dump", help="the dataset zip or its mongodump .archive")
+    b_ps.add_argument("--out", required=True, help="folder to write (never commit it)")
+    b_sp = bsub.add_parser("sprint", help="chance each open sprint task is done at completion "
+                                          "(docs/SPRINT-EVAL.md)")
+    b_sp.add_argument("data", help="a folder written by prepare-sprints")
+    b_sp.add_argument("--out", help="also write the JSON to this file")
     b_rep = bsub.add_parser("replay", help="show what the tracker showed for a release at T")
     b_rep.add_argument("data", help="a folder written by prepare")
     b_rep.add_argument("release", nargs="?",
