@@ -1,7 +1,8 @@
 "use client";
 // Projects (UI/UX phase 2): the list by health, and one project's milestones, gates, tasks with
 // their float, and what a late task would do to the finish. GET /projects, /projects/{id},
-// /projects/{id}/what-if (core/projects.py).
+// /projects/{id}/what-if (core/projects.py), and the active sprint's forecast
+// (GET /projects/{id}/sprint) when one is available.
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { api, errorText } from "../lib/api";
@@ -10,6 +11,7 @@ import { usePlace } from "../lib/place";
 import { Card, PageHeader, ErrorCard } from "../components/shell";
 import { Icon } from "../components/icons";
 import { ChanceBadge, RiskChance } from "../components/risk-chance";
+import { SprintForecast } from "../components/sprint-forecast";
 
 const TONE: Record<string, string> = { healthy: "green", watch: "amber", at_risk: "red",
   pass: "green", conditional: "amber", fail: "red" };
@@ -128,6 +130,8 @@ function Detail({ id }: { id: string }) {
             </div>}
           </Card>
         </div>
+
+        <SprintForecast id={id} />
 
         <Card title={p.tasks} desc={p.tasksDesc} flush>
           <div className="table-wrap"><table>

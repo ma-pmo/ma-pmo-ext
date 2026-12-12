@@ -103,6 +103,11 @@ Jira 데이터 변환 규칙:
 마지막 행은 같은 요청에서 읽고(추가 호출 없음), `MA_PMO_A4_MODEL`을 설정했을 때만 씁니다
 ([PREDICT-EVAL.ko.md](PREDICT-EVAL.ko.md#모델-쓰기)).
 
+`MA_PMO_SPRINT_MODEL`을 설정하면 프로젝트 화면이 Jira Software Agile API로 프로젝트의 스크럼 보드도
+읽습니다. 진행 중인 스프린트의 이슈(`JIRA_STORY_POINTS_FIELD`의 스토리 포인트와, 전에 있었던 스프린트
+포함)와, 보드의 최근 닫힌 스프린트 10개에서 스프린트 완료 때까지 해결된 이슈 수입니다. 요청은 3~13번이며
+5분 동안 보관합니다([SPRINT-EVAL.ko.md](SPRINT-EVAL.ko.md#모델-쓰기)).
+
 자원 마스터(사람·스킬·가용 시간)는 계속 MA-PMO 데이터베이스를 씁니다.
 
 ## GitHub

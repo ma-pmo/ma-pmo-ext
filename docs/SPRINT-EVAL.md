@@ -150,3 +150,37 @@ Also measured, without a target:
 - The HF start model published 0.604 against `board_record` 0.460 on its own rows and features.
   The model here gets 0.612 at f = 0 without the two history features, on slightly different
   rows and a different board rate.
+
+## Using the model
+
+Following the decision above, the forecast is on the project page when a model file is set.
+
+```bash
+ma-pmo benchmark prepare-sprints ThePublicJiraDataset.zip --out sprint-data   # about 4 minutes
+ma-pmo benchmark fit-sprint sprint-data --out sprint_model.json               # about 5 minutes
+export MA_PMO_SPRINT_MODEL=sprint_model.json
+```
+
+- The file is plain JSON like A4's (about 70 MB), with the training data, the test split's
+  reliability per tenth of the score, and the sprint-level error quantiles in `meta`. It is not
+  shipped with MA-PMO.
+- Only Jira reads sprints (`JiraTracker.get_active_sprint`, through the Agile API; see
+  [INTEGRATIONS.md](INTEGRATIONS.md#jira-cloud)). Other trackers and the demo show no card.
+  `GET /projects/{id}/sprint` says why there is none (`no_model`, `tracker`, `no_sprint`).
+- The card shows the expected done count (done tasks plus the sum of the open tasks' chances)
+  and an interval: the 2.5% and 97.5% quantiles of actual minus expected done share on the test
+  sprints, at the measured point nearest to how far the sprint has run. Per open task: its
+  chance, how often test tasks with scores in the same tenth were done, and the three features
+  that moved its score most (Saabas's decomposition, as for A4).
+- The interval is wide: on test sprints at half time, the actual done share was between 32
+  points below and 36 points above the expected one in 95% of sprints.
+- Two definitions differ slightly from the benchmark. Jira's resolution date is the last one, so
+  an issue resolved before a past sprint closed and reopened later counts as not done in the
+  board's past rate. And the status-category change date stands in for the last status change,
+  as for A4.
+- Nothing acts on the forecast.
+
+Example: a test sprint replayed through a local server answering like Jira, with its dates
+shifted so that half time is today (Qt sprint 336, June 2020, 13 tasks, 5 done). The card
+expects 7.2 of 13 done, interval 5.0 to 10.1. The eight open tasks score 0.19 to 0.53; none of
+them was done when the sprint closed, so 5 were done, at the low end of the interval.

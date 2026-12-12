@@ -120,6 +120,12 @@ How Jira data is mapped:
 The last row is read in the same request (no extra calls) and is used only when
 `MA_PMO_A4_MODEL` is set ([PREDICT-EVAL.md](PREDICT-EVAL.md#using-the-model)).
 
+When `MA_PMO_SPRINT_MODEL` is set, the project page also reads the project's scrum board through
+the Jira Software Agile API: the active sprint's issues (with story points from
+`JIRA_STORY_POINTS_FIELD` and the sprints each was in before), and how many issues of the
+board's last 10 closed sprints were resolved by each sprint's completion. That is 3 to 13
+requests, kept for 5 minutes ([SPRINT-EVAL.md](SPRINT-EVAL.md#using-the-model)).
+
 The resource master (people, skills, capacity) still comes from MA-PMO's database.
 
 ## GitHub

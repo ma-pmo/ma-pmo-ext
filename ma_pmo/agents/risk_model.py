@@ -25,8 +25,8 @@ from ma_pmo.agents.risk_signals import ProjectSignals
 FORMAT = "ma-pmo-a4-forest/1"
 
 
-def export(model: Any, names: tuple[str, ...] = NAMES, meta: dict[str, Any] | None = None
-           ) -> dict[str, Any]:
+def export(model: Any, names: tuple[str, ...] = NAMES, meta: dict[str, Any] | None = None,
+           fmt: str = FORMAT) -> dict[str, Any]:
     """A fitted scikit-learn random forest as the JSON this module reads."""
     col = list(model.classes_).index(1)
     trees = []
@@ -37,7 +37,7 @@ def export(model: Any, names: tuple[str, ...] = NAMES, meta: dict[str, Any] | No
         trees.append({"left": t.children_left.tolist(), "right": t.children_right.tolist(),
                       "feature": t.feature.tolist(),
                       "threshold": [round(float(x), 6) for x in t.threshold], "p": p})
-    return {"format": FORMAT, "features": list(names), "meta": meta or {}, "trees": trees}
+    return {"format": fmt, "features": list(names), "meta": meta or {}, "trees": trees}
 
 
 def probability(model: dict[str, Any], features: dict[str, float]) -> float:
