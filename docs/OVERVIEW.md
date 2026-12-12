@@ -90,6 +90,32 @@ The remaining-work schedule is used for float only. Its own finish date assumes 
 works 8 hours a day on each task, so the forecast finish at the current pace stays the one
 finish date the dashboard shows.
 
+### Cost
+
+The project page also shows **cost as earned value in hours** (roadmap 13, step 4;
+`cost` in `GET /projects/{id}`, `agents/evm.py`). It uses the hours logged in the tracker (Jira:
+time spent) against the planned effort:
+
+| figure | rule |
+|---|---|
+| BAC | the total planned effort |
+| EV | completion-weighted effort, as for SPI |
+| AC | hours logged on the tasks |
+| CPI | EV / AC |
+| EAC | BAC / CPI: the rest at the efficiency so far |
+| EAC if the rest goes as planned | AC + (BAC − EV) |
+| VAC | BAC − EAC; below 0 is over budget |
+| TCPI | (BAC − EV) / (BAC − AC): the efficiency the rest needs to stay within BAC; none once AC passes BAC |
+
+CPI and the rest are computed only when **every started task has logged hours**. Otherwise AC
+would miss work that was done and CPI would come out too high, so the page lists the started
+tasks without hours instead. Tasks not started need none. These are arithmetic, not a forecast
+from data: predicting cost overruns waits for a public dataset with costs (roadmap 13). The
+health score does not use cost yet. Hours, not money: MA-PMO has no rates.
+
+The demo data logs hours on most tasks: PROJ-14 runs at CPI 0.84 (EAC 356 h against 300),
+PROJ-22 at 1.07, and PROJ-31 is not computed because T-3102 started without logged hours.
+
 ## Resource load
 
 **Resource load** (`/resources`, `GET /resources/load?scope=`) is a heatmap of each person's

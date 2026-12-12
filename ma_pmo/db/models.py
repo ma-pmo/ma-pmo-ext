@@ -117,6 +117,8 @@ class Task(Scoped, Base):
     effort: Mapped[float] = mapped_column(Float, default=0.0)
     deps: Mapped[list] = mapped_column(JSON, default=list)  # task_id[]
     percent_complete: Mapped[float] = mapped_column(Float, default=0.0)
+    # hours logged on the task, None when the tracker records none (agents/evm.py, cost)
+    actual_hours: Mapped[float | None] = mapped_column(Float, nullable=True, default=None)
 
     project: Mapped[Project] = relationship(back_populates="tasks")
 

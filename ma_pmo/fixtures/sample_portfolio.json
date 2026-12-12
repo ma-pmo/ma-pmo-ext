@@ -14,9 +14,9 @@
       "deadline": "2026-03-31",
       "status": "amber",
       "tasks": [
-        { "id": "T-1401", "wbs": "1.1", "effort": 80, "deps": [], "percent_complete": 100 },
-        { "id": "T-1402", "wbs": "1.2", "effort": 120, "deps": ["T-1401"], "percent_complete": 60 },
-        { "id": "T-1403", "wbs": "1.3", "effort": 100, "deps": ["T-1402"], "percent_complete": 10 }
+        { "id": "T-1401", "wbs": "1.1", "effort": 80, "deps": [], "percent_complete": 100, "actual_hours": 92 },
+        { "id": "T-1402", "wbs": "1.2", "effort": 120, "deps": ["T-1401"], "percent_complete": 60, "actual_hours": 85 },
+        { "id": "T-1403", "wbs": "1.3", "effort": 100, "deps": ["T-1402"], "percent_complete": 10, "actual_hours": 15 }
       ]
     },
     {
@@ -27,8 +27,8 @@
       "deadline": "2026-03-20",
       "status": "green",
       "tasks": [
-        { "id": "T-2201", "wbs": "1.1", "effort": 60, "deps": [], "percent_complete": 100 },
-        { "id": "T-2202", "wbs": "1.2", "effort": 90, "deps": ["T-2201"], "percent_complete": 75 }
+        { "id": "T-2201", "wbs": "1.1", "effort": 60, "deps": [], "percent_complete": 100, "actual_hours": 55 },
+        { "id": "T-2202", "wbs": "1.2", "effort": 90, "deps": ["T-2201"], "percent_complete": 75, "actual_hours": 64 }
       ]
     },
     {
@@ -39,7 +39,7 @@
       "deadline": "2026-04-03",
       "status": "red",
       "tasks": [
-        { "id": "T-3101", "wbs": "1.1", "effort": 100, "deps": [], "percent_complete": 40 },
+        { "id": "T-3101", "wbs": "1.1", "effort": 100, "deps": [], "percent_complete": 40, "actual_hours": 38 },
         { "id": "T-3102", "wbs": "1.2", "effort": 140, "deps": ["T-3101"], "percent_complete": 5 }
       ]
     }

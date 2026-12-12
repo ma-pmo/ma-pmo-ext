@@ -42,6 +42,7 @@ class MockJiraConnector(IssueTrackerConnector):
                                 "effort": t.effort,
                                 "deps": t.deps,
                                 "percent_complete": t.percent_complete,
+                                "actual_hours": t.actual_hours,
                             }
                             for t in tasks
                         ],
