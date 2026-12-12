@@ -86,3 +86,54 @@ def test_an_unreadable_model_falls_back(tmp_path, monkeypatch):
     risk_model.load.cache_clear()
     assert [m["confidence"] for m in _messages(_WithFields())] == \
         [m["confidence"] for m in _messages()]
+
+
+def test_the_reasons_add_up_to_the_probability():
+    ensemble = pytest.importorskip("sklearn.ensemble")
+    rnd = random.Random(1)
+    x = [[rnd.random() * 30 for _ in NAMES] for _ in range(400)]
+    y = [int(row[3] + row[7] + rnd.random() * 10 > 35) for row in x]
+    model = json.loads(json.dumps(risk_model.export(
+        ensemble.RandomForestClassifier(n_estimators=10, min_samples_leaf=5,
+                                        random_state=0).fit(x, y))))
+    for row in x[:30]:
+        feats = dict(zip(NAMES, row, strict=True))
+        bias, parts = risk_model.contributions(model, feats)
+        assert abs(bias + sum(parts.values()) - risk_model.probability(model, feats)) < 1e-6
+
+
+def test_the_interval_comes_from_the_measured_bins():
+    model = _leaf_model(0.5)
+    assert risk_model.measured(model, 0.5) is None  # an older file without bins
+    model["meta"]["reliability"] = [
+        {"lo": 0.0, "hi": 0.5, "n": 0, "rate": None, "ci95": [0.0, 1.0]},
+        {"lo": 0.5, "hi": 1.0, "n": 40, "rate": 0.8, "ci95": [0.65, 0.9]}]
+    assert risk_model.measured(model, 0.2) is None  # no test issue scored there
+    assert risk_model.measured(model, 0.7) == {"rate": 0.8, "ci95": [0.65, 0.9]}
+    assert risk_model.measured(model, 1.0) == {"rate": 0.8, "ci95": [0.65, 0.9]}
+
+
+def test_each_risk_stores_what_the_screens_show(tmp_path, monkeypatch):
+    from ma_pmo.core import overview
+
+    RiskAgent().run({"task_ref": SCOPE})
+    table = [r["assessment"] for r in overview._open_risks(SCOPE).values()]
+    assert table and all(a["scorer"] == "table" for a in table)
+    for a in table:
+        lo, hi = a["interval"]
+        assert lo <= hi and a["reasons"] and {r["feature"] for r in a["reasons"]} <= \
+            {"blocked", "stalled", "moving"}
+
+    model = _leaf_model(0.97)
+    model["meta"]["reliability"] = [{"lo": 0.9, "hi": 1.0, "n": 10, "rate": 0.9,
+                                     "ci95": [0.6, 0.98]}]
+    path = tmp_path / "a4.json"
+    path.write_text(json.dumps(model))
+    monkeypatch.setattr(get_settings(), "a4_model", str(path))
+    risk_model.load.cache_clear()
+    RiskAgent(_WithFields()).run({"task_ref": SCOPE})
+    learned = [r["assessment"] for r in overview._open_risks(SCOPE).values()]
+    assert learned and all(a["scorer"] == "model" and a["probability"] == 0.97
+                           and a["measured"] == 0.9 and a["interval"] == [0.6, 0.98]
+                           and len(a["reasons"]) == 3
+                           for a in learned)

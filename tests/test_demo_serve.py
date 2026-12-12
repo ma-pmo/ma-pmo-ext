@@ -43,8 +43,9 @@ def test_no_next_server_routes(client):  # type: ignore[no-untyped-def]
     assert client.get("/_next/image?url=%2Flogo.png&w=64&q=75").status_code == 404
 
 
-def test_the_demo_seed_fills_the_resource_heatmap(tmp_path):
-    """start.sh runs db.init then seed.py: without seed.py every heatmap cell was 0%."""
+def test_the_demo_seed_fills_the_resource_heatmap_and_rates_risks(tmp_path):
+    """start.sh runs db.init then seed.py: without seed.py every heatmap cell was 0%, and no
+    risk had a chance of slipping to show."""
     import os
     import subprocess
     import sys
@@ -55,8 +56,11 @@ def test_the_demo_seed_fills_the_resource_heatmap(tmp_path):
     check = ("from ma_pmo.core import resources;"
              "d = resources.load('PORTFOLIO#2026-Q1');"
              "pct = {r['id']: max(c['pct'] for c in r['cells']) for r in d['resources']};"
-             "print(pct['R-01'] > 0, pct['R-03'] > 100)")
+             "print(pct['R-01'] > 0, pct['R-03'] > 100);"
+             "from ma_pmo.core import overview;"
+             "a = [r['assessment'] for r in overview._open_risks('PORTFOLIO#2026-Q1').values()];"
+             "print(bool(a) and all(x['interval'] and x['reasons'] for x in a))")
     for args in (["-m", "ma_pmo.db.init"], [str(seed)], ["-c", check]):
         out = subprocess.run([sys.executable, *args], env=env, cwd=tmp_path, check=True,
                              capture_output=True, text=True).stdout
-    assert out.strip().splitlines()[-1] == "True True"
+    assert out.strip().splitlines()[-2:] == ["True True", "True"]

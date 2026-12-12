@@ -171,6 +171,24 @@ class RiskAgent(BaseAgent[RiskAlertV1]):
             )
         alert.project_id = sig.project_id  # guard against LLM rewriting the ID
 
+        # the calibrated chance that the tasks this alert points at slip (risk_calibration.py),
+        # or, when MA_PMO_A4_MODEL is set and the tracker gives the fields, the learned scorer's
+        # (risk_model.py), whose alerts always go to a person; with its interval and reasons,
+        # stored on the risk for the screens
+        gate = alert.severity in _HIGH
+        assessed = risk_calibration.alert_assessment(sig, project or {})
+        if risk_model.configured():
+            try:
+                learned = risk_model.assessment(sig, project or {})
+            except (OSError, ValueError, KeyError) as e:
+                learned = None
+                _log.warning("a4_model_unreadable", error=type(e).__name__)
+            if learned is None:
+                tracing.mark_fallback("A4 learned scorer: calibrated table")
+            else:
+                assessed, gate = learned, True
+        confidence = assessed["probability"]
+
         detected_at = datetime.now(UTC)
         risk_id = f"RISK-{uuid.uuid4().hex[:8]}"
         with get_session() as s:
@@ -182,6 +200,7 @@ class RiskAgent(BaseAgent[RiskAlertV1]):
                     severity=alert.severity,
                     detected_at=detected_at,
                     mitigation=alert.mitigation,
+                    assessment=assessed,
                 )
             )
 
@@ -203,21 +222,6 @@ class RiskAgent(BaseAgent[RiskAlertV1]):
             )
         kpi.record(Axis.RISK, "risk_detected", 1, project_id=sig.project_id)
 
-        gate = alert.severity in _HIGH
-        # the calibrated chance that the tasks this alert points at slip (risk_calibration.py),
-        # or, when MA_PMO_A4_MODEL is set and the tracker gives the fields, the learned scorer's
-        # (risk_model.py), whose alerts always go to a person
-        confidence = risk_calibration.alert_confidence(sig, project or {})
-        if risk_model.configured():
-            try:
-                learned = risk_model.alert_probability(sig, project or {})
-            except (OSError, ValueError, KeyError) as e:
-                learned = None
-                _log.warning("a4_model_unreadable", error=type(e).__name__)
-            if learned is None:
-                tracing.mark_fallback("A4 learned scorer: calibrated table")
-            else:
-                confidence, gate = learned, True
         msg = AgentMessage(
             sender=self.agent_id,
             receiver="A1",

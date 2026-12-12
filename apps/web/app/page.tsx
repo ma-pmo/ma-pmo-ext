@@ -22,7 +22,7 @@ type Overview = {
     resources: { project_id: string; unstaffed_pct: number }[];
     overloads: string[];
     approvals: { waiting: number; late: number; oldest_days: number | null };
-    risks: { project_id: string; severity: string; signal: string }[];
+    risks: { project_id: string; severity: string; signal: string; assessment?: { probability: number } | null }[];
     commitments: { id: string; project_id: string; consequent: string; debtor: string }[];
   };
   projects: Project[];
@@ -58,7 +58,8 @@ export default function OverviewPage() {
     { key: "late", title: o.late, href: "/projects", items: a.late.map((l) =>
       l.slack_days != null && l.slack_days < 0 ? o.lateItem(l.project_id, l.slack_days, l.deadline)
         : o.toleranceItem(l.project_id)) },
-    { key: "risks", title: o.risks, href: "/raid", items: a.risks.map((r) => o.riskItem(r.project_id, o.sev[r.severity] ?? r.severity)) },
+    { key: "risks", title: o.risks, href: "/raid", items: a.risks.map((r) => o.riskItem(r.project_id, o.sev[r.severity] ?? r.severity)
+        + (r.assessment ? ` · ${Math.round(r.assessment.probability * 100)}%` : "")) },
     { key: "approvals", title: o.approvals, href: "/approvals", count: a.approvals.waiting,
       items: a.approvals.waiting ? [o.approvalsItem(a.approvals.waiting, a.approvals.late, a.approvals.oldest_days)] : [] },
     { key: "commitments", title: o.commitments, href: "/inbox",

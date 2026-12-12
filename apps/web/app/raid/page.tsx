@@ -7,6 +7,7 @@ import { api, errorText } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { usePlace } from "../lib/place";
 import { Card, PageHeader, ErrorCard } from "../components/shell";
+import { RiskChance, type Assessment } from "../components/risk-chance";
 import { Icon } from "../components/icons";
 
 const KINDS = ["risk", "assumption", "issue", "dependency"];
@@ -14,6 +15,7 @@ const STATE_TONE: Record<string, string> = { active: "accent", conditional: "", 
 
 type Item = {
   key: string; kind: string; project_id: string; title: string; detail: string; owner: string;
+  assessment?: Assessment | null;
   status: string; resolution: string; source: string; cleared: boolean;
   actions: { id: string; text: string; owner: string; due: string; state: string; escalation: number }[];
 };
@@ -45,6 +47,7 @@ function Row({ item, onDone }: { item: Item; onDone: () => void }) {
         </div>
       </div>
       {item.detail && <p className="muted wrap" style={{ margin: 0 }}>{item.detail}</p>}
+      <RiskChance a={item.assessment} />
       {item.resolution && <p className="wrap" style={{ margin: 0 }}>{r.resolution}: {item.resolution}</p>}
       {item.actions.length > 0 && (
         <ul className="dlog-list">{item.actions.map((a) => (
