@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-12
+
+A4 now shows each risk's chance of slipping, with a measured interval and the reasons, on the overview, the projects and the RAID log, and a learned slip scorer can be switched on. A public read-only demo runs on Hugging Face, the dashboard moved to Next 16 for its security fixes, and a first run needs no key: `make` uses uv's environment and Compose starts offline from the published images. The policy update and prediction evaluations ran: neither the governed update nor the learned scorer meets every criterion set in advance, so A4's calibrated table stays the default.
+
 ### Security
 - **Dashboard on Next 16** (`apps/web`): Next 14.2.35 → 16.5.1 and React 18 → 19.2.9. Next 14 has open advisories that no 14.x release fixes, among them unauthenticated remote code execution through the image optimization API (GHSA-2464-fhr4-w9xw, GHSA-2xp9-vwfh-vxw4), SSRF and denial of service. `npm audit` now reports none. The pages look and behave as before: the layout check passes and screenshots taken with both versions on the same demo data differ only in the data. The `lint` script is gone, because Next 16 removed `next lint` and the dashboard has no ESLint setup.
 
@@ -289,7 +293,8 @@ First public release.
 ### Fixed
 - Progress bars on the dashboard did not render their fill.
 
-[Unreleased]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.10.0...v0.10.1
@@ -311,10 +316,18 @@ First public release.
 
 ### [Unreleased]
 
+### [0.13.0] - 2026-12-12
+
+A4가 위험마다 지연 확률을 측정한 구간과 이유와 함께 개요, 프로젝트, RAID 로그에 보여 주고, 학습한 지연 점수기를 켤 수 있습니다. 공개 읽기 전용 데모가 Hugging Face에서 돌고, 대시보드는 보안 수정 때문에 Next 16으로 올렸으며, 처음 실행에 키가 필요 없습니다. `make`가 uv 환경을 쓰고 Compose는 공개 이미지로 오프라인으로 시작합니다. 정책 갱신 평가와 예측 평가를 돌렸지만, 점검 후 갱신도 학습한 점수기도 미리 정한 기준을 모두 넘지 못해 A4의 보정 표가 기본으로 남습니다.
+
 - 보안: **대시보드를 Next 16으로 올림**(`apps/web`). Next 14.2.35 → 16.5.1, React 18 → 19.2.9. Next 14에는 14.x에서 고쳐지지 않는 보안 권고가 남아 있었습니다. 인증 없이 이미지 최적화 API로 원격 코드를 실행할 수 있는 문제(GHSA-2464-fhr4-w9xw, GHSA-2xp9-vwfh-vxw4), SSRF, 서비스 거부가 그것입니다. 이제 `npm audit`에 나오는 항목이 없습니다. 화면과 동작은 그대로입니다. 레이아웃 점검을 통과했고, 같은 데모 데이터로 두 버전의 스크린샷을 찍어 보니 데이터 말고는 다른 곳이 없습니다. Next 16에서 `next lint`가 없어졌고 대시보드에는 ESLint 설정이 없어 `lint` 스크립트를 뺐습니다.
+- 추가: **화면에 보이는 지연 확률**([docs/PREDICT-EVAL.ko.md](docs/PREDICT-EVAL.ko.md#화면에-보이는-것-로드맵-13-2단계), 로드맵 13 2단계). A4가 저장하는 위험마다 확률, 측정한 95% 구간, 이유가 붙고(마이그레이션 `0023_risk_assessment`), 개요, 프로젝트 목록과 화면, RAID 로그에 보입니다. 보정 표를 쓰면 이유는 경보가 기댄 태스크 종류이고, 학습 모델을 쓰면 점수를 가장 많이 움직인 특징 세 개입니다(Saabas 분해, 합하면 점수와 정확히 같습니다). `fit-a4`는 시험 구간에서 점수 10분위마다 실제 지연 비율을 모델 파일에 적고, 화면은 모델 점수 옆에 이 비율을 보여 줍니다.
+- 추가: **A4의 학습한 지연 점수기, 기본은 꺼짐**([docs/PREDICT-EVAL.ko.md](docs/PREDICT-EVAL.ko.md#모델-쓰기), 로드맵 13). `ma-pmo benchmark fit-a4`가 평가한 포레스트를 평범한 JSON으로 씁니다(pickle 없음, 불러올 때 scikit-learn 불필요). `MA_PMO_A4_MODEL`로 A4가 이 파일을 씁니다. 모든 태스크에 모델이 읽는 필드가 있을 때만 쓰고, 이 모델이 점수를 매긴 경보는 모두 사람에게 갑니다. Jira 커넥터는 같은 요청에서 상태, 유형, 우선순위, 담당자, 상태 분류 변경일을 받습니다. Linear와 GitHub는 보정 표를 그대로 씁니다.
+- 추가: **예측 평가**([docs/PREDICT-EVAL.ko.md](docs/PREDICT-EVAL.ko.md), 로드맵 13), `ma-pmo benchmark predict`. 트래커가 줄 수 있는 특징(`agents/risk_features.py`, 벤치마크와 A4가 같은 코드를 씁니다)으로 랜덤 포레스트를 학습합니다. 시험 이슈 41,648개에서 PR-AUC 0.961, ECE 0.043으로, A4 보정 표의 0.883보다 높고(차이 +0.079, [+0.070, +0.087]) 누수는 없습니다. 다섯째 기준은 실패합니다. 위험 통제 기준값 탐색이 첫 이슈 하나의 점수에서 멈춰, 사람 없이 확정되는 경보가 없습니다. 그래서 A4의 기본으로 쓰지 않습니다. 2차(릴리스 단위 Learn then Test, `core/risk_control.release_threshold`, 실행 전에 정함)에서도 기준값을 찾지 못했습니다. 릴리스 단위 오류율은 0.05~0.15이지만, 보정용 릴리스 332개로는 δ/20에서 Hoeffding 한계를 넘지 못합니다. 덧붙여 알게 된 것: `HITL_RISK_ALPHA` = 0.15에서 A4 표의 오류는 전체로 0.107이지만 릴리스별로는 0.162입니다.
 - 추가: **공개 읽기 전용 데모**([deploy/demo](deploy/demo/README.ko.md)), README 소개 문구 아래에 링크했습니다. Hugging Face 정적 Space는 읽기 전용 데모에서 녹화한 응답(`deploy/demo/static`, 모든 페이지를 두 언어로, `snapshot.json`)으로 돌고, 같은 데모를 API와 대시보드를 담은 컨테이너 하나로도 돌릴 수 있습니다. 데모 데이터로 돌며 LLM도 키도 쓰지 않습니다. `MA_PMO_READ_ONLY=true`는 모든 호출자를 viewer로 만들고 바꾸는 요청을 모두 403으로 거부합니다([docs/AUTH.ko.md](docs/AUTH.ko.md#읽기-전용-데모)). 대시보드에는 "읽기 전용 데모" 배지가 뜹니다. 데모의 대시보드는 정적 파일(`MA_PMO_STATIC_EXPORT=1`)로 빌드해 Python이 API(`/api`)와 함께 내주므로, Next.js 서버가 노출되지 않습니다.
 - 추가: **정책 갱신 평가**([docs/POLICY-EVAL.ko.md](docs/POLICY-EVAL.ko.md)), `ma-pmo benchmark policy`. 고정 검토 정책, 최근 90일에 바로 반응하는 정책, 미리 정한 점검을 통과할 때만 바꾸는 정책을 공개 Jira 벤치마크에서 비교합니다. 기준은 실행 전에 커밋했습니다. 결과: 점검 후 갱신은 보정을 조금 개선하지만 고정 정책처럼 α = 0.15에서 경보를 하나도 확정하지 못해 채택하지 않습니다. 반응하는 정책은 사람에게 가는 경보를 100%에서 41%로 줄이지만 34달 중 9달 α를 넘습니다.
 - 변경: 의존성 업데이트. litellm 1.100.4, aiohttp 3.14.4, multidict 6.9.1, urllib3 2.8.0, mako 1.4.2, certifi 2026.10.18, filelock 4.3.0, langgraph-checkpoint-sqlite 3.1.2. 대시보드는 playwright-core 1.65.1, nanoid 3.3.20, source-map-js 1.3.0. 릴리스 워크플로는 최신 docker/* 액션을 씁니다(setup-qemu v4, setup-buildx v4, login v4, metadata v6, build-push v7).
+- 수정: **공개 데모의 인력 히트맵**. 데모가 픽스처만 넣고 A3를 돌리지 않아 모든 칸이 0%였습니다. 이제 `deploy/demo/seed.py`가 시작할 때 A3를 돌리고, 문서 스크린샷처럼 R-03을 운영 포트폴리오에 3주 잡습니다. 정적 Space도 다시 녹화했습니다.
 - 수정: **처음 실행**(사용자 피드백). uv가 있으면 `make db-init`, `make api`, `make test`, `make lint`가 `make dev`가 설치한 환경에서 돕니다(`uv run`). 모듈이 없다는 오류가 나지 않습니다. `.python-version`으로 CI와 이미지처럼 3.11을 고정했습니다. 그렇지 않으면 uv가 가장 새 Python을 골랐고, 의존성(`fastuuid`)의 휠이 없어 `make dev`가 실패했습니다. `make dev`는 다음 단계로 `make db-init`과 `make api`를 안내하고 API 키가 필요 없다고 알립니다. `.env.example`에서 자리표시 Anthropic 키를 뺐습니다. 이 키 때문에 에이전트 호출마다 Anthropic에 요청이 갔다가 거절됐습니다.
 - 수정: **Docker Compose**가 공개 이미지로 오프라인 실행됩니다. `docker compose up`은 `ghcr.io/ma-pmo/ma-pmo-api`와 `-web`을 받고 모델을 정하지 않아, 없는 Ollama를 기다리지 않습니다. `LLM_MODEL`이 비어 있으면 오프라인이며 제공자를 부르지 않습니다. 소스 빌드는 `docker-compose.build.yml`로 옮겼습니다.
 - Dependabot이 보안 업데이트(pip, npm)와 GitHub Actions 업데이트를 각각 PR 하나로 묶습니다.
