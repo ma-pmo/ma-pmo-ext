@@ -103,7 +103,8 @@ def _open_risks(scope: str) -> dict[str, dict[str, Any]]:
         for r in rows:
             out.setdefault(r.project_id, {"severity": r.severity, "signal": r.signal,
                                           "mitigation": r.mitigation,
-                                          "detected_at": iso(r.detected_at)})
+                                          "detected_at": iso(r.detected_at),
+                                          "assessment": r.assessment})
     return out
 
 

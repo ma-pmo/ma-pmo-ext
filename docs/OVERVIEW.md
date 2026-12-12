@@ -70,6 +70,9 @@ of the score and fitting the weights on real outcomes are later work.
 Opening one (`/projects?id=PROJ-31`, `GET /projects/{id}`) shows:
 
 - its health score with every part, the open risk, approvals waiting and missed commitments;
+  the open risk shows A4's chance that the work behind it slips, with its 95% interval and
+  reasons (also in the project list and on RAID risks; see
+  [PREDICT-EVAL](PREDICT-EVAL.md#what-the-screens-show-roadmap-13-step-2));
 - **milestones**:
   - planned start and finish and the deadline, from the tracker;
   - the forecast finish at the current pace (SPI), marked when it is past the deadline;

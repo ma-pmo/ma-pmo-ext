@@ -43,7 +43,7 @@ def _found(scope: str) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for pid, r in overview._open_risks(scope).items():
         out.append({"key": f"risk:{pid}", "kind": "risk", "project_id": pid, "source": "risk",
-                    "severity": r["severity"],
+                    "severity": r["severity"], "assessment": r.get("assessment"),
                     "title": tr(f"{r['severity'].capitalize()} risk on {pid}",
                                 f"{pid} 위험도 "
                                 f"{_SEVERITY_KO.get(r['severity'], r['severity'])}"),

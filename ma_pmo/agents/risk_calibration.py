@@ -61,3 +61,24 @@ def alert_confidence(sig: ProjectSignals, project: dict, table: dict[str, Any] |
     if not named:
         return task_probability("moving", table)
     return round(sum(task_probability(kind_of(t, sig), table) for t in named) / len(named), 2)
+
+
+def alert_assessment(sig: ProjectSignals, project: dict, table: dict[str, Any] | None = None
+                     ) -> dict[str, Any]:
+    """What the screens show for an alert the table scores: its confidence (as
+    `alert_confidence`), the mean of the kinds' 95% intervals over the same tasks, and how many
+    tasks of each kind it rests on, with that kind's measured rate."""
+    table = table or load()
+    named = [*sig.blocked_tasks, *sig.stalled_tasks]
+    if not named:
+        named = [t["task_id"] for t in project.get("tasks", [])
+                 if t.get("percent_complete", 0) < 100]
+    kinds = [kind_of(t, sig) for t in named] or ["moving"]
+    ci = [table["kinds"][k].get("ci95") for k in kinds]
+    return {"scorer": "table", "probability": alert_confidence(sig, project, table),
+            "interval": [round(sum(c[0] for c in ci) / len(ci), 3),
+                         round(sum(c[1] for c in ci) / len(ci), 3)] if all(ci) else None,
+            "tasks": len(named),
+            "reasons": [{"feature": k, "count": kinds.count(k),
+                         "rate": task_probability(k, table)}
+                        for k in KINDS if k in kinds]}

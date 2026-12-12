@@ -53,6 +53,78 @@ def probability(model: dict[str, Any], features: dict[str, float]) -> float:
     return total / len(model["trees"])
 
 
+def contributions(model: dict[str, Any], features: dict[str, float]
+                  ) -> tuple[float, dict[str, float]]:
+    """Why the forest gave this probability: the root's slip rate (the bias) and, per feature,
+    how much its splits moved the probability along each tree's path, averaged over the trees
+    (Saabas's decomposition). Bias plus the contributions is `probability` exactly."""
+    x = [features[n] for n in model["features"]]
+    names = model["features"]
+    bias, contrib = 0.0, dict.fromkeys(names, 0.0)
+    for tree in model["trees"]:
+        node = 0
+        bias += tree["p"][0]
+        while tree["left"][node] != -1:
+            f = tree["feature"][node]
+            nxt = tree["left"][node] if x[f] <= tree["threshold"][node] else tree["right"][node]
+            contrib[names[f]] += tree["p"][nxt] - tree["p"][node]
+            node = nxt
+    n = len(model["trees"])
+    return bias / n, {k: v / n for k, v in contrib.items()}
+
+
+def measured(model: dict[str, Any], p: float) -> dict[str, Any] | None:
+    """How often test issues scored like `p` actually slipped: the share in its tenth of the
+    score and that share's 95% interval (`meta.reliability`, written by `fit-a4`). None for a
+    model file without it, or a tenth no test issue fell in."""
+    for b in model.get("meta", {}).get("reliability") or []:
+        if b["lo"] <= p < b["hi"] or (b["hi"] >= 1.0 and p >= b["lo"]):
+            return {"rate": b["rate"], "ci95": list(b["ci95"])} if b.get("n") else None
+    return None
+
+
+def _named(sig: ProjectSignals, feats: dict[str, Any]) -> list[str]:
+    return [t for t in (*sig.blocked_tasks, *sig.stalled_tasks) if t in feats] or list(feats)
+
+
+def assessment(sig: ProjectSignals, project: dict[str, Any], today: date | None = None,
+               model: dict[str, Any] | None = None, top: int = 3) -> dict[str, Any] | None:
+    """What the screens show for an alert the model scores: its probability (as
+    `alert_probability`); how often test issues with the same scores slipped (`measured`, the
+    mean over the tasks of their tenth's share) and its 95% interval, averaged the same way; and
+    the `top` features that moved the score most over the tasks, with their mean values. None
+    when the model is not used."""
+    if model is None:
+        path = configured()
+        if not path:
+            return None
+        model = load(path)
+    if not has_required(project):
+        return None
+    feats = task_features(project, today or date.today())
+    named = _named(sig, feats)
+    if not named:
+        return None
+    scores = [probability(model, feats[t]) for t in named]
+    p = round(sum(scores) / len(scores), 2)
+    found = [measured(model, x) for x in scores]
+    rate = interval = None
+    if all(found):
+        rate = round(sum(f["rate"] for f in found if f) / len(found), 2)
+        interval = [round(sum(f["ci95"][0] for f in found if f) / len(found), 3),
+                    round(sum(f["ci95"][1] for f in found if f) / len(found), 3)]
+    total = dict.fromkeys(model["features"], 0.0)
+    for t in named:
+        for k, v in contributions(model, feats[t])[1].items():
+            total[k] += v / len(named)
+    ranked = sorted(total, key=lambda k: abs(total[k]), reverse=True)[:top]
+    return {"scorer": "model", "probability": p, "measured": rate, "interval": interval,
+            "tasks": len(named),
+            "reasons": [{"feature": k, "effect": round(total[k], 3),
+                         "value": round(sum(feats[t][k] for t in named) / len(named), 1)}
+                        for k in ranked]}
+
+
 @lru_cache
 def load(path: str) -> dict[str, Any]:
     model = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -79,7 +151,7 @@ def alert_probability(sig: ProjectSignals, project: dict[str, Any], today: date 
     if not has_required(project):
         return None
     feats = task_features(project, today or date.today())
-    named = [t for t in (*sig.blocked_tasks, *sig.stalled_tasks) if t in feats] or list(feats)
+    named = _named(sig, feats)
     if not named:
         return None
     return round(sum(probability(model, feats[t]) for t in named) / len(named), 2)

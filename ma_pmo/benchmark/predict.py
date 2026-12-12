@@ -316,12 +316,33 @@ def fit_a4(tracker: ReplayTracker, data_manifest: dict[str, Any] | None = None, 
     from ma_pmo.agents.risk_model import export
 
     rows, _ = contract_rows(tracker, k)
-    train, _ = split(rows)
+    train, test = split(rows)
+    model = _forest(train, NAMES)
     meta = {
         "as_of_days": k, "train_releases": len({r.release for r in train}),
         "train_issues": len(train), "until": max(r.release_date for r in train).isoformat(),
         "data": data_manifest or {}, "scikit_learn": sklearn.__version__,
         "evaluation": "docs/PREDICT-EVAL.md: PR-AUC 0.961, ECE 0.043; no release-level review "
                       "threshold, so not A4's default and every scored alert goes to a person",
+        "reliability": reliability(test, _scores(model, test, NAMES)),
     }
-    return export(_forest(train, NAMES), NAMES, meta)
+    return export(model, NAMES, meta)
+
+
+def reliability(rows: list[Row], scores: dict[int, float], bins: int = 10
+                ) -> list[dict[str, Any]]:
+    """Per tenth of the score, how many test issues fell there and the share that slipped, with
+    a 95% Wilson interval: the interval the screens show beside a score (roadmap 13, step 2)."""
+    from ma_pmo.benchmark.calibrate import wilson
+
+    out = []
+    for i in range(bins):
+        lo, hi = i / bins, (i + 1) / bins
+        inside = [r for r in rows if lo <= scores[id(r)] < hi or (i == bins - 1
+                                                                   and scores[id(r)] >= hi)]
+        k = sum(r.label for r in inside)
+        ci = wilson(k, len(inside)) if inside else (0.0, 1.0)
+        out.append({"lo": lo, "hi": hi, "n": len(inside),
+                    "rate": round(k / len(inside), 3) if inside else None,
+                    "ci95": [round(ci[0], 3), round(ci[1], 3)]})
+    return out

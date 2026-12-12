@@ -249,3 +249,51 @@ export MA_PMO_A4_MODEL=a4_model.json
 
 Example, a real replayed release 14 days before its date (Spring 5.1 RC2, 26 open issues, three
 stalled): the model gives the stalled tasks 0.70. Half of the release's issues were moved out.
+
+## What the screens show (roadmap 13, step 2)
+
+Every risk A4 stores now carries its assessment (column `risk.assessment`, migration
+`0023_risk_assessment`). The overview, the project list and page, and the RAID log show it.
+
+- **Chance of slipping**: the confidence A4 already reported, from whichever scorer was used.
+- **Interval**:
+  - With the calibrated table, it is the mean of the 95% intervals of the kinds of task the
+    alert rests on (blocked, stalled, moving), from `fixtures/a4_calibration.json`.
+  - With the model, `fit-a4` now writes `meta.reliability`. For each tenth of the score, it
+    records how many test issues fell there, the share that slipped, and that share's 95%
+    Wilson interval. The screen shows the mean of those shares, and of their intervals, over the
+    tasks the alert rests on.
+  - An older model file has no such table, so no interval is shown for it.
+- **Why**:
+  - With the table, how many tasks of each kind the alert rests on, and that kind's slip rate.
+  - With the model, the three features that moved the score most, averaged over the same
+    tasks, with their mean values. Each feature's share comes from following every tree's path
+    and adding up how much each split on that feature changed the slip rate (Saabas's
+    decomposition). The root rate plus these shares is the score exactly; a test checks this.
+    The shares say what the model used, not what caused the slip.
+
+The model's test-split reliability (`fit-a4` on the benchmark data, 41,648 test issues):
+
+| score | issues | slipped | 95% interval |
+|---|---|---|---|
+| 0.1–0.2 | 338 | 16.9% | 13.2–21.2% |
+| 0.2–0.3 | 1,187 | 32.5% | 29.9–35.2% |
+| 0.3–0.4 | 1,623 | 38.1% | 35.7–40.5% |
+| 0.4–0.5 | 1,900 | 44.9% | 42.7–47.1% |
+| 0.5–0.6 | 2,271 | 60.4% | 58.3–62.4% |
+| 0.6–0.7 | 3,087 | 72.1% | 70.5–73.7% |
+| 0.7–0.8 | 4,899 | 81.8% | 80.7–82.8% |
+| 0.8–0.9 | 10,725 | 91.3% | 90.8–91.8% |
+| 0.9–1.0 | 15,618 | 97.5% | 97.2–97.7% |
+
+No test issue scored below 0.1.
+
+The same Spring 5.1 RC2 release as above, 14 days out: the alert rests on 21 stalled tasks.
+- **Model**: 0.70. Test issues with the same scores slipped 75% of the time (74–76%).
+- **Reasons**:
+  - 26 open issues in the release lowered the score by 9 points.
+  - Not started raised it by 2 points.
+  - A mean age of 178 days lowered it by 2 points.
+- **Table**: 0.82 (81.6–82.2%), from 21 stalled tasks.
+
+The demo tracker has no fields for the model, so the public demo shows the table's assessment.

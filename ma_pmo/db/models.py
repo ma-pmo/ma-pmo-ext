@@ -149,6 +149,8 @@ class Risk(Scoped, Base):
     detected_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     materialized_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     mitigation: Mapped[str] = mapped_column(Text, default="")
+    # A4's chance that the tasks behind it slip, its interval and reasons (roadmap 13, step 2)
+    assessment: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
 
 class Report(Scoped, Base):

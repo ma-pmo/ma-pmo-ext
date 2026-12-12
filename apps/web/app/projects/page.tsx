@@ -9,6 +9,7 @@ import { useI18n } from "../lib/i18n";
 import { usePlace } from "../lib/place";
 import { Card, PageHeader, ErrorCard } from "../components/shell";
 import { Icon } from "../components/icons";
+import { ChanceBadge, RiskChance } from "../components/risk-chance";
 
 const TONE: Record<string, string> = { healthy: "green", watch: "amber", at_risk: "red",
   pass: "green", conditional: "amber", fail: "red" };
@@ -41,7 +42,7 @@ function List() {
               </td>
               <td className="wrap">{r.forecast_finish ?? "–"} / {r.deadline ?? "–"}<br />
                 <span className={r.slack_days != null && r.slack_days < 0 ? "badge red" : "muted"}>{o.slack(r.slack_days)}</span></td>
-              <td>{r.risk ? <span className={`badge ${r.risk.severity === "high" || r.risk.severity === "critical" ? "red" : "amber"}`}>{o.sev[r.risk.severity] ?? r.risk.severity}</span> : <span className="muted">{p.noRisk}</span>}</td>
+              <td>{r.risk ? <span className={`badge ${r.risk.severity === "high" || r.risk.severity === "critical" ? "red" : "amber"}`}>{o.sev[r.risk.severity] ?? r.risk.severity}</span> : <span className="muted">{p.noRisk}</span>} <ChanceBadge a={r.risk?.assessment} /></td>
               <td>{r.approvals}</td>
             </tr>))}
           </tbody>
@@ -92,6 +93,7 @@ function Detail({ id }: { id: string }) {
             <a className="tap-link" href="/decisions">{p.decisions}</a>
           </div>
           {d.risk?.signal && <p className="muted wrap" style={{ margin: "8px 0 0" }}>{d.risk.signal}</p>}
+          <RiskChance a={d.risk?.assessment} />
         </Card>
 
         <div className="grid cols-2 top">
