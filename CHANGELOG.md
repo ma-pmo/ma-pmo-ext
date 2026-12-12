@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Security
+- **Dashboard on Next 16** (`apps/web`): Next 14.2.35 → 16.5.1 and React 18 → 19.2.9. Next 14 has open advisories that no 14.x release fixes, among them unauthenticated remote code execution through the image optimization API (GHSA-2464-fhr4-w9xw, GHSA-2xp9-vwfh-vxw4), SSRF and denial of service. `npm audit` now reports none. The pages look and behave as before: the layout check passes and screenshots taken with both versions on the same demo data differ only in the data. The `lint` script is gone, because Next 16 removed `next lint` and the dashboard has no ESLint setup.
+
 ### Added
 
 - **A4's learned slip scorer, off by default** ([docs/PREDICT-EVAL.md](docs/PREDICT-EVAL.md#using-the-model), roadmap 13): `ma-pmo benchmark fit-a4` writes the evaluated forest as plain JSON (no pickle, no scikit-learn to load it); `MA_PMO_A4_MODEL` points A4 at it. Used only where every task carries the fields it reads, and every alert it scores goes to a person. The Jira connector now fetches status, type, priority, assignee and the status category change date in the same request; Linear and GitHub keep the calibrated table.
@@ -14,7 +17,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Policy update evaluation** ([docs/POLICY-EVAL.md](docs/POLICY-EVAL.md)), `ma-pmo benchmark policy`: a fixed review policy, one that reacts to the last 90 days, and one updated only after a pre-set check, on the public Jira benchmark. Criteria were committed before the run. Result: the governed update improves calibration slightly but commits no alert at α = 0.15, like the fixed one, so it is not adopted; the reacting one sends 41% of alerts to people instead of 100% but goes over α in 9 of 34 months.
 
 ### Changed
-- Dependencies: litellm 1.100.4, aiohttp 3.14.4, multidict 6.9.1, urllib3 2.8.0, mako 1.4.2, certifi 2026.10.18, filelock 4.3.0, langgraph-checkpoint-sqlite 3.1.2; dashboard: playwright-core 1.65.1, nanoid 3.3.20, source-map-js 1.3.0, and postcss 8.5.34 through an override (Next 14 pins 8.4.31). The release workflow uses the current docker/* actions (setup-qemu v4, setup-buildx v4, login v4, metadata v6, build-push v7). Next itself stays on 14.2.35: the fixed versions are 15.5.29 and later, a separate migration.
+- Dependencies: litellm 1.100.4, aiohttp 3.14.4, multidict 6.9.1, urllib3 2.8.0, mako 1.4.2, certifi 2026.10.18, filelock 4.3.0, langgraph-checkpoint-sqlite 3.1.2; dashboard: playwright-core 1.65.1, nanoid 3.3.20, source-map-js 1.3.0. The release workflow uses the current docker/* actions (setup-qemu v4, setup-buildx v4, login v4, metadata v6, build-push v7).
 
 ### Fixed
 - **First run** (from user feedback): with uv, `make db-init`, `make api`, `make test` and `make lint` now run inside the environment `make dev` installed (`uv run`), instead of failing with a missing module. `.python-version` pins 3.11, as CI and the image use: uv otherwise picked the newest Python, for which a dependency (`fastuuid`) has no wheel, and `make dev` failed. `make dev` ends by pointing at `make db-init` and `make api` and says no API key is needed. `.env.example` no longer carries a placeholder Anthropic key, which sent every agent call to Anthropic only to be refused.
@@ -305,9 +308,10 @@ First public release.
 
 ### [Unreleased]
 
+- 보안: **대시보드를 Next 16으로 올림**(`apps/web`). Next 14.2.35 → 16.5.1, React 18 → 19.2.9. Next 14에는 14.x에서 고쳐지지 않는 보안 권고가 남아 있었습니다. 인증 없이 이미지 최적화 API로 원격 코드를 실행할 수 있는 문제(GHSA-2464-fhr4-w9xw, GHSA-2xp9-vwfh-vxw4), SSRF, 서비스 거부가 그것입니다. 이제 `npm audit`에 나오는 항목이 없습니다. 화면과 동작은 그대로입니다. 레이아웃 점검을 통과했고, 같은 데모 데이터로 두 버전의 스크린샷을 찍어 보니 데이터 말고는 다른 곳이 없습니다. Next 16에서 `next lint`가 없어졌고 대시보드에는 ESLint 설정이 없어 `lint` 스크립트를 뺐습니다.
 - 추가: **공개 읽기 전용 데모**([deploy/demo](deploy/demo/README.ko.md)), README 소개 문구 아래에 링크했습니다. Hugging Face 정적 Space는 읽기 전용 데모에서 녹화한 응답(`deploy/demo/static`, 모든 페이지를 두 언어로, `snapshot.json`)으로 돌고, 같은 데모를 API와 대시보드를 담은 컨테이너 하나로도 돌릴 수 있습니다. 데모 데이터로 돌며 LLM도 키도 쓰지 않습니다. `MA_PMO_READ_ONLY=true`는 모든 호출자를 viewer로 만들고 바꾸는 요청을 모두 403으로 거부합니다([docs/AUTH.ko.md](docs/AUTH.ko.md#읽기-전용-데모)). 대시보드에는 "읽기 전용 데모" 배지가 뜹니다. 데모의 대시보드는 정적 파일(`MA_PMO_STATIC_EXPORT=1`)로 빌드해 Python이 API(`/api`)와 함께 내주므로, Next.js 서버가 노출되지 않습니다.
 - 추가: **정책 갱신 평가**([docs/POLICY-EVAL.ko.md](docs/POLICY-EVAL.ko.md)), `ma-pmo benchmark policy`. 고정 검토 정책, 최근 90일에 바로 반응하는 정책, 미리 정한 점검을 통과할 때만 바꾸는 정책을 공개 Jira 벤치마크에서 비교합니다. 기준은 실행 전에 커밋했습니다. 결과: 점검 후 갱신은 보정을 조금 개선하지만 고정 정책처럼 α = 0.15에서 경보를 하나도 확정하지 못해 채택하지 않습니다. 반응하는 정책은 사람에게 가는 경보를 100%에서 41%로 줄이지만 34달 중 9달 α를 넘습니다.
-- 변경: 의존성 업데이트. litellm 1.100.4, aiohttp 3.14.4, multidict 6.9.1, urllib3 2.8.0, mako 1.4.2, certifi 2026.10.18, filelock 4.3.0, langgraph-checkpoint-sqlite 3.1.2. 대시보드는 playwright-core 1.65.1, nanoid 3.3.20, source-map-js 1.3.0, 그리고 override로 postcss 8.5.34(Next 14가 8.4.31로 고정). 릴리스 워크플로는 최신 docker/* 액션을 씁니다(setup-qemu v4, setup-buildx v4, login v4, metadata v6, build-push v7). Next는 14.2.35에 머뭅니다. 수정된 버전은 15.5.29 이상이라 따로 옮겨야 합니다.
+- 변경: 의존성 업데이트. litellm 1.100.4, aiohttp 3.14.4, multidict 6.9.1, urllib3 2.8.0, mako 1.4.2, certifi 2026.10.18, filelock 4.3.0, langgraph-checkpoint-sqlite 3.1.2. 대시보드는 playwright-core 1.65.1, nanoid 3.3.20, source-map-js 1.3.0. 릴리스 워크플로는 최신 docker/* 액션을 씁니다(setup-qemu v4, setup-buildx v4, login v4, metadata v6, build-push v7).
 - 수정: **처음 실행**(사용자 피드백). uv가 있으면 `make db-init`, `make api`, `make test`, `make lint`가 `make dev`가 설치한 환경에서 돕니다(`uv run`). 모듈이 없다는 오류가 나지 않습니다. `.python-version`으로 CI와 이미지처럼 3.11을 고정했습니다. 그렇지 않으면 uv가 가장 새 Python을 골랐고, 의존성(`fastuuid`)의 휠이 없어 `make dev`가 실패했습니다. `make dev`는 다음 단계로 `make db-init`과 `make api`를 안내하고 API 키가 필요 없다고 알립니다. `.env.example`에서 자리표시 Anthropic 키를 뺐습니다. 이 키 때문에 에이전트 호출마다 Anthropic에 요청이 갔다가 거절됐습니다.
 - 수정: **Docker Compose**가 공개 이미지로 오프라인 실행됩니다. `docker compose up`은 `ghcr.io/ma-pmo/ma-pmo-api`와 `-web`을 받고 모델을 정하지 않아, 없는 Ollama를 기다리지 않습니다. `LLM_MODEL`이 비어 있으면 오프라인이며 제공자를 부르지 않습니다. 소스 빌드는 `docker-compose.build.yml`로 옮겼습니다.
 - Dependabot이 보안 업데이트(pip, npm)와 GitHub Actions 업데이트를 각각 PR 하나로 묶습니다.
