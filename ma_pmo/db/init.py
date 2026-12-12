@@ -41,6 +41,7 @@ def load_fixtures() -> None:
                         effort=t.get("effort", 0.0),
                         deps=t.get("deps", []),
                         percent_complete=t.get("percent_complete", 0.0),
+                        actual_hours=t.get("actual_hours"),
                     )
                 )
 

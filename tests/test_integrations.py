@@ -213,7 +213,7 @@ JIRA_PAGES = [
                 "components": [{"name": "backend"}], "issuelinks": []}},
             {"key": "PAY-2", "fields": {
                 "created": "2026-01-06T09:00:00.000+0900", "duedate": "2099-02-10",
-                "timeoriginalestimate": None, "story_points": 3,
+                "timeoriginalestimate": None, "story_points": 3, "timespent": 45000,
                 "status": {"name": "In Review", "statusCategory": {"key": "indeterminate"}},
                 "statuscategorychangedate": "2026-01-12T10:00:00.000+0900",
                 "assignee": {"accountId": "acc-7"}, "priority": {"name": "High"},
@@ -252,6 +252,7 @@ def test_jira_tracker_maps_issues_to_portfolio_status():
 
     assert len(calls) == 2 and calls[0].url.path == "/rest/api/3/search/jql"
     assert "statuscategorychangedate" in calls[0].url.params["fields"]
+    assert "timespent" in calls[0].url.params["fields"]
     assert 'project = "PAY"' in calls[0].url.params["jql"]
     (project,) = status["projects"]
     assert project == {
@@ -266,15 +267,15 @@ def test_jira_tracker_maps_issues_to_portfolio_status():
             {"task_id": "PAY-1", "wbs": "PAY-1", "effort": 16.0, "deps": [],
              "percent_complete": 100.0, "status": "", "type": "", "priority": "",
              "assignee": "", "created": "2026-01-05", "status_changed": "2026-01-05",
-             "has_estimate": True},
+             "has_estimate": True, "actual_hours": None},
             {"task_id": "PAY-2", "wbs": "PAY-2", "effort": 24.0, "deps": ["PAY-3"],
              "percent_complete": 40.0, "status": "in review", "type": "bug",
              "priority": "high", "assignee": "acc-7", "created": "2026-01-06",
-             "status_changed": "2026-01-12", "has_estimate": False},
+             "status_changed": "2026-01-12", "has_estimate": False, "actual_hours": 12.5},
             {"task_id": "PAY-3", "wbs": "PAY-3", "effort": 8.0, "deps": [],
              "percent_complete": 0.0, "status": "", "type": "", "priority": "",
              "assignee": "", "created": "2026-01-07", "status_changed": "2026-01-07",
-             "has_estimate": False},
+             "has_estimate": False, "actual_hours": None},
         ],
     }
 

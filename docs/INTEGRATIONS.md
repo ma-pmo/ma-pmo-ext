@@ -116,6 +116,7 @@ How Jira data is mapped:
 | planned finish / deadline | latest due date of open issues / of all issues |
 | status color | red: open issues past due · amber: blocked issues · green otherwise |
 | task fields for A4's learned scorer | status, issue type, priority, assignee, creation date, when the status category last changed, whether there is an original estimate |
+| task actual hours (cost) | time spent ([OVERVIEW.md](OVERVIEW.md#cost)) |
 
 The last row is read in the same request (no extra calls) and is used only when
 `MA_PMO_A4_MODEL` is set ([PREDICT-EVAL.md](PREDICT-EVAL.md#using-the-model)).

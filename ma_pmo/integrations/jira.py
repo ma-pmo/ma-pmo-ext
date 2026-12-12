@@ -43,6 +43,8 @@ _FIELDS = [
     "issuelinks", "project", "components", "aggregateprogress",
     # for A4's learned scorer (agents/risk_features.py), no extra calls
     "assignee", "priority", "issuetype", "statuscategorychangedate",
+    # logged time, for CPI and EAC (agents/evm.py, cost)
+    "timespent",
 ]
 _MAX_ISSUES = 1000
 _SPRINT_FIELDS = ["status", "issuetype", "priority", "assignee", "created",
@@ -241,4 +243,6 @@ class JiraTracker:
             "created": created,
             "status_changed": str(changed)[:10] if changed else created,
             "has_estimate": f.get("timeoriginalestimate") is not None,
+            "actual_hours": round(f["timespent"] / 3600, 2)
+            if isinstance(f.get("timespent"), int | float) else None,
         }

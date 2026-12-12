@@ -94,6 +94,7 @@ def _gates(scope: str, pid: str) -> list[dict[str, Any]]:
 
 
 def detail(scope: str, pid: str, today: date | None = None) -> dict[str, Any] | None:
+    from ma_pmo.agents import evm
     from ma_pmo.agents.evm import as_of_date
     from ma_pmo.core import overview
 
@@ -128,6 +129,7 @@ def detail(scope: str, pid: str, today: date | None = None) -> dict[str, Any] | 
             "missed_commitments": summary.get("missed_commitments", 0),
             "unstaffed_pct": summary.get("unstaffed_pct", 0.0),
             "milestones": milestones, "gates": _gates(scope, pid),
+            "cost": evm.cost(project),
             "tasks": tasks, "critical_path": plan.critical_path}
 
 

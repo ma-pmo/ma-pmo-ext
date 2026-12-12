@@ -12,6 +12,7 @@ import { Card, PageHeader, ErrorCard } from "../components/shell";
 import { Icon } from "../components/icons";
 import { ChanceBadge, RiskChance } from "../components/risk-chance";
 import { SprintForecast } from "../components/sprint-forecast";
+import { CostCard } from "../components/cost-card";
 
 const TONE: Record<string, string> = { healthy: "green", watch: "amber", at_risk: "red",
   pass: "green", conditional: "amber", fail: "red" };
@@ -130,6 +131,8 @@ function Detail({ id }: { id: string }) {
             </div>}
           </Card>
         </div>
+
+        <CostCard c={d.cost} />
 
         <SprintForecast id={id} />
 

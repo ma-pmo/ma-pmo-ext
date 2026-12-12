@@ -187,6 +187,16 @@ const en = {
       board_prior_completion_rate: "Board's past completion rate",
     } as Record<string, string>,
   },
+  cs: {
+    title: "Cost (earned value, hours)", desc: "From the hours logged in the tracker against the planned effort. Arithmetic, not a forecast from data: EAC assumes the rest goes at the efficiency so far.",
+    bac: "Budget (BAC)", ev: "Earned (EV)", ac: "Actual (AC)", cpi: "CPI", eac: "Estimate at completion (EAC)",
+    eacPlan: "EAC if the rest goes as planned", vac: "Variance at completion (VAC)", tcpi: "Needed efficiency (TCPI)",
+    h: (n: number) => `${n} h`,
+    over: "over budget", under: "within budget",
+    noActuals: "The tracker records no logged hours for this project, so CPI and EAC are not computed.",
+    missing: (ids: string[]) => `Not computed: started tasks without logged hours (${ids.join(", ")}). AC would be too low and CPI too high.`,
+    logged: (n: number, total: number) => `${n} of ${total} tasks have logged hours`,
+  },
   pj: {
     back: "All projects", openProject: "Open the project", list: "Projects", listDesc: "Lowest health first. Open a project for its milestones and tasks.",
     risk: "Open risk", approvals: "Approvals waiting", missed: "Missed commitments",
@@ -784,6 +794,16 @@ const ko: Messages = {
       sprint_started_share: "열린 태스크 중 시작한 비율", board_prior_sprints: "보드의 지난 스프린트 수",
       board_prior_completion_rate: "보드의 과거 완료율",
     } as Record<string, string>,
+  },
+  cs: {
+    title: "비용(획득 가치, 시간)", desc: "트래커에 기록된 작업 시간을 계획 공수와 비교합니다. 데이터로 낸 예측이 아니라 계산이며, EAC는 남은 일이 지금까지의 효율로 간다고 봅니다.",
+    bac: "예산(BAC)", ev: "획득(EV)", ac: "실적(AC)", cpi: "CPI", eac: "완료 시 예상(EAC)",
+    eacPlan: "남은 일이 계획대로 갈 때 EAC", vac: "완료 시 차이(VAC)", tcpi: "필요한 효율(TCPI)",
+    h: (n: number) => `${n}시간`,
+    over: "예산 초과", under: "예산 안",
+    noActuals: "트래커에 이 프로젝트의 작업 시간 기록이 없어 CPI와 EAC를 계산하지 않습니다.",
+    missing: (ids: string[]) => `계산하지 않음: 시작했지만 작업 시간 기록이 없는 태스크(${ids.join(", ")}). AC가 너무 작아 CPI가 너무 높게 나옵니다.`,
+    logged: (n: number, total: number) => `태스크 ${total}개 중 ${n}개에 작업 시간 기록`,
   },
   pj: {
     back: "전체 프로젝트", openProject: "프로젝트 열기", list: "프로젝트", listDesc: "건전성이 낮은 것부터 보여 줍니다. 프로젝트를 열면 마일스톤과 태스크를 봅니다.",

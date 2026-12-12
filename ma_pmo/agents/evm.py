@@ -9,6 +9,17 @@
 | SPI | EV / PV; None before the planned start |
 | forecast finish | planned start + planned duration / SPI; the planned finish before work starts |
 
+Cost (`cost`, roadmap 13 step 4), in hours, when the tracker records logged time:
+
+| figure | rule |
+|---|---|
+| BAC | the total planned effort |
+| AC | hours logged on the tasks (`actual_hours`) |
+| CPI | EV / AC; only when every started task has logged hours and AC > 0 |
+| EAC | BAC / CPI (the rest at the efficiency so far); also AC + (BAC − EV) (the rest as planned) |
+| VAC | BAC − EAC |
+| TCPI | (BAC − EV) / (BAC − AC): the efficiency the rest needs to finish within BAC |
+
 Until 0.9 the agents' SPI was EV over the total effort, i.e. the completed share: a project half
 done halfway through its plan scored 0.5, and gate G3's "SPI ≥ 0.8" failed every project in
 progress. Past the planned finish the two agree, since PV is then the whole effort.
@@ -75,3 +86,37 @@ def forecast(project: dict, project_spi: float | None) -> str | None:
     if not project_spi:  # not started (or no progress yet): the plan is all there is
         return finish.isoformat()
     return (start + timedelta(days=round((finish - start).days / project_spi))).isoformat()
+
+
+def _hours(value: object) -> float | None:
+    return float(value) if isinstance(value, int | float) and not isinstance(value, bool) \
+        else None
+
+
+def cost(project: dict) -> dict:
+    """Earned value in hours of effort. `computed` is false, with the started tasks that have no
+    logged hours (or `no_actuals`), when CPI cannot be computed."""
+    tasks = project.get("tasks", [])
+    bac = sum(t.get("effort", 0.0) for t in tasks)
+    ev = sum(t.get("effort", 0.0) * t.get("percent_complete", 0.0) / 100 for t in tasks)
+    logged = {t["task_id"]: h for t in tasks if (h := _hours(t.get("actual_hours"))) is not None}
+    missing = [t["task_id"] for t in tasks
+               if t.get("percent_complete", 0.0) > 0 and t["task_id"] not in logged]
+    ac = sum(logged.values())
+    out: dict = {"unit": "hours", "bac": round(bac, 1), "ev": round(ev, 1), "ac": round(ac, 1),
+                 "tasks_logged": len(logged), "tasks": len(tasks)}
+    if not logged:
+        return out | {"computed": False, "reason": "no_actuals"}
+    if missing:
+        return out | {"computed": False, "reason": "started_without_actuals", "missing": missing}
+    if ac <= 0:
+        return out | {"computed": False, "reason": "no_actuals"}
+    cpi = ev / ac
+    eac = bac / cpi if cpi > 0 else None
+    return out | {
+        "computed": True, "cpi": round(cpi, 3),
+        "eac": round(eac, 1) if eac is not None else None,
+        "eac_as_planned": round(ac + bac - ev, 1),
+        "vac": round(bac - eac, 1) if eac is not None else None,
+        "tcpi": round((bac - ev) / (bac - ac), 3) if bac > ac else None,
+    }
