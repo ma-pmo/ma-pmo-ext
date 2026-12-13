@@ -21,6 +21,8 @@ You do **not** need a commercial license for:
 - Internal evaluation and prototyping
 - Open-source projects that are themselves AGPL-compatible and publish their source
 
+Running one installation for several teams of your own organisation, or for outside clients? [docs/MULTI-TEAM.md](docs/MULTI-TEAM.md#7-licensing) walks through the common cases.
+
 If you are unsure, just ask — we're happy to help you figure it out.
 
 ## What a commercial license can include
@@ -60,6 +62,8 @@ AGPL 조건을 지키면 **상업적 목적을 포함해 무료로** 사용할 �
 - 개인 사용, 학습, 학술 연구, 논문 재현
 - 사내 평가 및 프로토타이핑
 - 소스를 공개하는 AGPL 호환 오픈소스 프로젝트
+
+설치 하나를 조직 안의 여러 팀이나 외부 고객사에 운영한다면 [docs/MULTI-TEAM.ko.md](docs/MULTI-TEAM.ko.md#7-라이선스)에서 흔한 경우를 정리해 두었습니다.
 
 판단이 어렵다면 편하게 문의주세요.
 

@@ -115,6 +115,8 @@ from 0.4 and earlier are adopted with their data. From 0.5, existing rows move i
 
 ## Postgres roles
 
+For several teams on one installation, see also [docs/MULTI-TEAM.md](../docs/MULTI-TEAM.md).
+
 Workspaces are kept apart twice: by the API, and by Postgres row-level security (migration
 `0007`). Postgres skips row-level security for superusers and `BYPASSRLS` roles, so the API must
 connect as an **ordinary role that owns the database**. The compose file and `k8s/20-postgres.yaml`

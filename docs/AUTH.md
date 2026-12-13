@@ -5,6 +5,10 @@
 The API ships with authentication **off**, so the demo and the dashboard work right after
 install. Before anyone else can reach the API — especially the approval endpoint — turn it on.
 
+To run one installation for several teams or clients, start with
+[MULTI-TEAM.md](MULTI-TEAM.md): it puts workspaces, sign-in, budgets, usage, retention and
+licensing in order.
+
 ## Modes
 
 | `MA_PMO_AUTH_MODE` | Who is the caller | Use for |

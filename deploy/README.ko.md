@@ -116,6 +116,8 @@ API와 대시보드를 컨테이너 하나에 담은 읽기 전용 데모(Huggin
 
 ## Postgres 역할
 
+설치 하나를 여러 팀이 함께 쓴다면 [docs/MULTI-TEAM.ko.md](../docs/MULTI-TEAM.ko.md)도 보세요.
+
 워크스페이스는 두 겹으로 분리됩니다. API가 한 번, Postgres 행 수준 보안(마이그레이션 `0007`)이 한 번
 더 막습니다. Postgres는 슈퍼유저와 `BYPASSRLS` 역할에는 행 수준 보안을 적용하지 않으므로, API는
 **데이터베이스를 소유한 일반 역할**로 접속해야 합니다. compose 파일과 `k8s/20-postgres.yaml`은 이렇게
