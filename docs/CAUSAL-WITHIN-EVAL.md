@@ -80,3 +80,44 @@ one release.
   difference is used.
 - Blocked issues were 1,236 of 135,294 in the first evaluation. Few releases may have both
   blocked and unblocked issues, and overlap may fail again.
+
+## Results (2026-12-14)
+
+Reproduce with `ma-pmo benchmark causal-within DATA`. The design, the criteria and the code were
+merged before this ran ([#175](https://github.com/ma-pmo/ma-pmo-ext/pull/175)); this is the only
+run.
+
+135,294 issues in 2,367 releases of 15 organisations, 14 days before release. Effects are in
+percentage points of the chance of slipping.
+
+| treatment | issues treated | naive | first evaluation (AIPW) | within release (FE) | 95% interval | overlap | worst balance (SMD) | placebo | stability | supported |
+|---|---:|---:|---:|---:|---|---:|---|---:|---|---|
+| blocked | 1,236 | −5.0 | +5.1 | −2.0 | −4.8 to +0.8 (fail) | 4.1% (fail) | `bug` 0.251 (fail) | +1.8 (fail) | pass | **no** |
+| not started | 112,940 | +25.1 | +18.0 | +19.9 | +18.7 to +21.2 | 69.7% (fail) | `age_days` 0.127 (fail) | +0.1 | pass | **no** |
+| unassigned | 40,873 | +8.3 | +6.9 | +7.4 | +6.6 to +8.3 | 72.6% (fail) | `age_days` 0.052 | +0.6 (fail) | pass | **no** |
+
+**Decision.** No effect is supported. Step 3 (A4's alerts saying what would help, and roadmap 16's
+scenarios using the effects) is not built on these estimates, and nothing reaches the product.
+
+What the numbers mean:
+
+- **Comparing within a release did what it was meant to do for the placebo.** For not started
+  it fell from +4.3 to +0.1, and for unassigned from +1.6 to +0.6. The unassigned placebo is
+  small, but its interval (+0.1 to +1.0) does not contain 0, so it fails as the criteria say.
+- **Overlap is now the main obstacle.** About 30% of issues are in releases where almost every
+  issue, or almost none, is unstarted or unassigned (outside 5% to 95%). Those releases tell
+  nothing about the difference within a release. The estimate rests on the rest, and the
+  criteria ask for 90%.
+- **Not started also fails balance.** Within a release, unstarted issues are younger than started
+  ones (SMD 0.127). The regression adjusts for age, but the criteria ask for balance before
+  adjustment.
+- **The estimates barely move from the first evaluation** (+19.9 against +18.0, +7.4 against
+  +6.9), and are stable when any one organisation is left out. A release-level confounder of the
+  size the first placebo suggested would have moved them more. This is consistent with a real
+  within-release association, but by the criteria fixed in advance it is not a supported effect.
+- **Blocked issues remain too rare:** only 103 releases have both blocked and unblocked issues in
+  the 5% to 95% range, and the estimate's interval contains 0.
+
+The question is closed for now with no supported effect. A next attempt would need a different
+source of variation (for example, the same issue before and after it was assigned, from the change
+history), with its design and criteria set again before it runs.
