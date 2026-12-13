@@ -81,6 +81,8 @@ def build(since: date | None = None, until: date | None = None) -> dict[str, Any
                          "created_at": iso(v.created_at), "note": v.note,
                          "document": v.document} for v in versions]
     in_force = policy.current()
+    from ma_pmo.core import verification
+
     return {
         "workspace": workspace.current(),
         "period": {"from": start.date().isoformat(),
@@ -96,6 +98,8 @@ def build(since: date | None = None, until: date | None = None) -> dict[str, Any
         "flagged": flagged,
         "exceptions": exceptions,
         "approvals": decided,
+        # one verification line per run started in the period (roadmap 15, docs/VERIFY-EVAL.md)
+        "runs": verification.for_period(start, end),
         "mapping": [{"guardrail": name, "nist_ai_rmf": nist, "iso_iec_42001": iso_areas,
                      "eu_ai_act": eu} for name, (nist, iso_areas, eu) in MAPPING.items()]
         + [{"record": name, "nist_ai_rmf": nist, "iso_iec_42001": iso_areas, "eu_ai_act": eu}
@@ -129,7 +133,14 @@ def to_markdown(pack: dict[str, Any]) -> str:
               for e in pack["exceptions"]] or ["- none"]
     lines += ["", "## Approvals", "", f"{len(pack['approvals'])} decided in the period, "
               f"{sum(1 for a in pack['approvals'] if a['rationale'])} with a written reason.",
-              "", "## How the guardrails relate to frameworks", "",
+              "", "## Runs", "", "Each run's verification report: `ma-pmo verify RUN`.", "",
+              "| run | workflow | status | evidence found | guardrail findings | exceptions | "
+              "held | needs attention |", "|---|---|---|---:|---:|---:|---:|---|"]
+    lines += [f"| {r['run_id']} | {r['workflow']} | {r['status']} | {r['evidence']} | "
+              f"{r['guardrail_findings']} | {r['exceptions']} | {r['held']} | "
+              f"{', '.join(r['attention']) or 'nothing'} |" for r in pack.get("runs", [])] \
+        or ["| none | | | | | | | |"]
+    lines += ["", "## How the guardrails relate to frameworks", "",
               "| item | NIST AI RMF | ISO/IEC 42001 Annex A | EU AI Act |", "|---|---|---|---|"]
     for m in pack["mapping"]:
         name = f"`{m['guardrail']}`" if "guardrail" in m else m["record"]

@@ -64,6 +64,8 @@ PATH = {
     "/runs/{run_id}/workflow": (f"/runs/run-{MARK}/workflow", lambda r: r.status_code == 404),
     "/runs/{run_id}/costs": (f"/runs/run-{MARK}/costs", lambda r: r.status_code == 404),
     "/runs/{run_id}/board": (f"/runs/run-{MARK}/board", lambda r: r.status_code == 404),
+    "/runs/{run_id}/verification": (f"/runs/run-{MARK}/verification",
+                                    lambda r: r.status_code == 404),
     "/reports/{report_id}": (f"/reports/RPT-{MARK}", lambda r: r.status_code == 404),
     "/decisions/{record_id}": (f"/decisions/DEC-{MARK}", lambda r: r.status_code == 404),
     "/commitments/{commitment_id}": (f"/commitments/COM-{MARK}",

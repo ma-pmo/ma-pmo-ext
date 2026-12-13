@@ -13,6 +13,8 @@ Examples:
     ma-pmo eval --assessment                # decisions judged, combined and calibrated
     ma-pmo eval --assessment --replay DATA  # the same against real release outcomes (round 2)
     ma-pmo eval --panel                     # the decision panel: complete, says nothing extra
+    ma-pmo eval --verify                    # run verification reports, with planted faults
+    ma-pmo verify RUN                       # what one run's checks found, in one report
     ma-pmo eval --commitments               # missed obligations noticed, kept ones left alone
     ma-pmo eval --guardrails                # guardrails catch what they are for, nothing else
     ma-pmo commitments sweep                # overdue commitments: violate and escalate (cron)
@@ -626,6 +628,11 @@ def main(argv: list[str] | None = None) -> int:
     evp.add_argument("--format", choices=["md", "json"], default="md")
     evp.add_argument("--out", help="file to write (default: stdout)")
 
+    ver = sub.add_parser("verify", help="verification report of a run: steps, evidence, policy, "
+                                        "tolerances, review")
+    ver.add_argument("run_id")
+    ver.add_argument("--format", choices=["md", "json"], default="md")
+
     com = sub.add_parser("commitments", help="commitments: list | sweep (run sweep from cron)")
     comsub = com.add_subparsers(dest="action", required=True)
     c_list = comsub.add_parser("list", help="open and violated commitments, soonest due first")
@@ -660,6 +667,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="with --assessment: round 2 on the prepared Jira replay in DATA")
     ev.add_argument("--json", metavar="FILE",
                     help="with --assessment --replay: also write the full result here")
+    ev.add_argument("--verify", action="store_true",
+                    help="verification reports: agree with the tables, name planted faults")
     ev.add_argument("--panel", action="store_true",
                     help="assessment panel: complete, consistent, and showing no unadopted number")
     ev.add_argument("--guardrails", action="store_true",
@@ -793,6 +802,18 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_replay(ns)
     elif ns.command == "report":
         return _cmd_report(ns)
+    elif ns.command == "verify":
+        import json
+
+        from ma_pmo.core import verification
+
+        report = verification.build(ns.run_id)
+        if report is None:
+            print(f"run {ns.run_id} not found", file=sys.stderr)
+            return 1
+        print(verification.to_markdown(report) if ns.format == "md"
+              else json.dumps(report, ensure_ascii=False, indent=2))
+        return 0
     elif ns.command == "evidence":
         import json
         from datetime import date as day
@@ -855,6 +876,11 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         result = assess_eval.evaluate(Path(ns.fit) if ns.fit else None)
         print(assess_eval.to_markdown(result))
+        return 0
+    elif ns.command == "eval" and ns.verify:
+        from ma_pmo.eval import verify as verify_eval
+
+        print(verify_eval.to_markdown(verify_eval.evaluate()))
         return 0
     elif ns.command == "eval" and ns.panel:
         from ma_pmo.eval import panel as panel_eval
