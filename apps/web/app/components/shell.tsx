@@ -2,7 +2,8 @@
 // Admin app shell: grouped sidebar navigation, top bar with API status and language switch.
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactElement, type ReactNode } from "react";
-import { api } from "../lib/api";
+import { api, apiBase } from "../lib/api";
+import { authConfig, idToken, refresh, signIn, signedIn, signOut, type AuthConfig } from "../lib/oidc";
 import { useI18n } from "../lib/i18n";
 import { usePlace } from "../lib/place";
 import type { Lang } from "../lib/messages";
@@ -56,6 +57,17 @@ export function Shell({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState(0);
   const [stopped, setStopped] = useState(false);
   const [me, setMe] = useState<{ subject: string; auth_enabled: boolean; roles?: string[]; read_only?: boolean } | null>(null);
+  // OIDC sign-in (MA_PMO_AUTH_MODE=oidc): until a token is there, a sign-in card instead of pages
+  const [auth, setAuth] = useState<AuthConfig | null>(null);
+  const [gate, setGate] = useState<"checking" | "open" | "signin">("checking");
+  const [denied, setDenied] = useState(false);
+  useEffect(() => {
+    authConfig(apiBase()).then(async (cfg) => {
+      setAuth(cfg);
+      if (cfg.mode !== "oidc" || path === "/auth/callback" || idToken()) return setGate("open");
+      setGate((await refresh(cfg).catch(() => false)) ? "open" : "signin");
+    });
+  }, [path]);
   const admin = !!me && !me.read_only && (!me.auth_enabled || (me.roles ?? []).includes("admin"));
   const toggleStop = async () => {
     if (!stopped && !window.confirm(t.pol.confirmStop)) return;
@@ -67,15 +79,20 @@ export function Shell({ children }: { children: ReactNode }) {
     const poll = async () => {
       try {
         await api.health();
-        const items = await api.approvals();
-        if (alive) { setApiUp(true); setPending(items.length); }
-        api.stop().then((s: { all: boolean }) => alive && setStopped(!!s.all)).catch(() => {});
       } catch {
         if (alive) setApiUp(false);
+        return;
       }
+      if (alive) setApiUp(true);
+      // a caller without access still has a working API: only the count is left out
+      api.approvals().then((items) => alive && setPending(items.length)).catch(() => {});
+      api.stop().then((s: { all: boolean }) => alive && setStopped(!!s.all)).catch(() => {});
     };
     poll();
-    api.whoami().then((w) => alive && setMe(w)).catch(() => {});
+    api.whoami().then((w) => alive && setMe(w)).catch(() => {
+      // signed in, but no group gives a role here: say so, with a way to sign out
+      if (alive && idToken()) setDenied(true);
+    });
     const id = setInterval(poll, 15000);
     return () => { alive = false; clearInterval(id); };
   }, [path]);
@@ -153,7 +170,12 @@ export function Shell({ children }: { children: ReactNode }) {
             ? <a className="badge accent tip" data-tip={t.shell.readOnlyTip}
                 href="https://github.com/ma-pmo/ma-pmo-ext#quick-start" target="_blank" rel="noreferrer">{t.shell.readOnly}</a>
             : me.auth_enabled
-            ? <span className="badge accent">{me.subject}</span>
+            ? <span className="row">
+                <span className="badge accent">{me.subject}</span>
+                {auth?.mode === "oidc" && idToken() && (
+                  <button className="sm ghost" onClick={() => signOut(auth)}>{t.signIn.signOut}</button>
+                )}
+              </span>
             : <span className="badge amber tip" data-tip={t.shell.authOffTip}>{t.shell.authOff}</span>)}
           <span className={`status ${apiUp === null ? "" : apiUp ? "up" : "down"}`}
             title={apiUp === false ? t.shell.apiDown : t.shell.apiUp}>
@@ -168,7 +190,21 @@ export function Shell({ children }: { children: ReactNode }) {
             ))}
           </div>
         </header>
-        <main className="content">{children}</main>
+        <main className="content">
+          {gate === "signin" && auth ? (
+            <div className="card sign-in">
+              <h2>{t.signIn.title}</h2>
+              <p className="muted">{t.signIn.body}</p>
+              <button onClick={() => signIn(auth)}>{t.signIn.button}</button>
+            </div>
+          ) : denied && auth ? (
+            <div className="card sign-in">
+              <h2>{signedIn()?.subject}</h2>
+              <p className="muted">{t.signIn.noAccess}</p>
+              <button className="ghost" onClick={() => signOut(auth)}>{t.signIn.signOut}</button>
+            </div>
+          ) : gate === "checking" ? null : children}
+        </main>
       </div>
     </div>
   );

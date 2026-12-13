@@ -11,7 +11,8 @@ API에 접근할 수 있게 되기 전에, 특히 승인 API를 열기 전에 �
 |---|---|---|
 | `off` (기본값) | 모든 역할을 가진 익명 사용자 | 로컬 개발, 데모 |
 | `api_key` | `MA_PMO_API_KEYS`에 등록된 키의 주인 | 소규모 팀, 스크립트, CI, MCP 클라이언트 |
-| `custom` | 직접 만든 인증기가 돌려주는 사용자 | SSO/OIDC, JWT, 인증 프록시 |
+| `oidc` | 조직의 ID 공급자(IdP)에 로그인한 사람 | SSO가 있는 조직 (Keycloak, Google, Entra ID, Okta 등) |
+| `custom` | 직접 만든 인증기가 돌려주는 사용자 | JWT, 인증 프록시, 그 밖의 방식 |
 
 설정이 잘못되면 API가 실수로 열린 채 돌지 않고, 시작할 때 명확한 오류를 내고 멈춥니다.
 
@@ -99,6 +100,60 @@ curl -H "X-API-Key: <bob의 키>" -H "X-Workspace: acme" localhost:8000/approval
 인증은 필요하지만 `X-Workspace`는 필요 없습니다. `GET /portfolios`는 요청한 워크스페이스의
 포트폴리오 목록입니다. 대시보드는 두 API로 사이드바의 워크스페이스·포트폴리오 선택 상자를 채우고,
 고른 워크스페이스를 `X-Workspace`로 보냅니다.
+
+## OIDC 로그인
+
+`MA_PMO_AUTH_MODE=oidc`이면 사람들이 조직의 ID 공급자에서 대시보드에 로그인하고, 그곳의 그룹이 역할을
+정합니다. 먼저 추가 패키지를 설치하세요: `pip install 'ma-pmo[oidc]'` (Docker 이미지에는 들어 있습니다).
+
+```bash
+MA_PMO_AUTH_MODE=oidc
+MA_PMO_OIDC_ISSUER=https://sso.example.com/realms/pmo      # 공급자의 issuer URL
+MA_PMO_OIDC_AUDIENCE=ma-pmo-dashboard                       # 대시보드의 client id
+MA_PMO_OIDC_ROLE_MAP=pmo-admins=admin,pmo-staff=viewer+operator,acme-approvers=acme/approver
+# MA_PMO_OIDC_GROUPS_CLAIM=groups        # 점 경로도 됩니다: realm_access.roles
+# MA_PMO_OIDC_SUBJECT_CLAIM=email        # 기록과 멤버십에서 사람을 가리키는 값
+# MA_PMO_OIDC_SCOPE=openid email profile
+```
+
+동작 방식:
+
+- **대시보드**는 `GET /auth/config`(공개, 비밀 없음)에서 issuer와 client id를 읽고 **로그인** 카드를
+  보여 줍니다. 공개 클라이언트로 PKCE를 쓰는 authorization code 흐름이라 대시보드에 client secret이
+  없습니다. ID 토큰은 그 탭의 `sessionStorage`에만 두고 `Authorization: Bearer`로 보냅니다. 토큰이
+  만료되면 공급자가 준 refresh 토큰을 쓰고, 없으면 다시 로그인하게 합니다.
+- **API**는 모든 토큰을 직접 확인합니다. issuer가 공개한 키 묶음의 키로 서명됐는지(RS*, PS*, ES*,
+  EdDSA만, HS*나 `none`은 거부), `iss`가 issuer와 같은지, `aud`에 client id가 있는지, 만료되지
+  않았는지(시계 오차 60초 허용). 토큰이 새 키를 가리키면 키 묶음을 다시 읽으므로 키를 바꿔도 재시작이
+  필요 없습니다. 잘못된 토큰이나 연결되지 않는 공급자는 `401`이고, `500`은 나지 않습니다.
+- **역할**은 `MA_PMO_OIDC_ROLE_MAP`에서 옵니다. `group=role+role` 형식이고, 한 워크스페이스에만 줄
+  때는 `workspace/role`로 씁니다. API 키와 똑같습니다. Keycloak의 전체 그룹 경로(`/pmo-admins`)도
+  이름만 쓴 것과 같게 맞춥니다. 맵에 없는 그룹은 아무 역할도 주지 않습니다. `ma-pmo workspace grant
+  acme ana@example.com approver`로 저장한 멤버십은 그 위에 더해집니다. 어디에도 역할이 없는 사람은
+  "로그인은 됐지만 권한 없음" 카드를 보고 로그아웃할 수 있습니다.
+- **기록**은 subject 클레임(기본 `email`)으로 사람을 남깁니다. 승인, 결정, 감사 기록에는 로그인한
+  사람이 남고, 요청 본문에 적은 이름은 쓰지 않습니다.
+
+공급자에 대시보드를 공개 클라이언트(secret 없음)로 등록하세요. redirect URI는
+`https://<대시보드>/auth/callback`, web origin은 `https://<대시보드>`, PKCE는 S256, 로그아웃 뒤 돌아올
+URI는 `https://<대시보드>/`입니다. 공급자가 ID 토큰에 그룹을 넣게 하세요. Keycloak에서는 클라이언트에
+*Group Membership* 매퍼를 추가하고 *Full group path*는 끄고 *Add to ID token*은 켭니다. ID 토큰에
+그룹을 넣지 않는 공급자(예: Google)도 쓸 수 있습니다. 그때는 역할 맵에 자리만 채우는 그룹을 두고,
+사람마다 `ma-pmo workspace grant`로 권한을 줍니다.
+
+2026-12-14에 한 컴퓨터에서 공급자 두 곳과 이 변경의 API, 대시보드로 시험했습니다:
+
+| | Keycloak 24.0.5 | node `oidc-provider` 8.8.1 |
+|---|---|---|
+| ID 토큰 알고리즘 | RS256 | ES256 |
+| 로그인, 보던 화면으로 돌아오기, 공급자에서 로그아웃 | 통과 | 통과 |
+| `pmo-staff` + `acme-approvers`: 모든 곳에서 viewer+operator, `acme`에서만 approver, `default`에서 승인은 거부(403) | 통과 | 통과 |
+| `pmo-admins`: admin, 승인 기록에는 본문에 적은 이름이 아니라 로그인한 이메일 | (안 함) | 통과 |
+| 맵에 있는 그룹 없음: 어느 워크스페이스에도 권한 없음, 로그아웃이 있는 "권한 없음" 카드 | 통과 | (안 함) |
+| 서명을 바꾼 토큰 거부(401) | (단위 테스트) | 통과 |
+
+단위 테스트(`tests/test_oidc.py`)는 여기에 더해 다른 audience나 issuer, 만료됐거나 `exp`가 없는 토큰,
+위조한 서명, HS256 토큰, 키 교체, 연결되지 않는 공급자를 확인합니다.
 
 ## 직접 만든 인증기
 

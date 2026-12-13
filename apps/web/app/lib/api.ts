@@ -1,3 +1,5 @@
+import { authConfig, idToken, refresh } from "./oidc";
+
 // FastAPI backend client. Every request carries the UI language (?lang=en|ko) and, once one
 // is picked, the workspace (X-Workspace).
 // The address and key can be set when the container runs (app/runtime-config.js), else the
@@ -21,13 +23,22 @@ export function setApiWorkspace(workspace: string) {
 const scoped = (path: string, scope?: string) =>
   scope ? `${path}${path.includes("?") ? "&" : "?"}scope=${encodeURIComponent(scope)}` : path;
 
-async function raw(path: string, init?: RequestInit) {
+export const apiBase = base;
+
+async function raw(path: string, init?: RequestInit, retried = false): Promise<Response> {
   const sep = path.includes("?") ? "&" : "?";
   const headers = new Headers(init?.headers);
   const key = apiKey();
-  if (key) headers.set("X-API-Key", key);
+  const token = idToken();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  else if (key) headers.set("X-API-Key", key);
   if (WORKSPACE) headers.set("X-Workspace", WORKSPACE);
   const res = await fetch(`${base()}${path}${sep}lang=${LANG}`, { cache: "no-store", ...init, headers });
+  // signed in with OIDC and the ID token ran out: refresh once and send again
+  if (res.status === 401 && !retried && typeof window !== "undefined") {
+    const cfg = await authConfig(base());
+    if (cfg.mode === "oidc" && (await refresh(cfg).catch(() => false))) return raw(path, init, true);
+  }
   if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
   return res;
 }
