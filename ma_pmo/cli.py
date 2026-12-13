@@ -361,6 +361,16 @@ def _cmd_benchmark(ns: argparse.Namespace) -> int:
                 json.dump(estimates, f, indent=1, default=str)
         print(causal.to_markdown(estimates))
         return 0
+    if ns.action == "causal-within":
+        from ma_pmo.benchmark import causal_within
+        from ma_pmo.benchmark.replay import ReplayTracker
+
+        estimates = causal_within.evaluate(ReplayTracker.load(ns.data))
+        if ns.out:
+            with open(ns.out, "w", encoding="utf-8") as f:
+                json.dump(estimates, f, indent=1, default=str)
+        print(causal_within.to_markdown(estimates))
+        return 0
     if ns.action == "alt-risk":
         from ma_pmo.benchmark import alt_risk
         from ma_pmo.benchmark.replay import ReplayTracker
@@ -757,6 +767,10 @@ def main(argv: list[str] | None = None) -> int:
                                           "assignee on slipping (docs/CAUSAL-EVAL.md)")
     b_ca.add_argument("data", help="a folder written by prepare")
     b_ca.add_argument("--out", help="also write the JSON to this file")
+    b_cw = bsub.add_parser("causal-within", help="the same effects compared within a release "
+                                                 "(docs/CAUSAL-WITHIN-EVAL.md)")
+    b_cw.add_argument("data", help="a folder written by prepare")
+    b_cw.add_argument("--out", help="also write the JSON to this file")
     b_ar = bsub.add_parser("alt-risk", help="whether a moved deadline can carry a chance of "
                            "slipping (roadmap 14, step 2; docs/ALT-RISK-EVAL.md)")
     b_ar.add_argument("data", help="a folder written by prepare")
