@@ -14,6 +14,7 @@ Examples:
     ma-pmo eval --assessment --replay DATA  # the same against real release outcomes (round 2)
     ma-pmo eval --panel                     # the decision panel: complete, says nothing extra
     ma-pmo eval --verify                    # run verification reports, with planted faults
+    ma-pmo eval --consistency               # reruns come out the same on the deterministic path
     ma-pmo verify RUN                       # what one run's checks found, in one report
     ma-pmo eval --commitments               # missed obligations noticed, kept ones left alone
     ma-pmo eval --guardrails                # guardrails catch what they are for, nothing else
@@ -667,6 +668,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="with --assessment: round 2 on the prepared Jira replay in DATA")
     ev.add_argument("--json", metavar="FILE",
                     help="with --assessment --replay: also write the full result here")
+    ev.add_argument("--consistency", action="store_true",
+                    help="reruns compared by their input and output fingerprints")
+    ev.add_argument("--llm", action="store_true",
+                    help="with --consistency: also report how often LLM runs differ")
     ev.add_argument("--verify", action="store_true",
                     help="verification reports: agree with the tables, name planted faults")
     ev.add_argument("--panel", action="store_true",
@@ -876,6 +881,11 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         result = assess_eval.evaluate(Path(ns.fit) if ns.fit else None)
         print(assess_eval.to_markdown(result))
+        return 0
+    elif ns.command == "eval" and ns.consistency:
+        from ma_pmo.eval import consistency
+
+        print(consistency.to_markdown(consistency.evaluate(llm=ns.llm)))
         return 0
     elif ns.command == "eval" and ns.verify:
         from ma_pmo.eval import verify as verify_eval
