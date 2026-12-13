@@ -263,6 +263,13 @@ deadline, if it is chosen. The number comes from A4's learned scorer fitted with
 capacity and passing on a mitigation get no number, because nothing in the data could check one;
 every alternative without a number says why.
 
+Each decision also has an **assessment panel** ([PANEL-EVAL](PANEL-EVAL.md), roadmap 14 step 3):
+who judged it and how, what it rests on and whether each cited message or lesson was found, the
+conflict, the alternatives with their risk, what nobody checked, and who decided. It is on the
+decision log, behind a button on each approval card, and at `GET /decisions/{id}/assessment`. It
+shows no confidence of its own: neither a combined nor a per-judgment calibrated confidence passed
+its evaluation ([ASSESS-EVAL](ASSESS-EVAL.md)).
+
 The outcome per decision is saved with the run (`commit` in its state and in the scenario result).
 In the 0.6.0 spike's ten portfolio variants, all nine gate conflicts are held with both reviewers'
 challenges attached, the two report conflicts are fixed by A5 before the report commits, and the

@@ -89,6 +89,13 @@ class LessonFact(BaseModel):
     message_id: str
 
 
+class AlternativeFact(BaseModel):
+    kind: str
+    summary: str = ""
+    risk_now: float | None = None  # chance of slipping now, and if chosen (ALT-RISK-EVAL)
+    risk_if_chosen: float | None = None
+
+
 class ApprovalFact(BaseModel):
     id: str  # "approval.12"
     approval_id: int
@@ -98,6 +105,9 @@ class ApprovalFact(BaseModel):
     schema_: str = Field(default="", alias="schema")
     requested_at: str
     held_by_review: bool = False  # the commit gate held it, not low confidence
+    # what review found (roadmap 14, step 3): the constraints challenged, the alternatives offered
+    challenged: list[str] = Field(default_factory=list)
+    alternatives: list[AlternativeFact] = Field(default_factory=list)
 
     model_config = {"populate_by_name": True}
 

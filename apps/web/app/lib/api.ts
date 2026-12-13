@@ -187,6 +187,7 @@ export const api = {
     return req(`/decisions${q.size ? `?${q}` : ""}`);
   },
   decision: (id: string) => req(`/decisions/${encodeURIComponent(id)}`),
+  decisionAssessment: (id: string) => req(`/decisions/${encodeURIComponent(id)}/assessment`),
   decisionProvenance: (id: string) => raw(`/decisions/${encodeURIComponent(id)}/provenance`),
   communications: (run: string) => req(`/communications?run=${encodeURIComponent(run)}&limit=200`),
   conversation: (run: string) => req(`/messages?conversation=${encodeURIComponent(run)}&limit=200`),

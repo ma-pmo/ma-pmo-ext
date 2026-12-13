@@ -52,7 +52,7 @@ instead of a portfolio report, and `as_of` reports as of a past date.
 | overall status | the worst project status; at least amber when a tolerance is breached |
 | change | every figure next to its value in the previous report of the same scope, kind and projects |
 | risks, gate decisions, lessons | what A4, A6 and A7 posted in the same run, when the step may read them (review is on by default) |
-| decisions needed | failed or conditional gates, and items waiting in the approval queue |
+| decisions needed | failed or conditional gates, and items waiting in the approval queue; an item review held says which constraints were challenged and which alternatives were offered, with their risk ([PANEL-EVAL](PANEL-EVAL.md)) |
 
 ## What changed since the last report
 

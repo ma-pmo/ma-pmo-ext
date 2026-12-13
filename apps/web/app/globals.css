@@ -237,6 +237,11 @@ a.badge { min-height: 24px; }  /* a badge that links is a control: big enough to
   display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 11.5px;
   border: 1px solid var(--border); color: var(--muted); background: var(--surface);
 }
+.chip.green { border-color: var(--green); color: var(--green); }
+.chip.red { border-color: var(--red); color: var(--red); }
+/* the assessment panel (roadmap 14, step 3) */
+.panel-assess { font-size: 13px; white-space: normal; }
+.panel-assess > p { margin: 0 0 8px; }
 tr.rv-row td { border-top: 0; padding-top: 0; }
 tbody tr.rv-row:hover td { background: inherit; }
 @media (max-width: 760px) {

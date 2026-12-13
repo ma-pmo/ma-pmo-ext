@@ -12,8 +12,13 @@ it falls back to coarser levels, as A4's confidence table does.
 The table is fitted by `ma-pmo eval --assessment --fit FILE` on the labelled decisions of the
 review evaluation. Reading an assessment changes nothing.
 
+`panel` is what the product shows (roadmap 14, step 3; docs/PANEL-EVAL.md): the same parts
+without any confidence of its own, since neither the combined nor the per-judgment calibrated
+confidence was adopted.
+
 Not in the product: the first run of the evaluation missed criterion 4 (the combined confidence's
-ECE was above the proposer's), so no table is bundled and no route serves it (docs/ASSESS-EVAL.md).
+ECE was above the proposer's), so no table is bundled and no route serves `assess`
+(docs/ASSESS-EVAL.md).
 """
 from __future__ import annotations
 
@@ -165,6 +170,28 @@ def _resolves(ev: dict, known: set[str]) -> bool | None:
     return None
 
 
+def _evidence(record: dict[str, Any], msgs: dict[str, dict]) -> list[dict[str, Any]]:
+    """Every item the decision and its reviews cite, each with whether it was found."""
+    known = set(msgs)
+    cited = [{"by": "decision", **ev} for ev in record["drivers"]]
+    for c in record["consulted"]:
+        for ev in (msgs.get(c.get("message_id") or "") or {}).get("evidence", []):
+            cited.append({"by": c["who"], **ev})
+    refs = {ev.get("ref") for ev in cited if ev.get("kind") == "message"}
+    found = {**msgs, **_messages({r for r in refs if r} - known)}
+    known = set(found)
+
+    def whose(ev: dict) -> dict:  # say whose message a reference is, as the approval card does
+        msg = found.get(ev.get("ref") or "") if ev.get("kind") == "message" else None
+        return {"agent": msg.get("sender"), "schema": msg.get("schema")} if msg else {}
+    return [{**ev, **whose(ev), "resolves": _resolves(ev, known)} for ev in cited]
+
+
+def _challenged(record: dict[str, Any]) -> list[str]:
+    return sorted({c["constraint"] for c in record["consulted"]
+                   if c.get("verdict") == "CHALLENGE" and c.get("constraint")})
+
+
 def assess(record: dict[str, Any], tab: dict[str, Any]) -> dict[str, Any]:
     """The assessment of a decision record (`core.decisions.get`) against a fitted table."""
     kind = record["kind"]
@@ -198,17 +225,8 @@ def assess(record: dict[str, Any], tab: dict[str, Any]) -> dict[str, Any]:
             "alternatives": [c.get("constraint") for c in items if c["verdict"] == "ALTERNATIVE"],
             "calibrated": judged(tab, f"{kind}|{agent}|{role}|{verdict}") if verdict else None})
 
-    known = set(msgs)
-    cited = [{"by": "decision", **ev} for ev in record["drivers"]]
-    for c in record["consulted"]:
-        for ev in (msgs.get(c.get("message_id") or "") or {}).get("evidence", []):
-            cited.append({"by": c["who"], **ev})
-    refs = {ev.get("ref") for ev in cited if ev.get("kind") == "message"}
-    known |= set(_messages({r for r in refs if r} - known))
-    evidence = [{**ev, "resolves": _resolves(ev, known)} for ev in cited]
-
-    challenged = sorted({c["constraint"] for c in record["consulted"]
-                         if c.get("verdict") == "CHALLENGE" and c.get("constraint")})
+    evidence = _evidence(record, msgs)
+    challenged = _challenged(record)
     out: dict[str, Any] = {
         "decision": {k: record[k] for k in ("id", "kind", "subject", "title", "status")},
         "judgments": judgments, "evidence": evidence,
@@ -221,3 +239,63 @@ def assess(record: dict[str, Any], tab: dict[str, Any]) -> dict[str, Any]:
         return out | {"combined": None, "reason": "kind_not_calibrated"}
     return out | {"combined": combined(tab, patterns),
                   "calibrated_on": {"decisions": tab["decisions"], "source": "review cases"}}
+
+
+# ---- the panel (roadmap 14, step 3) ------------------------------------------------------------
+
+NOT_CHECKED = "not checked: "
+NO_CONFIDENCE = {"reason": "not_adopted", "see": "docs/ASSESS-EVAL.md"}
+
+
+def _alternative(msg: dict | None) -> dict[str, Any] | None:
+    data = ((msg or {}).get("payload") or {}).get("data") or {}
+    alt = data.get("alternative")
+    return dict(alt) if isinstance(alt, dict) else None
+
+
+def panel(record: dict[str, Any]) -> dict[str, Any]:
+    """What is known about one decision, on one panel: who judged it and how, what it rests on
+    and whether that was found, the conflict, the alternatives with their risk, what nobody
+    checked, and who decided. No confidence of its own (docs/PANEL-EVAL.md). Reads only."""
+    ids = {c["message_id"] for c in record["consulted"] if c.get("message_id")}
+    if record["message_id"]:
+        ids.add(record["message_id"])
+    msgs = _messages(ids)
+    payload = (msgs.get(record["message_id"] or "") or {}).get("payload")
+    judgments: list[dict[str, Any]] = [
+        {"agent": d["who"], "role": "proposer", "verdict": proposed(record["kind"], payload)}
+        for d in record["decision_makers"] if d.get("role") == "proposer"]
+    by_agent: dict[tuple[str, str], list[dict]] = {}
+    alternatives = []
+    for c in record["consulted"]:
+        if c.get("verdict") == "ALTERNATIVE":
+            alt = _alternative(msgs.get(c.get("message_id") or ""))
+            alternatives.append({"agent": c["who"], "constraint": c.get("constraint"),
+                                 "kind": (alt or {}).get("kind"),
+                                 "summary": (alt or {}).get("summary"),
+                                 "risk": (alt or {}).get("risk")})
+        elif c.get("verdict") in ("CHALLENGE", "VERIFIED"):
+            by_agent.setdefault((c["who"], c["role"]), []).append(c)
+    reviews = verdicts(record["consulted"])
+    for (agent, role), items in by_agent.items():
+        judgments.append({"agent": agent, "role": role, "verdict": reviews[(agent, role)],
+                          "constraints": [{"constraint": c.get("constraint"),
+                                           "verdict": c["verdict"]} for c in items]})
+    evidence = _evidence(record, msgs)
+    challenged = _challenged(record)
+    return {
+        "decision": {k: record[k] for k in ("id", "kind", "subject", "title", "status")},
+        "judgments": judgments,
+        "evidence": evidence,
+        "evidence_found": {"found": sum(e["resolves"] is True for e in evidence),
+                           "missing": sum(e["resolves"] is False for e in evidence),
+                           "not_looked_up": sum(e["resolves"] is None for e in evidence)},
+        "conflict": {"any": bool(challenged), "constraints": challenged},
+        "alternatives": alternatives,
+        "not_checked": [c[len(NOT_CHECKED):] for c in record["consequences"]
+                        if c.startswith(NOT_CHECKED)],
+        "people": [{**d, "chosen": record["outcome"].get("chosen"),
+                    "justification": record["outcome"].get("justification")}
+                   for d in record["decision_makers"] if d.get("role") != "proposer"],
+        "no_confidence": NO_CONFIDENCE,
+    }

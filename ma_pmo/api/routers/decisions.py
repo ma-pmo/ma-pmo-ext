@@ -1,10 +1,11 @@
 """Decision log and communication log (roadmap 8): every recorded decision, newest first, one
-by id with whom it was told, and every notification attempt."""
+by id with whom it was told and its assessment panel (roadmap 14), and every notification
+attempt."""
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Query
 
-from ma_pmo.core import communications, decisions, provenance
+from ma_pmo.core import assessment, communications, decisions, provenance
 
 router = APIRouter(tags=["decisions"])
 
@@ -22,6 +23,17 @@ def get_decision(record_id: str) -> dict:
     if found is None:  # also a record in another workspace
         raise HTTPException(status_code=404, detail=f"decision {record_id} not found")
     return found
+
+
+@router.get("/decisions/{record_id}/assessment")
+def decision_assessment(record_id: str) -> dict:
+    """What is known about the decision on one panel: judgments, evidence and whether it was
+    found, conflict, alternatives with their risk, what nobody checked, who decided. No
+    confidence of its own (docs/PANEL-EVAL.md)."""
+    found = decisions.get(record_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail=f"decision {record_id} not found")
+    return assessment.panel(found)
 
 
 @router.get("/decisions/{record_id}/provenance")

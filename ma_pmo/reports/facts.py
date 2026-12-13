@@ -35,6 +35,7 @@ from ma_pmo.agents.evm import as_of_date
 from ma_pmo.core.config import get_settings
 from ma_pmo.core.i18n import tr
 from ma_pmo.core.schemas.payloads.report_v2 import (
+    AlternativeFact,
     ApprovalFact,
     GateFact,
     KpiFact,
@@ -223,8 +224,25 @@ def _approvals(scope: str, in_scope: set[str] | None) -> list[ApprovalFact]:
             id=f"approval.{a['approval_id']}", approval_id=a["approval_id"], task_ref=ref,
             project_id=project, sender=a["sender"],
             schema_=(a.get("payload") or {}).get("schema", ""),
-            requested_at=a["requested_at"], held_by_review=a.get("review") is not None))
+            requested_at=a["requested_at"], held_by_review=a.get("review") is not None,
+            **_review_found(a.get("review"))))
     return out
+
+
+def _review_found(review: dict | None) -> dict[str, Any]:
+    """The constraints a held decision's reviews challenged, and the alternatives offered."""
+    if not review:
+        return {}
+    alts = []
+    for entry in review.get("alternatives", []):
+        alt = entry.get("alternative") or {}
+        risk = alt.get("risk") or {}
+        alts.append(AlternativeFact(kind=alt.get("kind") or "", summary=alt.get("summary") or "",
+                                    risk_now=risk.get("now"),
+                                    risk_if_chosen=risk.get("if_chosen")))
+    return {"challenged": sorted({c["constraint"] for c in review.get("challenges", [])
+                                  if c.get("constraint")}),
+            "alternatives": alts}
 
 
 def overall_status(facts: ReportFacts) -> Status:
