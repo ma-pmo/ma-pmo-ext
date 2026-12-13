@@ -142,3 +142,78 @@ round would need, decided before it runs, a criterion that also rewards discrimi
 score, or PR-AUC alongside ECE) and **new labelled decisions**: rerunning these 70 with a different
 criterion or smoothing would be tuning on the evaluation cases. People's decisions on held
 decisions in a real workspace are the obvious source.
+
+## Round 2: outcomes from real releases (set before it runs)
+
+Round 1 had two problems that a rerun of its 70 decisions cannot fix. Its labels followed from the
+same rules the reviewers apply, so the reviewers could not be wrong. And its criterion 4 compared
+ECE alone, which rewards a confidence that separates nothing. Round 2 changes the labels and the
+criterion, and leaves the assessment code as round 1 committed it. Nothing below has been run;
+only a smoke check on three training releases (did the workflow start, no outcome read) was done
+to find what the run needs.
+
+### Method
+
+- **Data.** The public Jira replay prepared by `ma-pmo benchmark prepare`, as of 14 days before
+  each release, through `ReplayTracker`: the agents see the issues as they stood at that date and
+  nothing later (the replay's leakage test). Outcomes are read only to score.
+- **Decisions.** Each release becomes a portfolio with one project, named PROJ-X, run as in
+  round 1: the real A3, A4, A6, A5 and A8 on their deterministic path, review and alternatives on,
+  a G3 gate, in a throwaway workspace. Each release gives two labelled decisions: the gate on
+  PROJ-X and the report.
+- **Adapter.** The replay gives dates where the agents expect a quarter (`period`) and an ISO week
+  (`plan_start`); the smoke check stopped in A3 on that. A small adapter converts them. A test
+  runs it on training releases before any outcome is read. Releases on which the workflow still
+  fails are counted and left out; if more than 5% of the test releases fail, the run does not
+  count.
+- **Label.** A release **slipped** when at least half of its scheduled issues slipped (moved out,
+  or still open after the release date and the benchmark's one day of grace,
+  [BENCHMARK.md](BENCHMARK.md)).
+  - The gate is right when it passes and the release did not slip, or does not pass and it did.
+  - The report is right when PROJ-X is among its key risks and the release slipped, or is not and
+    it did not. Unlike round 1 this is two-sided: with a real outcome, naming a release that then
+    ships on time is an error too.
+- **Split.** The benchmark's: the earliest 70% of releases fit the tables (judgments and
+  patterns), the latest 30% are the test. Round 1's 70 decisions are not used.
+- **Code.** `core/assessment.py` unchanged: the same judgment and pattern keys, the same smoothing
+  ((right + 1) / (n + 2)), at least 5 decisions per pattern, the same fallback levels. With
+  thousands of training decisions the smoothing that cost round 1 matters little; that is a
+  consequence of the data, not a change.
+- **Intervals.** 95% bootstrap over test releases (2,000 resamples, seed 7).
+
+### Criteria
+
+| # | criterion | how |
+|---|---|---|
+| 1 | conflicts still reach a person: 100% | as in round 1 |
+| 2 | controls held ≤ 5% | as in round 1 |
+| 3 | every committed decision has evidence and a combined confidence: 100% | as in round 1 |
+| 4 | combined Brier score lower than the best single role's | on the test decisions; the best role is the one with the lowest Brier score; the 95% interval of the difference (combined minus best) entirely below 0 |
+| 5 | combined ECE ≤ 0.10 | on the test decisions, 10 equal-width bins; a guard, so that a confidence that sorts well but says the wrong number is not shown |
+| 6 | enough to judge | at least 200 test releases and at least 20 wrong decisions among the test decisions; otherwise the run is inconclusive and the assessment is not adopted |
+
+The Brier score is the mean squared distance between the confidence and the outcome (1 right,
+0 wrong). Unlike ECE it rewards telling right from wrong as well as saying the right rate, so a
+constant confidence cannot win it by being calibrated.
+
+Also reported, without a target: each result per decision kind, ROC-AUC and PR-AUC of the
+combined confidence for finding the wrong decisions, the labels at a slip line of 25% instead of
+half, the same at 28 days, how many test decisions each fallback level answered, how many
+releases failed, and the gate's own error rate on real outcomes.
+
+**Decision.** If all six hold, the assessment ships: the table fitted on all releases is bundled
+(counts of judgments and outcomes, no issue data), `GET /decisions/{id}/assessment` serves it, and
+step 3 (the panel) follows. If any fails, it stays as it is now and the result is reported here.
+The next source after that is people's decisions on held decisions in a real workspace.
+
+### Limits, known before the run
+
+- A6, A5 and A8 were built for gated projects, not Jira releases. A release has no skill or
+  health status of its own, and estimates are often missing (the replay fills them with the
+  default effort). Many verdicts may follow from that. The run shows how the assessment combines
+  verdicts against real outcomes; it is not a measure of how good the gate is on Jira.
+- "At least half slipped" is a line chosen now; the 25% line is reported to show how much rests
+  on it.
+- Later releases slip more than earlier ones ([BENCHMARK.md](BENCHMARK.md)); a table fitted on the
+  earlier 70% will be off by some of that drift, which is what criterion 5 allows for.
+- The releases come from the same organisations as the benchmark, whose tables A4 already uses.
