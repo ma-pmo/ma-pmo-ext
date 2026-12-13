@@ -468,6 +468,10 @@ const en = {
     role: { builder: "builder", dedicated: "dedicated reviewer", proposer: "proposer", approver: "approver",
       decider: "decider", accountable: "accountable", consulted: "consulted", informed: "informed" } as Record<string, string>,
     altKinds: { conditional_on_mitigation: "Conditional on mitigation", add_capacity: "Add capacity", move_deadline: "Move the deadline" } as Record<string, string>,
+    altRisk: (now: number, chosen: number | null) => chosen === null
+      ? `Chance the open tasks are not done by the deadline: ${Math.round(now * 100)}% if nothing changes`
+      : `Chance the open tasks are not done by the deadline: ${Math.round(now * 100)}% now, ${Math.round(chosen * 100)}% if chosen`,
+    altRiskNone: "Chance of slipping not estimated",
     ev: (e: { kind: string; ref: string; field?: string; agent?: string; schema?: string }) =>
       e.kind === "message" ? `${e.agent ?? "?"} · ${e.schema ?? "message"}${e.field ? ` · ${e.field}` : ""}`
         : e.kind === "tracker" ? `tracker · ${e.ref}${e.field ? `.${e.field}` : ""}`
@@ -1074,6 +1078,10 @@ const ko: Messages = {
     role: { builder: "담당 에이전트", dedicated: "전담 검토자", proposer: "제안", approver: "승인자",
       decider: "결정자", accountable: "책임", consulted: "자문", informed: "통보" } as Record<string, string>,
     altKinds: { conditional_on_mitigation: "완화 조치 조건부", add_capacity: "인력 추가", move_deadline: "마감 조정" } as Record<string, string>,
+    altRisk: (now: number, chosen: number | null) => chosen === null
+      ? `열린 태스크가 마감까지 끝나지 않을 확률: 그대로 두면 ${Math.round(now * 100)}%`
+      : `열린 태스크가 마감까지 끝나지 않을 확률: 지금 ${Math.round(now * 100)}%, 이것을 고르면 ${Math.round(chosen * 100)}%`,
+    altRiskNone: "밀릴 확률을 추정하지 않음",
     ev: (e: { kind: string; ref: string; field?: string; agent?: string; schema?: string }) =>
       e.kind === "message" ? `${e.agent ?? "?"} · ${e.schema ?? "메시지"}${e.field ? ` · ${e.field}` : ""}`
         : e.kind === "tracker" ? `트래커 · ${e.ref}${e.field ? `.${e.field}` : ""}`

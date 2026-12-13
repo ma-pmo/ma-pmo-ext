@@ -356,6 +356,16 @@ def _cmd_benchmark(ns: argparse.Namespace) -> int:
                 json.dump(estimates, f, indent=1, default=str)
         print(causal.to_markdown(estimates))
         return 0
+    if ns.action == "alt-risk":
+        from ma_pmo.benchmark import alt_risk
+        from ma_pmo.benchmark.replay import ReplayTracker
+
+        result = alt_risk.evaluate(ReplayTracker.load(ns.data))
+        if ns.out:
+            with open(ns.out, "w", encoding="utf-8") as f:
+                json.dump(result, f, indent=1, default=str)
+        print(alt_risk.to_markdown(result))
+        return 0
     if ns.action == "trust":
         from ma_pmo.benchmark import trust
         from ma_pmo.benchmark.replay import ReplayTracker
@@ -384,7 +394,8 @@ def _cmd_benchmark(ns: argparse.Namespace) -> int:
 
         data_file = Path(ns.data) / "manifest.json"
         model = predict.fit_a4(ReplayTracker.load(ns.data),
-                               json.loads(data_file.read_text()) if data_file.exists() else None)
+                               json.loads(data_file.read_text()) if data_file.exists() else None,
+                               offsets=ns.offsets)
         with open(ns.out, "w", encoding="utf-8") as f:
             json.dump(model, f, separators=(",", ":"))
         print(json.dumps(model["meta"], indent=1))
@@ -711,6 +722,10 @@ def main(argv: list[str] | None = None) -> int:
                                           "assignee on slipping (docs/CAUSAL-EVAL.md)")
     b_ca.add_argument("data", help="a folder written by prepare")
     b_ca.add_argument("--out", help="also write the JSON to this file")
+    b_ar = bsub.add_parser("alt-risk", help="whether a moved deadline can carry a chance of "
+                           "slipping (roadmap 14, step 2; docs/ALT-RISK-EVAL.md)")
+    b_ar.add_argument("data", help="a folder written by prepare")
+    b_ar.add_argument("--out", help="also write the JSON to this file")
     b_tr = bsub.add_parser("trust", help="A4's confidence learnt per organisation vs fixed "
                                          "(docs/TRUST-EVAL.md)")
     b_tr.add_argument("data", help="a folder written by prepare")
@@ -727,6 +742,9 @@ def main(argv: list[str] | None = None) -> int:
                                            "(docs/PREDICT-EVAL.md)")
     b_fit.add_argument("data", help="a folder written by prepare")
     b_fit.add_argument("--out", required=True, help="the model file (JSON) to write")
+    b_fit.add_argument("--offsets", action="store_true",
+                       help="fit on rows 7 to 42 days before each release, so review alternatives "
+                            "that move a deadline get a chance of slipping (docs/ALT-RISK-EVAL.md)")
     b_ps = bsub.add_parser("prepare-sprints", help="write the closed sprints and their issues' "
                                                    "history (docs/SPRINT-EVAL.md)")
     b_ps.add_argument("dump", help="the dataset zip or its mongodump .archive")
