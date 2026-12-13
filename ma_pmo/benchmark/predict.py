@@ -307,25 +307,38 @@ def to_markdown(result: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def fit_a4(tracker: ReplayTracker, data_manifest: dict[str, Any] | None = None, k: int = 14
-           ) -> dict[str, Any]:
+def fit_a4(tracker: ReplayTracker, data_manifest: dict[str, Any] | None = None, k: int = 14,
+           offsets: bool = False) -> dict[str, Any]:
     """`ma-pmo benchmark fit-a4`: the evaluated model (fitted on the training releases, seed 0),
-    as the JSON file `MA_PMO_A4_MODEL` reads (`agents/risk_model.py`)."""
+    as the JSON file `MA_PMO_A4_MODEL` reads (`agents/risk_model.py`). With `offsets`, fitted on
+    rows 7 to 42 days before each release, so a moved deadline changes the score
+    (docs/ALT-RISK-EVAL.md); `as_of_days` is then the list of offsets."""
     import sklearn
 
     from ma_pmo.agents.risk_model import export
 
-    rows, _ = contract_rows(tracker, k)
-    train, test = split(rows)
+    as_of: int | list[int]
+    if offsets:
+        from ma_pmo.benchmark import alt_risk
+
+        train, test, _, _ = alt_risk.pooled(tracker)
+        as_of = list(alt_risk.OFFSETS)
+    else:
+        rows, _ = contract_rows(tracker, k)
+        train, test = split(rows)
+        as_of = k
     model = _forest(train, NAMES)
     meta = {
-        "as_of_days": k, "train_releases": len({r.release for r in train}),
+        "as_of_days": as_of, "train_releases": len({r.release for r in train}),
         "train_issues": len(train), "until": max(r.release_date for r in train).isoformat(),
         "data": data_manifest or {}, "scikit_learn": sklearn.__version__,
         "evaluation": "docs/PREDICT-EVAL.md: PR-AUC 0.961, ECE 0.043; no release-level review "
                       "threshold, so not A4's default and every scored alert goes to a person",
         "reliability": reliability(test, _scores(model, test, NAMES)),
     }
+    if offsets:
+        meta["alternatives"] = ("docs/ALT-RISK-EVAL.md: moved deadlines, ROC-AUC 0.83 and ECE "
+                                "at most 0.033 against whether issues were done by the later date")
     return export(model, NAMES, meta)
 
 

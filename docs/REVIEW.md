@@ -256,6 +256,13 @@ When they are on, a challenged decision needs at least one alternative before it
 without one, the held item lists `alternative` as missing. The approval item shows the alternatives next to the
 challenges. They are offers for the person who decides, not decisions: nothing is changed by them.
 
+Each alternative also carries its **risk** ([ALT-RISK-EVAL](ALT-RISK-EVAL.md), roadmap 14 step 2):
+the mean chance that the project's open tasks are not done by the deadline, now and, for a moved
+deadline, if it is chosen. The number comes from A4's learned scorer fitted with
+`ma-pmo benchmark fit-a4 --offsets`, and only when the tasks carry the fields it reads. Adding
+capacity and passing on a mitigation get no number, because nothing in the data could check one;
+every alternative without a number says why.
+
 The outcome per decision is saved with the run (`commit` in its state and in the scenario result).
 In the 0.6.0 spike's ten portfolio variants, all nine gate conflicts are held with both reviewers'
 challenges attached, the two report conflicts are fixed by A5 before the report commits, and the

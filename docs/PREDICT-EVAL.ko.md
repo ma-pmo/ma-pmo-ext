@@ -210,6 +210,9 @@ ma-pmo benchmark fit-a4 bench-data --out a4_model.json   # 평가한 그 모델,
 export MA_PMO_A4_MODEL=a4_model.json
 ```
 
+`--offsets`를 붙이면 릴리스마다 7~42일 전 행으로 맞춰, 마감을 옮기는 검토 대안에 밀릴 확률이 붙습니다
+([ALT-RISK-EVAL](ALT-RISK-EVAL.ko.md)). 14일 전 품질은 같고(PR-AUC 0.961, ECE 0.047), 파일은 약 65 MB입니다.
+
 - 파일은 평범한 JSON입니다(나무들의 분기와 잎 확률, 약 14 MB). 무엇으로 학습했는지는 `meta`에 있습니다.
   읽을 때 pickle도 scikit-learn도 필요 없습니다. 시험 이슈 2,000개에서 scikit-learn과의 점수 차이는 최대
   6 × 10⁻⁷입니다.

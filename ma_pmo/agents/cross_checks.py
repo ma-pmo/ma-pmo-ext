@@ -180,6 +180,19 @@ def _weeks_until(deadline: str, plan: list[dict]) -> int:
     return max(1, (_week_start(deadline) - start).days // 7 + 1)
 
 
+def _risk(project: dict, new_deadline_week: object) -> dict:
+    """The alternative's chance of slipping (roadmap 14, step 2): a number for a moved deadline
+    when A4's learned scorer can give one, otherwise the reason it cannot."""
+    from ma_pmo.agents import risk_model
+
+    week = re.fullmatch(r"(\d{4})-W(\d{2})", str(new_deadline_week or ""))
+    new = date.fromisocalendar(int(week[1]), int(week[2]), 5) if week else None
+    try:
+        return risk_model.alternative_risk(project, new)
+    except (OSError, ValueError) as e:  # an unreadable model file: say so, decide nothing
+        return {"now": None, "if_chosen": None, "reason": "no_model", "why": str(e)}
+
+
 def alternatives(challenge: Verdict, project: dict, board: list[dict],
                  steps: list[dict]) -> list[Verdict]:
     """Decisions a person could take instead of the challenged one, each with what it rests on.
@@ -195,8 +208,10 @@ def alternatives(challenge: Verdict, project: dict, board: list[dict],
 
     def offer(kind: str, decision: str, summary: str, evidence: list[EvidenceRef],
               **detail: object) -> None:
+        risk = _risk(project, detail.get("new_deadline_week"))
         found.append(Verdict(f"alternative.{kind}", pid, ALTERNATIVE, evidence, summary,
-                             {"kind": kind, "decision": decision, "summary": summary, **detail}))
+                             {"kind": kind, "decision": decision, "summary": summary, **detail,
+                              "risk": risk}))
 
     if challenge.constraint == "gate.no_open_high_risk":
         for alert in _posts(board, "risk_alert.v1"):

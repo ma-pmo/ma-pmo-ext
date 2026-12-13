@@ -5,7 +5,9 @@ import { useI18n } from "../lib/i18n";
 
 type Ev = { kind: string; ref: string; field?: string; agent?: string; schema?: string };
 type Entry = { agent: string; constraint: string; role?: string; rationale?: string; evidence?: Ev[];
-  alternative?: { kind: string; summary: string } };
+  alternative?: { kind: string; summary: string; risk?: AltRisk } };
+// The alternative's chance of slipping (roadmap 14, step 2, docs/ALT-RISK-EVAL.md).
+type AltRisk = { now: number | null; if_chosen: number | null; reason: string | null; why?: string };
 export type Review = { kind: string; challenges: Entry[]; alternatives: Entry[]; missing: string[] };
 
 export function ReviewDetail({ review }: { review: Review }) {
@@ -42,6 +44,12 @@ export function ReviewDetail({ review }: { review: Review }) {
               <li key={i}>
                 <span className="badge accent">{r.altKinds[a.alternative?.kind ?? ""] ?? a.alternative?.kind}</span>{" "}
                 {a.alternative?.summary}
+                {a.alternative?.risk && (
+                  <div className="muted">
+                    {a.alternative.risk.now !== null ? r.altRisk(a.alternative.risk.now, a.alternative.risk.if_chosen) : r.altRiskNone}
+                    {a.alternative.risk.reason && a.alternative.risk.why ? ` (${a.alternative.risk.why})` : ""}
+                  </div>
+                )}
                 {evidence(a.evidence)}
               </li>
             ))}

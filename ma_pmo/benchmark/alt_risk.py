@@ -128,19 +128,28 @@ def _bootstrap(rows: list, scores: dict[int, list[float]]
     return {d: {k: ci(v) for k, v in m.items()} for d, m in draws.items()}
 
 
-def evaluate(tracker: ReplayTracker) -> dict[str, Any]:
+def pooled(tracker: ReplayTracker, offsets: tuple[int, ...] = OFFSETS
+           ) -> tuple[list[Row], list[Row], dict[int, int], int]:
+    """Training rows at every offset (the training releases of the 14-day split), the 14-day
+    test rows, rows per offset, and labelled issues without features at 14 days."""
     rows14, missing = contract_rows(tracker, K)
     train14, test14 = split(rows14)
     train_refs = {r.release for r in train14}
-    test_refs = {r.release for r in test14}
-    pooled: list[Row] = []
+    out: list[Row] = []
     per_offset = {}
-    for k in OFFSETS:
+    for k in offsets:
         rows = train14 if k == K else [r for r in contract_rows(tracker, k)[0]
                                         if r.release in train_refs]
         per_offset[k] = len(rows)
-        pooled += rows
-    model = _forest(pooled, NAMES)
+        out += rows
+    return out, test14, per_offset, missing
+
+
+def evaluate(tracker: ReplayTracker) -> dict[str, Any]:
+    train, test14, per_offset, missing = pooled(tracker)
+    train_refs = {r.release for r in train}
+    test_refs = {r.release for r in test14}
+    model = _forest(train, NAMES)
     now = _scores(model, test14, NAMES)
     current = metrics(test14, lambda r: now[id(r)])
     moved = moved_rows(tracker, test_refs)
@@ -207,3 +216,42 @@ def to_markdown(r: dict[str, Any]) -> str:
               + f" | {'yes' if c['rate']['pass'] else 'no'} |",
               "", f"Criteria 1 to 4: {'pass' if r['pass'] else 'fail'}."]
     return "\n".join(lines) + "\n"
+
+
+def alternatives_said(model_path: str | None = None) -> dict[str, Any]:
+    """Criterion 6: on the review evaluation's cases with alternatives on, every alternative has
+    a score or the reason it has none. With `model_path`, A4's learned scorer is switched on."""
+    import os
+
+    from ma_pmo.core.config import get_settings
+    from ma_pmo.eval import review
+
+    saved = os.environ.get("MA_PMO_A4_MODEL")
+    if model_path:
+        os.environ["MA_PMO_A4_MODEL"] = model_path
+    get_settings.cache_clear()
+    try:
+        offered, said, scored = 0, 0, 0
+        reasons: dict[str, int] = defaultdict(int)
+        for case in review.cases():
+            got = review.run_with(review.portfolio(case), review.workflow("+alternatives"),
+                                  alternatives=True)
+            for o in got["outputs"]:
+                if o["schema"] != "review.v1" or o["data"].get("verdict") != "ALTERNATIVE":
+                    continue
+                offered += 1
+                risk = (o["data"].get("alternative") or {}).get("risk") or {}
+                if risk.get("if_chosen") is not None:
+                    scored += 1
+                    said += 1
+                elif risk.get("reason"):
+                    reasons[risk["reason"]] += 1
+                    said += 1
+        return {"offered": offered, "said": said, "scored": scored, "reasons": dict(reasons),
+                "pass": offered > 0 and said == offered}
+    finally:
+        if saved is None:
+            os.environ.pop("MA_PMO_A4_MODEL", None)
+        else:
+            os.environ["MA_PMO_A4_MODEL"] = saved
+        get_settings.cache_clear()

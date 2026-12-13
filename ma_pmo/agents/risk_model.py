@@ -155,3 +155,62 @@ def alert_probability(sig: ProjectSignals, project: dict[str, Any], today: date 
     if not named:
         return None
     return round(sum(probability(model, feats[t]) for t in named) / len(named), 2)
+
+
+# Risk of each alternative (roadmap 14, step 2, docs/ALT-RISK-EVAL.md). Only a moved deadline
+# gets a number: it is the one alternative whose outcome the replay could check. A model fitted
+# at one distance from the deadline (`fit-a4` without `--offsets`) never split on `days_left`,
+# so it is not used for it.
+REASONS = {
+    "no_model": ("the learned scorer is off (MA_PMO_A4_MODEL)",
+                 "학습된 점수기가 꺼져 있음(MA_PMO_A4_MODEL)"),
+    "one_offset": ("the model was fitted at one distance from the deadline, so a moved deadline "
+                   "does not change its score (fit it with --offsets)",
+                   "모델을 마감까지 한 거리에서만 맞춰 마감을 옮겨도 점수가 바뀌지 않음"
+                   "(--offsets로 맞춰야 함)"),
+    "missing_fields": ("the project's tasks lack fields the model reads",
+                       "프로젝트 태스크에 모델이 읽는 필드가 없음"),
+    "no_open_tasks": ("no open tasks", "열린 태스크가 없음"),
+    "not_checkable": ("not estimated: nothing in the evaluation data could check a number for "
+                      "this kind of alternative",
+                      "추정하지 않음: 평가 데이터에 이런 대안의 숫자를 확인할 근거가 없음"),
+}
+
+
+def _mean_open(model: dict[str, Any], project: dict[str, Any], today: date) -> float | None:
+    feats = task_features(project, today)
+    if not feats:
+        return None
+    return round(sum(probability(model, f) for f in feats.values()) / len(feats), 2)
+
+
+def alternative_risk(project: dict[str, Any], new_deadline: date | None,
+                     today: date | None = None, model: dict[str, Any] | None = None
+                     ) -> dict[str, Any]:
+    """The mean chance that the project's open tasks are not done by the deadline: `now`, and
+    `if_chosen` when the alternative moves the deadline to `new_deadline`. A missing number
+    comes with `reason`, a key of REASONS."""
+    from ma_pmo.core.i18n import tr
+
+    def why(key: str, **got: Any) -> dict[str, Any]:
+        return {"if_chosen": None, "reason": key, "why": tr(*REASONS[key]), **got}
+
+    if model is None:
+        path = configured()
+        if not path:
+            return why("no_model", now=None)
+        model = load(path)
+    if not has_required(project):
+        return why("missing_fields", now=None)
+    day = today or date.today()
+    now = _mean_open(model, project, day)
+    if now is None:
+        return why("no_open_tasks", now=None)
+    tasks = len(task_features(project, day))
+    if new_deadline is None:
+        return why("not_checkable", now=now, tasks=tasks)
+    if not isinstance(model.get("meta", {}).get("as_of_days"), list):
+        return why("one_offset", now=now, tasks=tasks)
+    moved = {**project, "deadline": new_deadline.isoformat()}
+    return {"now": now, "if_chosen": _mean_open(model, moved, day), "tasks": tasks,
+            "new_deadline": new_deadline.isoformat(), "reason": None}

@@ -233,6 +233,10 @@ ma-pmo benchmark fit-a4 bench-data --out a4_model.json   # the evaluated model, 
 export MA_PMO_A4_MODEL=a4_model.json
 ```
 
+With `--offsets` the model is fitted on rows 7 to 42 days before each release, so that review
+alternatives that move a deadline get a chance of slipping ([ALT-RISK-EVAL](ALT-RISK-EVAL.md)).
+Its quality at 14 days is the same (PR-AUC 0.961, ECE 0.047); the file is about 65 MB.
+
 - The file is plain JSON (the trees' splits and leaf probabilities, about 14 MB), with what it was
   fitted on in `meta`. Loading it needs neither pickle nor scikit-learn. On 2,000 test issues its
   scores differ from scikit-learn's by at most 6 × 10⁻⁷.
