@@ -79,3 +79,35 @@ check that it is complete and says nothing it should not, not that it is right a
   fields the model reads (ALT-RISK-EVAL). Criterion 4 counts a reason as an answer.
 - Tracker fields and workflow steps cited as evidence are not looked up, so they are shown as not
   looked up, not as found.
+
+## Results of the first run (2026-12-13)
+
+Reproduce with `ma-pmo eval --panel` (about 20 seconds). The plan above was committed before the
+panel was built, and the panel and its evaluation before the run.
+
+| part | records | panels | conflict agrees | alternatives | with a number or reason | other confidence | cited messages and lessons | found | rows changed | held by a challenge | report line names it |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| scenarios | 46 | 46 | 46 | 0 | 0 | 0 | 172 | 172 | 0 | 1 | 1 |
+| review cases | 175 | 175 | 175 | 32 | 32 | 0 | 1,157 | 1,157 | 0 | 20 | 20 |
+
+| # | criterion | result | pass |
+|---|---|---|---|
+| 1 | records with a panel | 100% (221 of 221) | yes |
+| 2 | conflict agrees with the record | 100% | yes |
+| 3 | review evaluation: conflicts surfaced, controls held | 100%, 0% | yes |
+| 4 | alternatives with a risk number or a reason | 100% (32 of 32) | yes |
+| 5 | panels with another confidence | 0 | yes |
+| 6 | cited messages and lessons found | 100% (1,329 of 1,329) | yes |
+| 7 | rows changed by reading every panel | 0 | yes |
+| 8 | held approvals whose report line names the challenged constraints | 100% (21 of 21) | yes |
+
+**Decision: adopted.** The panel ships on the decision log, the approval card and the API, and
+reports name what review found.
+
+- The scenarios run with alternatives off, so criterion 4 rests on the 32 alternatives of the
+  review cases. The learned scorer is off there too, so all 32 answer with a reason, not a number.
+- After the run, cited messages on the panel were given the sending agent and schema, as the
+  approval card already shows them; the run was repeated and every count is the same.
+- Checked by hand on the demo data with alternatives on: the held gate of PROJ-31 shows A6's
+  conditional pass, both challenges on "no open high risk", three tracker fields not looked up and
+  three messages found, and the alternative with the reason it has no risk number.

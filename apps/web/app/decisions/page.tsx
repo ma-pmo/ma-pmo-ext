@@ -1,13 +1,15 @@
 "use client";
 // The decision log: every decision in MADR order (context, drivers, options, outcome,
 // consequences), with who decided, whom they consulted and whom they told. GET /decisions; one
-// record's PROV-JSON downloads from GET /decisions/{id}/provenance. See docs/REVIEW.md.
+// record's PROV-JSON downloads from GET /decisions/{id}/provenance; its assessment panel comes from
+// GET /decisions/{id}/assessment (docs/PANEL-EVAL.md). See docs/REVIEW.md.
 import { useEffect, useState } from "react";
 import { api, errorText } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { when } from "../lib/time";
 import { Card, PageHeader, ErrorCard } from "../components/shell";
 import { Icon } from "../components/icons";
+import { AssessmentPanel } from "../components/assessment";
 
 type Who = { who: string; role: string; constraint?: string; verdict?: string };
 // a notification attempt (communication log), or a person the roles say to inform (roadmap 9)
@@ -135,6 +137,9 @@ export default function Decisions() {
             </>} actions={
               <button className="ghost tip" data-tip={d.provTip} onClick={downloadProv}><Icon.download /> {d.prov}</button>
             }>
+              <h3 className="dlog-sub">{t.panel.title}</h3>
+              <AssessmentPanel id={rec.id} />
+              <h3 className="dlog-sub">{d.record}</h3>
               <dl className="dlog">
                 {rec.context && <><dt>{d.context}</dt><dd>{rec.context}</dd></>}
                 <dt>{d.drivers}</dt>

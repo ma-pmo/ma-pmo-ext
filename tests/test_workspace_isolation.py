@@ -70,6 +70,8 @@ PATH = {
                                      lambda r: r.status_code == 404),
     "/decisions/{record_id}/provenance": (f"/decisions/DEC-{MARK}/provenance",
                                           lambda r: r.status_code == 404),
+    "/decisions/{record_id}/assessment": (f"/decisions/DEC-{MARK}/assessment",
+                                          lambda r: r.status_code == 404),
     "/messages/{message_id}/thread": (f"/messages/msg-{MARK}/thread",
                                       lambda r: r.status_code == 404),
     "/reports/{report_id}/export": (f"/reports/RPT-{MARK}/export",

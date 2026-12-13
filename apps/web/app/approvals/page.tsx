@@ -7,6 +7,7 @@ import type { Messages } from "../lib/messages";
 import { Card, PageHeader, Stat, ErrorCard } from "../components/shell";
 import { Icon } from "../components/icons";
 import { ReviewDetail } from "../components/review";
+import { AssessmentPanel } from "../components/assessment";
 
 const APPROVER = "demo-approver@example.com";
 const PAGE = 50;
@@ -33,6 +34,7 @@ export default function Approvals() {
   const [items, setItems] = useState<any[]>([]);
   const [messages, setMessages] = useState<any[]>([]);
   const [raw, setRaw] = useState<Record<number, boolean>>({});
+  const [panel, setPanel] = useState<Record<number, boolean>>({});
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState<number | null>(null);
   const [why, setWhy] = useState<Record<number, string>>({});  // the reason typed per item
@@ -113,6 +115,12 @@ export default function Approvals() {
                             onClick={() => setRaw((r) => ({ ...r, [it.approval_id]: !r[it.approval_id] }))}>
                             {raw[it.approval_id] ? a.hideRaw : a.showRaw}
                           </button>
+                          {it.decision_id && (
+                            <button className="ghost sm" style={{ marginTop: 6, marginLeft: 6 }} aria-expanded={!!panel[it.approval_id]}
+                              onClick={() => setPanel((r) => ({ ...r, [it.approval_id]: !r[it.approval_id] }))}>
+                              {panel[it.approval_id] ? t.panel.close : t.panel.open}
+                            </button>
+                          )}
                         </td>
                         <td>
                           {it.exception
@@ -151,6 +159,9 @@ export default function Approvals() {
                       </tr>
                       {it.review && (
                         <tr className="rv-row"><td /><td colSpan={5}><ReviewDetail review={it.review} /></td></tr>
+                      )}
+                      {panel[it.approval_id] && it.decision_id && (
+                        <tr className="rv-row"><td /><td colSpan={5}><AssessmentPanel id={it.decision_id} /></td></tr>
                       )}
                       {raw[it.approval_id] && (
                         <tr><td colSpan={6}><pre className="code">{JSON.stringify(it.payload, null, 2)}</pre></td></tr>

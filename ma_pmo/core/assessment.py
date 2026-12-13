@@ -178,8 +178,13 @@ def _evidence(record: dict[str, Any], msgs: dict[str, dict]) -> list[dict[str, A
         for ev in (msgs.get(c.get("message_id") or "") or {}).get("evidence", []):
             cited.append({"by": c["who"], **ev})
     refs = {ev.get("ref") for ev in cited if ev.get("kind") == "message"}
-    known |= set(_messages({r for r in refs if r} - known))
-    return [{**ev, "resolves": _resolves(ev, known)} for ev in cited]
+    found = {**msgs, **_messages({r for r in refs if r} - known)}
+    known = set(found)
+
+    def whose(ev: dict) -> dict:  # say whose message a reference is, as the approval card does
+        msg = found.get(ev.get("ref") or "") if ev.get("kind") == "message" else None
+        return {"agent": msg.get("sender"), "schema": msg.get("schema")} if msg else {}
+    return [{**ev, **whose(ev), "resolves": _resolves(ev, known)} for ev in cited]
 
 
 def _challenged(record: dict[str, Any]) -> list[str]:
