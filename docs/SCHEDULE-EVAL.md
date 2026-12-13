@@ -89,3 +89,27 @@ done against how often they were, and the time a forecast takes.
 
 The data is CC BY 4.0 (Montgomery, Lüders, Maalej, MSR 2022; see [BENCHMARK](BENCHMARK.md)). The
 model file holds only quantiles derived from it, and is never committed to this repository.
+
+## Results (2026-12-13)
+
+Reproduce with `ma-pmo benchmark schedule DATA`. The plan above was committed before anything was
+built, and the model and the evaluation before the first run.
+
+### First run: not adopted
+
+| k | train | test | within P80 | within P50 | mean chance all done | all done | s per forecast |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **14** | 1,679 | 720 | **76.7%** | **37.6%** | 1.4% | 1.5% | 0.62 |
+| 28 | 1,710 | 734 | 75.6% | 40.5% | 1.8% | 1.2% | 0.81 |
+
+| # | criterion | result | target | pass |
+|---|---|---|---|---|
+| 1 | releases within P80 | 76.7% | 75–85% | yes |
+| 2 | releases within P50 | 37.6% | 40–60% | **no** |
+
+The forecast is a little optimistic: 62% of test releases did fewer tasks by the deadline than the
+P50 count. By collection the spread is wide (k = 14: Qt 60% within P80, MongoDB 96%). The chance
+that all tasks are done is small and right on average (1.4% forecast, 1.5% observed).
+
+The user chose to look for the cause inside the training releases only, fix it there, write the
+fix down here before running again, and run the test once more.
