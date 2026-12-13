@@ -68,3 +68,42 @@ The report is adopted if all six pass.
 - The planted faults are written by the same people as the report, so they test that it notices
   what it was built to notice. They cannot show that it notices a fault nobody thought of.
 - Consistency on a rerun is step 2, and recovery from failed steps step 3.
+
+## Results of the first run (2026-12-13)
+
+Reproduce with `ma-pmo eval --verify`. The plan above was committed before the report was built,
+and the report and its evaluation before the run.
+
+| source | runs | reports | agree with the tables | rows changed | evidence packs with every run |
+|---|---:|---:|---:|---:|---:|
+| built-in scenarios | 20 | 20 | 20 | 0 | 20 of 20 |
+| review cases | 35 | 35 | 35 | 0 | 35 of 35 |
+
+| planted fault | planted | part clean before | named in its part | changed another part |
+|---|---:|---:|---:|---:|
+| cites a missing message | 20 | 20 | 20 | 0 |
+| cites a missing lesson | 20 | 20 | 20 | 0 |
+| cites a tracker field the project lacks | 20 | 20 | 20 | 0 |
+| guardrail blocked (enforce) | 20 | 20 | 20 | 0 |
+| guardrail found, observe only | 20 | 20 | 20 | 0 |
+| step failed | 20 | 20 | 20 | 0 |
+
+| # | criterion | result | pass |
+|---|---|---|---|
+| 1 | runs with a report | 100% (55 of 55) | yes |
+| 2 | reports that agree with the tables | 100% | yes |
+| 3 | planted faults named in the right part | 100% (120 of 120) | yes |
+| 4 | planted faults that changed another part | 0 | yes |
+| 5 | rows changed by reading every report | 0 | yes |
+| 6 | evidence packs with a line for every run | 100% | yes |
+
+**Decision: adopted.** The report ships at `GET /runs/{id}/verification` and `ma-pmo verify RUN`,
+and the evidence pack has a line per run.
+
+- Every built-in scenario run is clean before a fault is planted: all cited items are found and
+  no guardrail found anything. So the faults show the report notices what it is built for, and
+  the scenarios show it raises nothing on a clean run. Neither says how it does on a real
+  workspace, where findings will occur.
+- On the demo data, `stage_gate_review` reports 26 of 26 cited items found, 26 guardrail results
+  under policy version 0 with no findings, and one of three gate decisions held for a person with
+  two challenges and an alternative.

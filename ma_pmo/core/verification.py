@@ -202,6 +202,10 @@ def for_period(start: datetime, end: datetime) -> list[dict[str, Any]]:
     return [summary(r) for r in (build(i) for i in ids) if r is not None]
 
 
+def _n(count: int, word: str) -> str:
+    return f"{count} {word}{'' if count == 1 else 's'}"
+
+
 def to_markdown(r: dict[str, Any]) -> str:
     run = r["run"]
     lines = [f"# Verification: run {run['run_id']}", "",
@@ -241,8 +245,8 @@ def to_markdown(r: dict[str, Any]) -> str:
     else:
         lines.append(f"{rv['decisions']} decisions at the commit gate: {rv['committed']} "
                      f"committed, {len(rv['held'])} held for a person.")
-        lines += [f"- held: {h['schema']} {h['project_id'] or ''} ({h['challenges']} challenges, "
-                  f"{h['alternatives']} alternatives"
+        lines += [f"- held: {h['schema']} {h['project_id'] or ''} "
+                  f"({_n(h['challenges'], 'challenge')}, {_n(h['alternatives'], 'alternative')}"
                   + (f", not checked: {', '.join(h['missing'])}" if h["missing"] else "") + ")"
                   for h in rv["held"]]
     de = r["decisions"]
