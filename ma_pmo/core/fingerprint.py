@@ -87,7 +87,8 @@ def take_output(run_id: str) -> dict[str, Any]:
 
     with get_session() as s:
         rows = [(m.message_id, _message(m)) for m in s.scalars(
-            select(AgentMessageRow).where(AgentMessageRow.run_id == run_id))]
+            select(AgentMessageRow).where(AgentMessageRow.run_id == run_id,
+                                          runs.live(AgentMessageRow.dedupe_key)))]
     ids = {mid for mid, _ in rows}
     blank = dict.fromkeys(ids, "<ref>")
     first = {mid: "m:" + digest(_named(msg, blank))[:16] for mid, msg in rows}

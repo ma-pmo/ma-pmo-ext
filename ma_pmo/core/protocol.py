@@ -10,7 +10,7 @@ from typing import Any
 
 from sqlalchemy import select
 
-from ma_pmo.core import risk_control
+from ma_pmo.core import risk_control, runs
 from ma_pmo.core.config import get_settings
 from ma_pmo.core.obs import get_logger
 from ma_pmo.core.runs import current_run_id, dedupe_key
@@ -116,6 +116,7 @@ def publish(message: AgentMessage) -> AgentMessage:
                 reply_by=message.reply_by,
             )
         )
+        runs.note("message", id=message.message_id)
         gated = message.needs_human_gate(
             risk_control.threshold_for(message.sender, _settings.hitl_confidence_threshold)
         ) or exception is not None

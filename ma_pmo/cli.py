@@ -15,6 +15,7 @@ Examples:
     ma-pmo eval --panel                     # the decision panel: complete, says nothing extra
     ma-pmo eval --verify                    # run verification reports, with planted faults
     ma-pmo eval --consistency               # reruns come out the same on the deterministic path
+    ma-pmo eval --recovery                  # failed steps are retried or undone, planted faults
     ma-pmo verify RUN                       # what one run's checks found, in one report
     ma-pmo eval --commitments               # missed obligations noticed, kept ones left alone
     ma-pmo eval --guardrails                # guardrails catch what they are for, nothing else
@@ -634,6 +635,10 @@ def main(argv: list[str] | None = None) -> int:
     ver.add_argument("run_id")
     ver.add_argument("--format", choices=["md", "json"], default="md")
 
+    res = sub.add_parser("resume", help="continue a paused, interrupted or failed run: finished "
+                                        "steps are reused, the rest run now")
+    res.add_argument("run_id")
+
     com = sub.add_parser("commitments", help="commitments: list | sweep (run sweep from cron)")
     comsub = com.add_subparsers(dest="action", required=True)
     c_list = comsub.add_parser("list", help="open and violated commitments, soonest due first")
@@ -668,6 +673,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="with --assessment: round 2 on the prepared Jira replay in DATA")
     ev.add_argument("--json", metavar="FILE",
                     help="with --assessment --replay: also write the full result here")
+    ev.add_argument("--recovery", action="store_true",
+                    help="planted step failures: retried, undone and resumed")
     ev.add_argument("--consistency", action="store_true",
                     help="reruns compared by their input and output fingerprints")
     ev.add_argument("--llm", action="store_true",
@@ -819,6 +826,21 @@ def main(argv: list[str] | None = None) -> int:
         print(verification.to_markdown(report) if ns.format == "md"
               else json.dumps(report, ensure_ascii=False, indent=2))
         return 0
+    elif ns.command == "resume":
+        from ma_pmo.core import runs
+        from ma_pmo.core.executor import resume_run
+
+        try:
+            done = resume_run(ns.run_id)
+        except KeyError:
+            print(f"run {ns.run_id} not found", file=sys.stderr)
+            return 1
+        except runs.NotResumable as e:
+            print(f"run {ns.run_id} cannot continue: {e}", file=sys.stderr)
+            return 1
+        print(f"run {ns.run_id}: {(runs.get_run(ns.run_id) or {}).get('status')}, "
+              f"{len(done.get('communications') or [])} messages")
+        return 0
     elif ns.command == "evidence":
         import json
         from datetime import date as day
@@ -881,6 +903,11 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         result = assess_eval.evaluate(Path(ns.fit) if ns.fit else None)
         print(assess_eval.to_markdown(result))
+        return 0
+    elif ns.command == "eval" and ns.recovery:
+        from ma_pmo.eval import recovery as recovery_eval
+
+        print(recovery_eval.to_markdown(recovery_eval.evaluate()))
         return 0
     elif ns.command == "eval" and ns.consistency:
         from ma_pmo.eval import consistency

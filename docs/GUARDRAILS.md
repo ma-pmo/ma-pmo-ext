@@ -170,6 +170,17 @@ Manage), ISO/IEC 42001 Annex A objective areas (names from secondary summaries) 
 Articles 9, 12 and 14. That mapping is a starting point for your own assessment. **MA-PMO does
 not claim conformity with any of them.**
 
+## When a step fails
+
+A step that fails with a transient error (a timeout, a connection error, `runs.Transient` from a
+connector) runs again, up to `MA_PMO_STEP_RETRIES` more times (default 2). Any other error is not
+retried. Every failed attempt is undone first: its messages are marked undone and leave the board
+and the run's output, their pending approvals are withdrawn, its KPI, risk and report rows are
+deleted, and allocations it replaced are put back. Each failed attempt leaves a `recovery`
+decision record that names what was undone, and the verification report lists it under steps. A
+failed run can be resumed once the cause is fixed: `ma-pmo resume RUN` or
+`POST /runs/{id}/resume`. See [RECOVERY-EVAL](RECOVERY-EVAL.md).
+
 ## In the dashboard
 
 - **Policy** (Settings) has four parts:

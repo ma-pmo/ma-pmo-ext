@@ -373,7 +373,7 @@ class DecisionRecord(Scoped, Base):
     __tablename__ = "decision_record"
     id: Mapped[str] = mapped_column(String, primary_key=True)  # DEC-<hex>
     # gate | risk | allocation | report | schedule | workflow_publish | model_recommendation |
-    # budget | other
+    # budget | recovery | other
     kind: Mapped[str] = mapped_column(String, index=True)
     subject: Mapped[str] = mapped_column(String, index=True)  # e.g. PROJ-31/G3-execution
     title: Mapped[str] = mapped_column(String)

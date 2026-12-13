@@ -21,7 +21,7 @@ from ma_pmo.agents.risk_signals import (
     compute_signals,
 )
 from ma_pmo.connectors.base import IssueTrackerConnector
-from ma_pmo.core import kpi, llm, protocol, tracing
+from ma_pmo.core import kpi, llm, protocol, runs, tracing
 from ma_pmo.core.i18n import tr
 from ma_pmo.core.kpi import Axis
 from ma_pmo.core.obs import get_logger
@@ -203,6 +203,7 @@ class RiskAgent(BaseAgent[RiskAlertV1]):
                     assessment=assessed,
                 )
             )
+        runs.note("risk", id=risk_id)
 
         # RLT (lead time) KPI — paper H3. Also records whether rule-based and LLM severity agree.
         if alert.lead_time_days is not None:

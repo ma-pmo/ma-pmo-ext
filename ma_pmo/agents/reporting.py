@@ -19,7 +19,7 @@ from typing import Literal
 from ma_pmo.agents import common, cross_checks
 from ma_pmo.agents.base import BaseAgent
 from ma_pmo.connectors.base import IssueTrackerConnector
-from ma_pmo.core import kpi, protocol, tracing
+from ma_pmo.core import kpi, protocol, runs, tracing
 from ma_pmo.core.i18n import get_lang, tr
 from ma_pmo.core.schemas.message import AgentMessage, Intent, MessagePayload
 from ma_pmo.core.schemas.payloads.report_v1 import ProjectStatusLine, ReportV1
@@ -179,6 +179,7 @@ class ReportingAgent(BaseAgent[ReportV1]):
                     content=full.model_dump(),
                 )
             )
+        runs.note("report", id=report_id)
 
         # RCT (report cycle time) — paper H1
         elapsed = time.monotonic() - t0

@@ -19,6 +19,7 @@ from typing import Any
 
 from sqlalchemy import select
 
+from ma_pmo.core import runs
 from ma_pmo.core.workflow import WorkflowSpec
 from ma_pmo.db.models import AgentMessageRow
 from ma_pmo.db.session import get_session
@@ -43,7 +44,8 @@ def posts(run_id: str, spec: WorkflowSpec, steps: set[str] | None = None) -> lis
         return []
     with get_session() as s:
         rows = s.scalars(select(AgentMessageRow).where(
-            AgentMessageRow.run_id == run_id, AgentMessageRow.dedupe_key.is_not(None)))
+            AgentMessageRow.run_id == run_id, AgentMessageRow.dedupe_key.is_not(None),
+            runs.live(AgentMessageRow.dedupe_key)))
         found = []
         for row in rows:
             _run, seq, _kind, n = str(row.dedupe_key).rsplit(":", 3)

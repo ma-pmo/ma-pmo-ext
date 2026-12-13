@@ -15,7 +15,7 @@ from ma_pmo.agents.allocation import allocate
 from ma_pmo.agents.base import BaseAgent
 from ma_pmo.connectors.base import IssueTrackerConnector
 from ma_pmo.connectors.calendar import CalendarConnector, get_calendar
-from ma_pmo.core import kpi, protocol
+from ma_pmo.core import kpi, protocol, runs
 from ma_pmo.core.kpi import Axis
 from ma_pmo.core.schemas.message import AgentMessage, EvidenceRef, Intent, MessagePayload
 from ma_pmo.core.schemas.payloads.allocation_v1 import AllocationLine, AllocationV1
@@ -108,6 +108,12 @@ class ResourceAgent(BaseAgent[AllocationV1]):
 
         # persist allocation (replaces this portfolio's plan -> reflects reallocation)
         with get_session() as s:
+            before = s.scalars(select(Allocation).where(_in_scope(scope, projects))).all()
+            runs.note("allocations",
+                      projects=sorted({a.project_id for a in before}
+                                      | {ln.project_id for ln in result.lines}),
+                      before=[{"project_id": a.project_id, "resource_id": a.resource_id,
+                               "week": a.week, "hours": a.hours} for a in before])
             s.execute(delete(Allocation).where(_in_scope(scope, projects)))
             for ln in result.lines:
                 s.add(
