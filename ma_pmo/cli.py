@@ -12,6 +12,7 @@ Examples:
     ma-pmo eval --records                   # every decision recorded, reasoned, traceable, told
     ma-pmo eval --assessment                # decisions judged, combined and calibrated
     ma-pmo eval --assessment --replay DATA  # the same against real release outcomes (round 2)
+    ma-pmo eval --panel                     # the decision panel: complete, says nothing extra
     ma-pmo eval --commitments               # missed obligations noticed, kept ones left alone
     ma-pmo eval --guardrails                # guardrails catch what they are for, nothing else
     ma-pmo commitments sweep                # overdue commitments: violate and escalate (cron)
@@ -659,6 +660,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="with --assessment: round 2 on the prepared Jira replay in DATA")
     ev.add_argument("--json", metavar="FILE",
                     help="with --assessment --replay: also write the full result here")
+    ev.add_argument("--panel", action="store_true",
+                    help="assessment panel: complete, consistent, and showing no unadopted number")
     ev.add_argument("--guardrails", action="store_true",
                     help="guardrails on attacks and controls, and the run time they add")
     ev.add_argument("--round", type=int, choices=(1, 2, 3),
@@ -852,6 +855,11 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         result = assess_eval.evaluate(Path(ns.fit) if ns.fit else None)
         print(assess_eval.to_markdown(result))
+        return 0
+    elif ns.command == "eval" and ns.panel:
+        from ma_pmo.eval import panel as panel_eval
+
+        print(panel_eval.to_markdown(panel_eval.evaluate()))
         return 0
     elif ns.command == "eval" and ns.records:
         from ma_pmo.eval import records

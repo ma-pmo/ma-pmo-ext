@@ -70,6 +70,28 @@ def _status(now: str, before: str | None) -> str:
     return now if before in (None, now) else f"{before} → {now}"
 
 
+def _pct(p: float | None) -> str:
+    return "–" if p is None else f"{round(p * 100)}%"
+
+
+def _held(a: Any) -> str:
+    """Why an approval waits; when review held it, what was challenged and what else was
+    offered, with the alternative's risk (roadmap 14, step 3)."""
+    if not a.held_by_review:
+        return tr("approval required", "승인 필요")
+    parts = [tr("held by review", "검토가 보류")]
+    if a.challenged:
+        parts.append(tr("challenged: ", "이의: ") + ", ".join(a.challenged))
+    for alt in a.alternatives:
+        chosen = (_pct(alt.risk_if_chosen) if alt.risk_if_chosen is not None
+                  else tr("not estimated", "추정 안 함"))
+        risk = "" if alt.risk_now is None else tr(
+            f" (slip risk {_pct(alt.risk_now)} now, {chosen} if chosen)",
+            f" (지연 위험 지금 {_pct(alt.risk_now)}, 택하면 {chosen})")
+        parts.append(tr("alternative: ", "대안: ") + (alt.summary or alt.kind) + risk)
+    return "; ".join(parts)
+
+
 def sections(r: ReportV2) -> list[Section]:
     f = r.facts
     out: dict[str, Section] = {}
@@ -124,9 +146,7 @@ def sections(r: ReportV2) -> list[Section]:
              ", ".join(g.failed) or "–", "; ".join(g.conditions) or "–"] for g in f.gates]
     rows += [[a.project_id or a.task_ref, tr(f"approval #{a.approval_id} ({a.schema_})",
                                              f"승인 #{a.approval_id} ({a.schema_})"),
-              tr("waiting", "대기"), "–",
-              tr("held by review", "검토가 보류") if a.held_by_review
-              else tr("approval required", "승인 필요")] for a in f.approvals]
+              tr("waiting", "대기"), "–", _held(a)] for a in f.approvals]
     out["decisions"] = Section(tr("Decisions needed", "필요한 결정"), table=(
         [tr("Project", "프로젝트"), tr("Item", "항목"), tr("Decision", "결정"),
          tr("Failed criteria", "미충족 기준"), tr("Conditions / why", "조건·사유")], rows)

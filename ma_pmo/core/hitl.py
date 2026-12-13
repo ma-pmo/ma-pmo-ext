@@ -18,7 +18,7 @@ from sqlalchemy import select
 
 from ma_pmo.core import commitments, decisions, duties, guardrails, kpi, roles, runs
 from ma_pmo.core.obs import get_logger
-from ma_pmo.db.models import AgentMessageRow, Approval
+from ma_pmo.db.models import AgentMessageRow, Approval, DecisionRecord
 from ma_pmo.db.session import get_session
 from ma_pmo.integrations.dispatch import emit_later
 from ma_pmo.integrations.events import approval_resolved_event
@@ -30,7 +30,8 @@ def list_pending() -> list[dict]:
     """Pending approval items + a summary of the original message.
 
     An item a commit gate held (`review`) carries the challenges behind it, with their rationale
-    and evidence, and the constraints nobody could check.
+    and evidence, and the constraints nobody could check. `decision_id` is the decision record,
+    whose assessment panel (roadmap 14) the approval card opens.
     """
     with get_session() as s:
         rows = s.execute(
@@ -38,6 +39,11 @@ def list_pending() -> list[dict]:
             .join(AgentMessageRow, Approval.message_id == AgentMessageRow.message_id)
             .where(Approval.decision == "pending")
         ).all()
+        records: dict[str | None, str] = {
+            mid: rid for mid, rid in s.execute(
+                select(DecisionRecord.message_id, DecisionRecord.id)
+                .where(DecisionRecord.message_id.in_([a.message_id for a, _ in rows]))
+                .order_by(DecisionRecord.created_at)).all()}
         return [
             {
                 "approval_id": a.id,
@@ -55,6 +61,7 @@ def list_pending() -> list[dict]:
                 # outside a tolerance (roadmap 10): the breaches it forecasts
                 "exception": a.reason if (a.reason or {}).get("kind") == "exception" else None,
                 "signoffs": a.signoffs or [],  # first approvals, when two people must approve
+                "decision_id": records.get(a.message_id),
             }
             for a, m in rows
         ]
