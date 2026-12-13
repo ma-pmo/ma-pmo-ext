@@ -444,7 +444,8 @@ def _run_messages(run_id: str) -> list[dict]:
     """agent_message rows (append-only) published by this run."""
     with get_session() as s:
         rows = s.scalars(
-            select(AgentMessageRow).where(AgentMessageRow.run_id == run_id)
+            select(AgentMessageRow).where(AgentMessageRow.run_id == run_id,
+                                          runs.live(AgentMessageRow.dedupe_key))
             .order_by(AgentMessageRow.timestamp)
         ).all()
         return [message_dict(r, payload=False) for r in rows]

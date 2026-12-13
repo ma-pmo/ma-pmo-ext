@@ -29,7 +29,8 @@ from langgraph.graph import END, START, StateGraph
 from ma_pmo.agents import registry
 from ma_pmo.agents.orchestrator_rules import _headline
 from ma_pmo.agents.registry import WORKERS
-from ma_pmo.core import board, llm, questions, runs, safety, tracing
+from ma_pmo.core import board, llm, questions, recovery, runs, safety, tracing
+from ma_pmo.core.config import get_settings
 from ma_pmo.core.i18n import tr
 from ma_pmo.core.obs import get_logger
 from ma_pmo.core.state.blackboard import PortfolioState
@@ -69,7 +70,31 @@ def _phase(agent_id: str, elapsed_ms: float, outputs: list[dict]) -> dict:
 
 def _run_step(spec: WorkflowSpec, step: WorkflowStep, seq: int, run_id: str, scope: str,
               goal: str) -> bool:
-    """Run one step; False when it stopped to ask a person (it runs again once answered)."""
+    """Run one step, retrying a transient failure; every failed attempt is undone first
+    (core/recovery.py). False when it stopped to ask a person (it runs again once answered)."""
+    settings = get_settings()
+    attempt = 0
+    while True:
+        attempt += 1
+        journal: list[dict] = []
+        try:
+            return _attempt(spec, step, seq, run_id, scope, goal, journal)
+        except Exception as e:
+            transient = recovery.is_transient(e)
+            again = transient and attempt <= settings.step_retries
+            undone = recovery.undo(journal, attempt)
+            recovery.record(run_id, spec.id, step.id, step.agent, seq, attempt, e, transient,
+                            undone, recovery.RETRIED if again else recovery.FAILED)
+            _log.warning("execute_failed", agent=step.agent, attempt=attempt,
+                         error=type(e).__name__, transient=transient, retry=again,
+                         undone=len(undone))
+            if not again:
+                raise
+            time.sleep(settings.step_retry_wait_s * 2 ** (attempt - 1))
+
+
+def _attempt(spec: WorkflowSpec, step: WorkflowStep, seq: int, run_id: str, scope: str,
+             goal: str, journal: list[dict]) -> bool:
     agent_id, workflow = step.agent, spec.id
     saved = runs.get_state(run_id)
     state = cast(PortfolioState, {"task_ref": scope, "goal": goal, **step.params,
@@ -85,6 +110,7 @@ def _run_step(spec: WorkflowSpec, step: WorkflowStep, seq: int, run_id: str, sco
         tracing.OPERATION: "invoke_agent", tracing.AGENT_ID: agent_id,
         tracing.AGENT_NAME: registry.title(agent_id), tracing.SCENARIO: workflow,
     }), runs.step(agent_id, seq) as handle, llm.use_tier(step.model_tier):
+        handle.journal = journal  # the caller undoes it if this attempt fails
         if safety.stopped(agent=agent_id):  # switched off (roadmap 10): the step does nothing
             handle.result = {"outputs": [], "phase": {**_phase(agent_id, 0.0, []),
                                                       "stopped": True}}

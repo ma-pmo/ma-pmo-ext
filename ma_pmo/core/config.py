@@ -51,6 +51,10 @@ class Settings(BaseSettings):
     hitl_confidence_threshold: float = Field(
         default=0.6, alias="HITL_CONFIDENCE_THRESHOLD"
     )
+    # a step that fails with a transient error runs again this many more times, waiting this
+    # long first, doubled each time (core/recovery.py)
+    step_retries: int = Field(default=2, alias="MA_PMO_STEP_RETRIES", ge=0)
+    step_retry_wait_s: float = Field(default=0.5, alias="MA_PMO_STEP_RETRY_WAIT_S", ge=0)
     # A4's alerts: instead of the fixed threshold, one that keeps the share of wrong alerts
     # committed without a person at most this, with probability 1 - delta (core/risk_control.py)
     hitl_risk_alpha: float | None = Field(default=None, alias="HITL_RISK_ALPHA")

@@ -9,6 +9,9 @@ Statuses: running → succeeded | failed, or
 - interrupted: its process died; resume retries the unfinished step
 - cancelled: an approval was rejected
 
+A failed step's attempt is undone, and a transient failure retried (core/recovery.py); a failed
+run can be resumed once the cause is fixed.
+
 Continuing a run is safe to attempt from anywhere. A lease, taken with one atomic UPDATE, gives
 a run to a single process; finished steps are not re-run; and rows written in a step carry a
 `dedupe_key`, so retrying the step cannot write them twice. Risk and report rows have no key: a
@@ -50,6 +53,25 @@ _seq_lock = threading.Lock()  # workers of one run can start in parallel
 
 class NotResumable(Exception):
     """The run cannot continue now; the message says why."""
+
+
+class Transient(Exception):
+    """Raised by a connector for "try again later": the step is retried (core/recovery.py)."""
+
+
+UNDONE = "undone:"  # prefix of the dedupe key of a row an undone attempt wrote
+
+
+def note(kind: str, **what: Any) -> None:
+    """Note in the running step's journal what it wrote, so a failed attempt can be undone."""
+    handle = _current_step.get()
+    if handle is not None:
+        handle.journal.append({"kind": kind, **what})
+
+
+def live(column: Any) -> Any:
+    """SQL condition on a dedupe_key column: the row was not written by an undone attempt."""
+    return or_(column.is_(None), ~column.like(f"{UNDONE}%"))
 
 
 def current_run_id() -> str | None:
@@ -144,6 +166,7 @@ class StepHandle:
     result: dict | None = None  # saved so a resumed run can reuse this step
     written: dict[str, int] = field(default_factory=dict)
     waiting_input: bool = False  # the step asked a question: it runs again once answered
+    journal: list[dict] = field(default_factory=list)  # what this attempt wrote (note())
 
 
 @contextmanager
@@ -255,14 +278,15 @@ def claim(run_id: str) -> dict:
             raise NotResumable("this run stopped before its workflow was saved: start it again")
         # a run waiting for an answer goes on when it comes; its approvals gate it only if it
         # pauses on them
-        gated = run.status != INPUT_REQUIRED or (run.state or {}).get("pause_on_gate")
+        gated = (run.status not in (INPUT_REQUIRED, FAILED)
+                 or (run.state or {}).get("pause_on_gate"))
     if gated and pending_approvals(run_id):
         raise NotResumable("approvals are still pending for this run")
     now = _now()
     with get_session() as s:
         claimed = s.execute(update(Run).where(
             Run.id == run_id,
-            or_(Run.status.in_((WAITING, INTERRUPTED, INPUT_REQUIRED)),
+            or_(Run.status.in_((WAITING, INTERRUPTED, INPUT_REQUIRED, FAILED)),
                 (Run.status == RUNNING) & (Run.lease_until < now)),
         ).values(status=RUNNING, lease_owner=_OWNER, lease_until=_lease_until(), error=None,
                  finished_at=None))

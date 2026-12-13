@@ -38,7 +38,13 @@ def _steps(run: dict[str, Any]) -> dict[str, Any]:
                  for s in steps if s["status"] in BAD]
     if run["status"] in BAD:
         attention.insert(0, f"run {run['status']}" + (f": {run['error']}" if run["error"] else ""))
-    return {"run_status": run["status"], "steps": steps, "attention": attention}
+    from ma_pmo.core import recovery
+
+    recovered = [{"record": r["id"], "title": r["title"],
+                  "undone": sum(1 for c in r.get("consequences") or [] if c.get("undone"))}
+                 for r in recovery.recovered(run["run_id"])]
+    return {"run_status": run["status"], "steps": steps, "recovered": recovered,
+            "attention": attention}
 
 
 def _fields(sender: str, scope: str, cache: dict[tuple[str, str], dict[str, dict]]
@@ -167,7 +173,8 @@ def build(run_id: str) -> dict[str, Any] | None:
     with get_session() as s:
         rows = [{"message_id": m.message_id, "sender": m.sender, "task_ref": m.task_ref,
                  "evidence": m.evidence or []}
-                for m in s.scalars(select(AgentMessageRow).where(AgentMessageRow.run_id == run_id)
+                for m in s.scalars(select(AgentMessageRow).where(
+                    AgentMessageRow.run_id == run_id, runs.live(AgentMessageRow.dedupe_key))
                                    .order_by(AgentMessageRow.timestamp))]
     parts = {"steps": _steps(run), "evidence": _evidence(rows, workflow_steps),
              "policy": _policy(run_id), "tolerances": _tolerances(run_id),
@@ -221,7 +228,10 @@ def to_markdown(r: dict[str, Any]) -> str:
     st = r["steps"]
     lines += ["## Steps", ""] + [f"- {s['seq']} {s['agent']}: {s['status']}"
                                  + (f" after {s['attempts']} attempts" if s["attempts"] > 1 else "")
-                                 for s in st["steps"]] + [""] + attention(st)
+                                 for s in st["steps"]]
+    lines += [f"- recovered: {x['title']}; {_n(x['undone'], 'item')} undone ({x['record']})"
+              for x in st.get("recovered") or []]
+    lines += [""] + attention(st)
     ev = r["evidence"]
     lines += ["", "## Evidence", "",
               f"{ev['messages']} messages cite {ev['cited']} items; {ev['found']} found.", "",

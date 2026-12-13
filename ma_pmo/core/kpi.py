@@ -11,7 +11,7 @@ from enum import Enum
 from sqlalchemy import select
 
 from ma_pmo.core.obs import get_logger
-from ma_pmo.core.runs import current_run_id, dedupe_key
+from ma_pmo.core.runs import current_run_id, dedupe_key, note
 from ma_pmo.db.models import KpiEvent
 from ma_pmo.db.session import get_session
 
@@ -40,17 +40,11 @@ def record(
     with get_session() as s:
         if key and s.scalar(select(KpiEvent.id).where(KpiEvent.dedupe_key == key)):
             return  # a retried step already recorded this
-        s.add(
-            KpiEvent(
-                axis=axis_val,
-                metric=metric,
-                value=float(value),
-                project_id=project_id,
-                meta=meta or {},
-                run_id=current_run_id(),
-                dedupe_key=key,
-            )
-        )
+        row = KpiEvent(axis=axis_val, metric=metric, value=float(value), project_id=project_id,
+                       meta=meta or {}, run_id=current_run_id(), dedupe_key=key)
+        s.add(row)
+        s.flush()
+        note("kpi", id=row.id)
     _log.info("kpi", axis=axis_val, metric=metric, value=float(value), project_id=project_id)
 
 

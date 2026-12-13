@@ -94,7 +94,8 @@ def record(kind: str, subject: str, title: str, status: str, project: str | None
 def _project_of(kind: str, subject: str) -> str | None:
     """Agent decisions are about a project: PROJ-31/G3-execution, PROJ-31/risk, ..."""
     head = subject.split("/")[0]
-    return head if "/" in subject and kind not in {"report", "workflow_publish"} else None
+    unscoped = {"report", "workflow_publish", "recovery"}
+    return head if "/" in subject and kind not in unscoped else None
 
 
 def for_message(message_id: str) -> dict[str, Any] | None:
