@@ -159,7 +159,9 @@ found in one document ([VERIFY-EVAL](VERIFY-EVAL.md), roadmap 15 step 1): how ea
 whether every item its messages cite exists (a message, a lesson, a step of the workflow, a field
 on the project in the tracker), every guardrail result with the policy version it ran under, the
 tolerance exceptions it raised, what the commit gate committed and held, and the decision records
-it left. Each part lists what needs attention; a report with nothing listed is clean. Tracker
+it left. A consistency part ([CONSISTENCY-EVAL](CONSISTENCY-EVAL.md)) lists earlier runs of the
+same workflow with the same input fingerprint and whether their output was the same. Each part
+lists what needs attention; a report with nothing listed is clean. Tracker
 fields are checked against the tracker as it is when the report is made. Reading a report
 changes nothing.
 

@@ -98,3 +98,44 @@ reported next to the first, against the same criteria.
 - The tracker is read once more at the start of each run to take the fingerprint. For a real
   tracker that is one more request per run.
 - Without an LLM key the LLM path is not measured at all.
+
+## Results (2026-12-13)
+
+Reproduce with `ma-pmo eval --consistency`. The plan above was committed before anything was
+built, and the fingerprints and the evaluation before the first run.
+
+### First run: not adopted, because of the evaluation code
+
+Criterion 1 failed: 36.4% of fresh-twice pairs had equal input fingerprints. All 35 pairs that
+differed were review cases. A review case starts its run with `runs.track`, not as a scenario run,
+and the evaluation took its input fingerprint **after** the run, so the fingerprint held the
+run's own pending approvals and report, whose ids are random. The plan takes the input when the
+run starts. Every other criterion held.
+
+The fix is in the evaluation only: a review case's input fingerprint is now taken when its run
+starts, as a scenario run takes it. The product code did not change.
+
+### Second run: adopted
+
+| # | criterion | result | pass |
+|---|---|---|---|
+| 1 | fresh-twice pairs with equal input | 100% (55 of 55) | yes |
+| 2 | fresh-twice deterministic pairs whose outputs differ | 0 of 55 | yes |
+| 3 | same-workspace pairs, equal input, outputs differ | 0 of 2 | yes |
+| 4 | input changes that change the input fingerprint | 100% (80 of 80) | yes |
+| 5 | output changes that change the output fingerprint | 100% (20 of 20) | yes |
+| 6 | reports clean before and flagging after | 100% (2 of 2) | yes |
+| 7 | scenario runs with both fingerprints | 100% (40 of 40) | yes |
+
+**Decision: adopted.** Scenario runs record both fingerprints, and the verification report has a
+consistency part.
+
+- Criteria 3 and 6 rest on 2 pairs. In one workspace, 18 of 20 scenarios start their second run
+  from a different history, because the first run left a report or a pending approval. On the
+  demo data the two that rerun on equal input are `estimation_review` and `new_project_intake`.
+  So a real workspace will rarely find an earlier run with the same input, and the part will
+  mostly say so.
+- No LLM was configured, so all 55 pairs are deterministic and the LLM path is not measured.
+- A review case's agents read a stand-in tracker, while the input fingerprint reads the
+  workspace's tracker. The fingerprint therefore does not cover a tracker an agent holds on its
+  own (a plugin's, for example).
