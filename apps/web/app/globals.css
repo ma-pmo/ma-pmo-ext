@@ -486,3 +486,9 @@ td.wrap { white-space: normal; min-width: 220px; }
 
 /* OIDC sign-in card (roadmap 18) */
 .sign-in { max-width: 420px; margin: 48px auto; display: grid; gap: 12px; }
+
+/* organisation admin (roadmap 18) */
+.card-foot { padding: 12px 16px; border-top: 1px solid var(--border); }
+.card-body { padding: 12px 16px; }
+tr.selected td { background: var(--accent-soft, rgba(79, 70, 229, .06)); }
+.org-table th, .org-table td.num { white-space: nowrap; }

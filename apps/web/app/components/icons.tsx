@@ -18,6 +18,7 @@ export const Icon = {
   approvals: () => <Svg><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></Svg>,
   decisions: () => <Svg><path d="M12 3v18M5 21h14" /><path d="M4 8h16" /><path d="M7 8l-3 6a3 3 0 0 0 6 0L7 8zM17 8l-3 6a3 3 0 0 0 6 0l-3-6z" /></Svg>,
   inbox: () => <Svg><path d="M3 13l3-8h12l3 8" /><path d="M3 13v6h18v-6h-5l-1.5 3h-5L8 13H3z" /></Svg>,
+  org: () => <Svg><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M3 21h18M8 8h2M8 12h2M8 16h2M17 13h0M17 17h0" /></Svg>,
   roles: () => <Svg><circle cx="8" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M2.5 20a5.5 5.5 0 0 1 11 0M14 20a4 4 0 0 1 7.5-2" /></Svg>,
   policy: () => <Svg><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" /></Svg>,
   guardrails: () => <Svg><path d="M4 6h16M4 12h16M4 18h10" /><path d="M18 16l2 2 3-4" /></Svg>,

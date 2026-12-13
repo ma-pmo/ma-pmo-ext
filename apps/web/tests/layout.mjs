@@ -60,6 +60,7 @@ async function pages() {
     { name: "decisions", path: "/decisions" },
     { name: "inbox", path: "/inbox" },
     { name: "roles", path: "/roles" },
+    { name: "org", path: "/org" },
     { name: "policy", path: "/policy" },
     { name: "guardrails", path: "/guardrails" },
     { name: "reports", path: "/reports" },

@@ -96,6 +96,31 @@ ma-pmo workspace revoke acme bob approver
 curl -H "X-API-Key: <bob의 키>" -H "X-Workspace: acme" localhost:8000/approvals
 ```
 
+### 조직 관리 화면
+
+대시보드의 **관리 → 조직 관리**(`/org`)는 모든 워크스페이스를 한곳에 모읍니다. 저장된 멤버와 관리자,
+이번 달 지출과 월 한도, 적용 중인 정책 버전, 정지 스위치를 보여 줍니다. 버튼으로 워크스페이스의 멤버를
+열거나, 그 워크스페이스로 바꿔 비용 또는 정책 화면에서 예산과 정책을 고칩니다. 아래 카드는 역할이 어디서
+오는지 보여 줍니다. 인증 모드, OIDC라면 발급자와 그룹마다 주는 역할, API 키라면 키마다 이름과 역할을
+보여 줍니다(키 자체는 보여 주지 않음).
+
+| 할 일 | 할 수 있는 사람 |
+|---|---|
+| 모든 워크스페이스 보기, 새로 만들기, 역할이 오는 곳 보기 | 조직 관리자: 워크스페이스 없이 `admin`인 사람(일반 역할, 또는 `admin`에 연결된 OIDC 그룹) |
+| 한 워크스페이스의 멤버 부여와 회수 | 조직 관리자, 또는 그 워크스페이스에서 `admin`인 사람 |
+
+워크스페이스 관리자는 그곳에서 자기 `admin` 역할을 스스로 지울 수 없습니다(다른 관리자에게
+부탁하세요). 그래서 저장된 마지막 관리자를 실수로 잃지 않습니다. 부여와 회수는 모두 그 워크스페이스의
+결정 기록에 `membership` 기록으로, 누가 했는지와 함께 남습니다. 같은 일을 API로:
+
+```bash
+curl -H "X-API-Key: <관리자 키>" localhost:8000/org/workspaces
+curl -H "X-API-Key: <관리자 키>" -H "content-type: application/json" \
+     -d '{"principal": "ana@example.com", "role": "approver"}' localhost:8000/org/workspaces/acme/members
+curl -X DELETE -H "X-API-Key: <관리자 키>" \
+     "localhost:8000/org/workspaces/acme/members?member=ana@example.com&role=approver"
+```
+
 `GET /workspaces`는 호출자가 들어갈 수 있는 워크스페이스와 각 워크스페이스에서의 역할을 돌려줍니다.
 인증은 필요하지만 `X-Workspace`는 필요 없습니다. `GET /portfolios`는 요청한 워크스페이스의
 포트폴리오 목록입니다. 대시보드는 두 API로 사이드바의 워크스페이스·포트폴리오 선택 상자를 채우고,
