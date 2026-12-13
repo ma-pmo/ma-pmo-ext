@@ -2,6 +2,8 @@
 
 GET    /org                                         : how people get roles (auth mode, the
                                                       OIDC group map, API key names; no secrets)
+GET    /org/usage?months=6[&format=csv]             : runs, LLM calls, tokens, cost per
+                                                      workspace and month
 GET    /org/workspaces                              : each workspace with its members, budget,
                                                       policy version and stop switch
 POST   /org/workspaces                              : create one {id, name}
@@ -94,12 +96,13 @@ def access(principal: CurrentPrincipal) -> dict:
 
 
 def _summary(workspace_id: str, name: str) -> dict:
-    from ma_pmo.core import budgets, policy, safety
+    from ma_pmo.core import budgets, policy, retention, safety
 
     with workspace.use(workspace_id):
         budget = budgets.status()
         current = policy.current()
         stop = safety.stop()
+        keep = retention.periods()
     members = workspaces.members(workspace_id)
     return {"id": workspace_id, "name": name,
             "members": len({m["principal"] for m in members}),
@@ -109,7 +112,23 @@ def _summary(workspace_id: str, name: str) -> dict:
                        "limit_usd": budget["month"]["limit_usd"]},
             "policy": {"version": current["version"], "created_by": current["created_by"],
                        "created_at": current["created_at"]},
-            "stopped": bool(stop.get("all"))}
+            "stopped": bool(stop.get("all")), "retention": keep}
+
+
+@router.get("/org/usage")
+def usage(principal: CurrentPrincipal, months: int = 6, format: str = "json") -> Any:
+    """Runs, LLM calls, tokens and cost per workspace and month (`format=csv` for a sheet)."""
+    from fastapi.responses import PlainTextResponse
+
+    from ma_pmo.core import usage as ledger
+
+    _org_admin(principal)
+    data = ledger.report(months)
+    if format == "csv":
+        return PlainTextResponse(ledger.to_csv(data), media_type="text/csv", headers={
+            "content-disposition": f'attachment; filename="ma-pmo-usage-{data["months"][0]}-'
+                                   f'{data["months"][-1]}.csv"'})
+    return data
 
 
 @router.get("/org/workspaces")

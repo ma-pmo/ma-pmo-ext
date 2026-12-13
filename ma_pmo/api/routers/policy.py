@@ -111,3 +111,36 @@ def guardrail_log(name: str | None = None, point: str | None = None,
                   run: str | None = None, limit: int = Query(200, ge=1, le=1000)) -> list[dict]:
     return guardrails.log(name=name, point=point, decision=decision, outcome=outcome, run=run,
                           limit=limit)
+
+
+class RetentionChange(BaseModel):
+    periods: dict[str, int | None]  # {kind: days}; null keeps that kind for ever
+    note: str = ""
+
+
+@router.get("/retention")
+def get_retention() -> dict:
+    """How long this workspace keeps its audit records, and what applying it would delete now."""
+    from ma_pmo.core import retention
+
+    return {"periods": retention.periods(), "min_days": retention.MIN_DAYS,
+            "kinds": list(retention.KINDS), "due": retention.due()}
+
+
+@router.put("/retention")
+def change_retention(body: RetentionChange, principal: CurrentPrincipal) -> dict:
+    by = principal.subject if principal is not ANONYMOUS else "anonymous"
+    try:
+        policy.change({}, by=by, note=body.note, retention=body.periods)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    return get_retention()
+
+
+@router.post("/retention/apply")
+def apply_retention(principal: CurrentPrincipal, dry_run: bool = True) -> dict:
+    """Delete records past their period (dry_run=false), or only count them (the default)."""
+    from ma_pmo.core import retention
+
+    by = principal.subject if principal is not ANONYMOUS else "anonymous"
+    return retention.apply(by, dry_run=dry_run)

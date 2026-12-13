@@ -125,6 +125,44 @@ curl -X DELETE -H "X-API-Key: <admin key>" \
      "localhost:8000/org/workspaces/acme/members?member=ana@example.com&role=approver"
 ```
 
+### Usage and cost
+
+The **Usage and cost** card on the same screen shows, for organisation admins, what each workspace
+spent on LLM calls month by month (last 3, 6 or 12 months), with its runs and tokens; hover a month
+for its runs, calls and spend outside runs. Spend from dry runs and replays is counted apart, so
+the figures are what real runs cost. Calls with no known price are counted as unpriced, not as
+zero. **CSV** downloads one line per workspace and month, for a spreadsheet or a chargeback:
+
+```bash
+curl -H "X-API-Key: <admin key>" "localhost:8000/org/usage?months=6"
+curl -H "X-API-Key: <admin key>" "localhost:8000/org/usage?months=12&format=csv" > usage.csv
+```
+
+### Retention
+
+Each workspace sets how long it keeps its high-volume audit records: the guardrail log
+(`guardrail_checks`), the notification log (`communications`) and the cost ledger (`llm_calls`;
+summaries and budgets for older months go with it). Nothing is deleted by default: a kind with no
+period is kept for ever. A period is at least 180 days, so the guardrail log covers at least six
+months (the EU AI Act asks deployers of high-risk systems to keep logs at least that long,
+Art. 26(6); this is a floor, not legal advice). Decision records, approvals, policy versions and
+runs are never deleted.
+
+The periods are part of the workspace's policy, so setting them is an admin's job and makes a new
+policy version. Deleting is a separate step that someone runs: the **Retention** card on the
+Organisation screen shows how many records are past their period and deletes them after a
+confirmation, and each deletion is a `retention` record in the decision log with the counts.
+
+```bash
+curl -X PUT -H "X-API-Key: <admin key>" -H "X-Workspace: acme" -H "content-type: application/json" \
+     -d '{"periods": {"guardrail_checks": 365, "communications": 180}}' localhost:8000/retention
+curl -X POST -H "X-API-Key: <admin key>" -H "X-Workspace: acme" localhost:8000/retention/apply              # counts only
+curl -X POST -H "X-API-Key: <admin key>" -H "X-Workspace: acme" "localhost:8000/retention/apply?dry_run=false"
+ma-pmo retention show --all
+ma-pmo retention apply --all          # counts only
+ma-pmo retention apply --all --yes    # deletes, e.g. from a nightly cron job
+```
+
 `GET /workspaces` lists the workspaces the caller can enter, with their roles in each; it needs
 credentials but no `X-Workspace`. `GET /portfolios` lists the portfolios of the request's
 workspace. The dashboard uses both for its workspace and portfolio switcher in the sidebar, and

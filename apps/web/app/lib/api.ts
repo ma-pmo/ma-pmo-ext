@@ -33,7 +33,7 @@ async function raw(path: string, init?: RequestInit, retried = false): Promise<R
   const token = typeof window !== "undefined" && (await authConfig(base())).mode === "oidc" ? idToken() : "";
   if (token) headers.set("Authorization", `Bearer ${token}`);
   else if (key) headers.set("X-API-Key", key);
-  if (WORKSPACE) headers.set("X-Workspace", WORKSPACE);
+  if (WORKSPACE && !headers.has("X-Workspace")) headers.set("X-Workspace", WORKSPACE);
   const res = await fetch(`${base()}${path}${sep}lang=${LANG}`, { cache: "no-store", ...init, headers });
   // signed in with OIDC and the ID token ran out: refresh once and send again
   if (res.status === 401 && !retried && typeof window !== "undefined") {
@@ -191,6 +191,15 @@ export const api = {
   // the organisation's admin view (roadmap 18)
   orgAccess: () => req(`/org`),
   orgWorkspaces: () => req(`/org/workspaces`),
+  orgUsage: (months = 6) => req(`/org/usage?months=${months}`),
+  orgUsageCsv: async (months = 6) => (await raw(`/org/usage?months=${months}&format=csv`)).text(),
+  // retention of audit records in one workspace (roadmap 18), not necessarily the picked one
+  retention: (ws: string) => req(`/retention`, { headers: { "X-Workspace": ws } }),
+  setRetention: (ws: string, periods: Record<string, number | null>, note = "") =>
+    req(`/retention`, { method: "PUT", headers: { "content-type": "application/json", "X-Workspace": ws },
+      body: JSON.stringify({ periods, note }) }),
+  applyRetention: (ws: string, dryRun: boolean) =>
+    req(`/retention/apply?dry_run=${dryRun}`, { method: "POST", headers: { "X-Workspace": ws } }),
   createWorkspace: (body: { id: string; name: string }) => req(`/org/workspaces`, json(body)),
   orgMembers: (id: string) => req(`/org/workspaces/${encodeURIComponent(id)}/members`),
   grantMember: (id: string, body: { principal: string; role: string }) =>

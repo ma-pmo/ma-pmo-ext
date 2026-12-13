@@ -121,6 +121,42 @@ curl -X DELETE -H "X-API-Key: <관리자 키>" \
      "localhost:8000/org/workspaces/acme/members?member=ana@example.com&role=approver"
 ```
 
+### 사용량과 비용
+
+같은 화면의 **사용량과 비용** 카드는 조직 관리자에게 워크스페이스마다 LLM 호출에 쓴 돈을 월별로(최근 3, 6,
+12개월) 실행 수, 토큰과 함께 보여 줍니다. 월 위에 마우스를 올리면 실행, 호출, 실행 밖 지출이 나옵니다.
+드라이런과 리플레이의 지출은 따로 세므로 이 숫자는 실제 실행의 비용입니다. 가격을 모르는 호출은 0으로
+세지 않고 "가격 모름"으로 셉니다. **CSV**는 워크스페이스와 월마다 한 줄씩 내려받아 스프레드시트나
+부서별 비용 배분에 씁니다.
+
+```bash
+curl -H "X-API-Key: <관리자 키>" "localhost:8000/org/usage?months=6"
+curl -H "X-API-Key: <관리자 키>" "localhost:8000/org/usage?months=12&format=csv" > usage.csv
+```
+
+### 보관 기간
+
+워크스페이스마다 양이 많은 감사 기록을 얼마나 보관할지 정합니다. 대상은 가드레일 기록(`guardrail_checks`),
+알림 기록(`communications`), 비용 장부(`llm_calls`, 지난 달의 요약과 예산 계산도 함께 사라짐)입니다.
+기본값은 아무것도 지우지 않는 것입니다. 기간을 정하지 않은 종류는 계속 보관합니다. 기간은 최소 180일이라
+가드레일 기록은 적어도 6개월을 덮습니다(EU AI Act는 고위험 시스템 배포자에게 로그를 적어도 그만큼
+보관하라고 합니다, 제26조 6항. 최소선일 뿐 법률 조언이 아닙니다). 결정 기록, 승인, 정책 버전, 실행
+기록은 지우지 않습니다.
+
+기간은 워크스페이스 정책의 일부라서 관리자만 정할 수 있고, 정할 때마다 새 정책 버전이 생깁니다. 지우는
+일은 누군가 따로 실행하는 단계입니다. 조직 관리 화면의 **보관 기간** 카드가 기간이 지난 기록 수를
+보여 주고 확인을 받은 뒤 지우며, 지울 때마다 결정 기록에 건수와 함께 `retention` 기록이 남습니다.
+
+```bash
+curl -X PUT -H "X-API-Key: <관리자 키>" -H "X-Workspace: acme" -H "content-type: application/json" \
+     -d '{"periods": {"guardrail_checks": 365, "communications": 180}}' localhost:8000/retention
+curl -X POST -H "X-API-Key: <관리자 키>" -H "X-Workspace: acme" localhost:8000/retention/apply              # 세기만 함
+curl -X POST -H "X-API-Key: <관리자 키>" -H "X-Workspace: acme" "localhost:8000/retention/apply?dry_run=false"
+ma-pmo retention show --all
+ma-pmo retention apply --all          # 세기만 함
+ma-pmo retention apply --all --yes    # 실제로 지움, 예: 매일 밤 cron
+```
+
 `GET /workspaces`는 호출자가 들어갈 수 있는 워크스페이스와 각 워크스페이스에서의 역할을 돌려줍니다.
 인증은 필요하지만 `X-Workspace`는 필요 없습니다. `GET /portfolios`는 요청한 워크스페이스의
 포트폴리오 목록입니다. 대시보드는 두 API로 사이드바의 워크스페이스·포트폴리오 선택 상자를 채우고,

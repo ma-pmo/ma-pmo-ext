@@ -223,7 +223,7 @@ def _get_routes() -> dict[str, dict]:
 
 # the organisation's admin view shows every workspace on purpose; only an admin of every
 # workspace may call it (tests/test_org.py checks that everyone else gets 403)
-ORG_WIDE = {"/org", "/org/workspaces"}
+ORG_WIDE = {"/org", "/org/workspaces", "/org/usage"}
 
 
 def test_no_get_route_shows_another_workspace(other, client):
