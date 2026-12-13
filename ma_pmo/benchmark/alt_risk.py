@@ -23,8 +23,7 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from ma_pmo.agents.risk_features import task_features
-from ma_pmo.benchmark.features import NAMES
+from ma_pmo.agents.risk_features import NAMES, task_features
 from ma_pmo.benchmark.history import GRACE
 from ma_pmo.benchmark.predict import _forest, _scores, contract_rows
 from ma_pmo.benchmark.replay import ReplayTracker, as_of, portfolio_id
