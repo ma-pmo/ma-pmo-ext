@@ -8,6 +8,7 @@ import { useI18n } from "../lib/i18n";
 import { usePlace } from "../lib/place";
 import { Card, PageHeader, ErrorCard } from "../components/shell";
 import { Icon } from "../components/icons";
+import { RetentionCard, UsageCard } from "./parts";
 
 type Ws = {
   id: string; name: string; members: number; admins: string[]; stopped: boolean;
@@ -154,6 +155,9 @@ export default function Org() {
           </>
         )}
       </Card>
+
+      {members !== null && <RetentionCard ws={ws} />}
+      {rows !== null && <UsageCard />}
 
       {access && (
         <Card title={o.access} desc={o.modes[access.mode] ?? access.mode} flush>

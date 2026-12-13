@@ -29,7 +29,7 @@ type Owed = { id: string; consequent: string; state: string; debtor: string; cre
   due: string | null; history: { op: string; by: string; at: string; note: string }[] };
 
 const KINDS = ["gate", "report", "risk", "allocation", "schedule", "workflow_publish",
-  "model_recommendation", "budget", "membership"];
+  "model_recommendation", "budget", "membership", "retention"];
 const STATUSES = ["proposed", "committed", "accepted", "rejected", "superseded"];
 const TONE: Record<string, string> = { committed: "green", accepted: "green", rejected: "red",
   proposed: "amber", superseded: "" };

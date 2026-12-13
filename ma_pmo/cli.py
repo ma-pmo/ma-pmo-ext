@@ -672,6 +672,15 @@ def main(argv: list[str] | None = None) -> int:
     for verb in ("approve", "reject"):
         recsub.add_parser(verb).add_argument("id", type=int)
 
+    ret = sub.add_parser("retention", help="how long audit records are kept, and deleting the "
+                                            "ones past it (docs/AUTH.md#retention)")
+    ret.add_argument("action", choices=["show", "apply"])
+    ret.add_argument("--workspace", help="one workspace (default: MA_PMO_WORKSPACE); --all for "
+                                         "every one")
+    ret.add_argument("--all", action="store_true", help="every workspace")
+    ret.add_argument("--yes", action="store_true",
+                     help="apply: really delete (without it, only count)")
+
     serve = sub.add_parser("serve", help="start the FastAPI server")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
@@ -890,6 +899,26 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_commitments(ns)
     elif ns.command == "recommendation":
         return _cmd_recommendation(ns)
+    elif ns.command == "retention":
+        from ma_pmo.core import retention, workspace
+        from ma_pmo.db import workspaces as ws_store
+
+        names = ([w["id"] for w in ws_store.list_all()] if ns.all
+                 else [ns.workspace or workspace.current()])
+        for name in names:
+            with workspace.use(name):
+                if ns.action == "show":
+                    found = retention.due()
+                else:
+                    found = retention.apply("cli", dry_run=not ns.yes)["kinds"]
+            for kind, info in found.items():
+                keep = f"{info['days']} days" if info["days"] else "for ever"
+                gone = (f", deleted {info['deleted']}" if "deleted" in info
+                        else f", {info['rows']} past it")
+                print(f"{name:<16} {kind:<18} kept {keep}{gone}")
+        if ns.action == "apply" and not ns.yes:
+            print("dry run: nothing deleted (add --yes to delete)")
+        return 0
     elif ns.command == "serve":
         import uvicorn
 
