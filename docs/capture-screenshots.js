@@ -25,11 +25,22 @@ if (!outDir) {
 }
 fs.mkdirSync(outDir, { recursive: true });
 
+// the Next.js dev badge (next dev) is not part of the product: keep it out of the pictures
+const hideDevBadge = (context) => context.addInitScript(() => {
+  const style = () => {
+    const el = document.createElement("style");
+    el.textContent = "nextjs-portal { display: none !important; }";
+    document.head.appendChild(el);
+  };
+  if (document.head) style(); else document.addEventListener("DOMContentLoaded", style);
+});
+
 (async () => {
   const browser = await chromium.launch({ channel: "chrome", headless: true });
 
   // 1) one screenshot per page and language
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: "light" });
+  await hideDevBadge(ctx);
   const page = await ctx.newPage();
   const go = async (route, lang) => {
     await page.goto(`${BASE}${route}${route.includes("?") ? "&" : "?"}lang=${lang}`);
@@ -82,7 +93,7 @@ fs.mkdirSync(outDir, { recursive: true });
     await top(page.locator(".card", { hasText: lang === "ko" ? "모델 추천" : "Model recommendations" }));
     await shot(`recommendations-${lang}.png`);
     // decisions, commitments and roles (roadmaps 8, 9), policy and guardrails (roadmap 10)
-    for (const page_ of ["decisions", "inbox", "roles", "policy", "guardrails"]) {
+    for (const page_ of ["decisions", "inbox", "roles", "org", "policy", "guardrails"]) {
       await go(`/${page_}`, lang);
       if (page_ === "guardrails") {  // what the guardrails found, not every allow
         await page.locator(".check-target input").check(); await page.waitForTimeout(800);
@@ -98,6 +109,7 @@ fs.mkdirSync(outDir, { recursive: true });
     const framesDir = path.join(outDir, "frames");
     fs.mkdirSync(framesDir, { recursive: true });
     const g = await browser.newContext({ viewport: { width: 1280, height: 760 }, deviceScaleFactor: 1, locale: "en-US" });
+    await hideDevBadge(g);
     const p = await g.newPage();
     let n = 0;
     const snap = (hold = 1) => p.screenshot({ path: path.join(framesDir, `${String(n++).padStart(3, "0")}_${hold}.png`) });

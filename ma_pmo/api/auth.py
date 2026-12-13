@@ -47,7 +47,8 @@ from ma_pmo.core.workspace import ROLES
 PUBLIC_PATHS = {"/health", "/auth/config", "/docs", "/docs/oauth2-redirect", "/redoc",
                 "/openapi.json"}
 # about the caller, not about a workspace: authenticated, but no workspace is picked
-ACCOUNT_PATHS = {"/workspaces"}
+ACCOUNT_PATHS = {"/workspaces", "/org"}
+ACCOUNT_PREFIX = "/org/"  # the organisation's admin view (roadmap 18): checks roles itself
 MIN_KEY_LENGTH = 16
 # POSTs that only check what they are sent and store nothing: open in read-only mode too
 READ_ONLY_OPEN = {"/templates/validate", "/workflows/validate"}
@@ -247,7 +248,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
                               "인증이 필요합니다: 로그인하거나 API 키를 보내 주세요")},
                 status_code=401, headers={"WWW-Authenticate": "Bearer"},
             )
-        if request.url.path in ACCOUNT_PATHS:
+        if request.url.path in ACCOUNT_PATHS or request.url.path.startswith(ACCOUNT_PREFIX):
             request.state.principal = found
             return await call_next(request)
         name = request.headers.get(workspace.HEADER) or workspace.current()

@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { api, apiBase } from "../lib/api";
-import { authConfig, idToken, refresh, signIn, signedIn, signOut, type AuthConfig } from "../lib/oidc";
+import { authConfig, forget, idToken, refresh, signIn, signedIn, signOut, type AuthConfig } from "../lib/oidc";
 import { useI18n } from "../lib/i18n";
 import { usePlace } from "../lib/place";
 import type { Lang } from "../lib/messages";
@@ -14,7 +14,7 @@ const LANGS: { code: Lang; label: string }[] = [
   { code: "ko", label: "한국어" },
 ];
 
-type Item = { href: string; key: "overview" | "projects" | "raid" | "resources" | "dashboard" | "scenarios" | "workflows" | "approvals" | "inbox" | "decisions" | "reports" | "evaluation" | "costs" | "integrations" | "roles" | "policy" | "guardrails"; icon: () => ReactElement };
+type Item = { href: string; key: "overview" | "projects" | "raid" | "resources" | "dashboard" | "scenarios" | "workflows" | "approvals" | "inbox" | "decisions" | "reports" | "evaluation" | "costs" | "integrations" | "org" | "roles" | "policy" | "guardrails"; icon: () => ReactElement };
 // what a PMO works with first; then analysis; agent and platform settings last (UI/UX phase 1)
 const GROUPS: { key: "work" | "insights" | "admin"; items: Item[] }[] = [
   {
@@ -43,6 +43,7 @@ const GROUPS: { key: "work" | "insights" | "admin"; items: Item[] }[] = [
     { href: "/costs", key: "costs", icon: Icon.costs },
     { href: "/policy", key: "policy", icon: Icon.policy },
     { href: "/guardrails", key: "guardrails", icon: Icon.guardrails },
+    { href: "/org", key: "org", icon: Icon.org },
     { href: "/roles", key: "roles", icon: Icon.roles },
     { href: "/integrations", key: "integrations", icon: Icon.integrations },
   ] },
@@ -64,6 +65,7 @@ export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
     authConfig(apiBase()).then(async (cfg) => {
       setAuth(cfg);
+      if (cfg.mode !== "oidc" && cfg.mode !== "unknown") forget();
       if (cfg.mode !== "oidc" || path === "/auth/callback" || idToken()) return setGate("open");
       setGate((await refresh(cfg).catch(() => false)) ? "open" : "signin");
     });
@@ -91,7 +93,7 @@ export function Shell({ children }: { children: ReactNode }) {
     poll();
     api.whoami().then((w) => alive && setMe(w)).catch(() => {
       // signed in, but no group gives a role here: say so, with a way to sign out
-      if (alive && idToken()) setDenied(true);
+      authConfig(apiBase()).then((cfg) => alive && cfg.mode === "oidc" && idToken() && setDenied(true));
     });
     const id = setInterval(poll, 15000);
     return () => { alive = false; clearInterval(id); };

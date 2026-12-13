@@ -29,7 +29,8 @@ async function raw(path: string, init?: RequestInit, retried = false): Promise<R
   const sep = path.includes("?") ? "&" : "?";
   const headers = new Headers(init?.headers);
   const key = apiKey();
-  const token = idToken();
+  // an ID token only when the API signs people in with OIDC (a leftover one is not sent)
+  const token = typeof window !== "undefined" && (await authConfig(base())).mode === "oidc" ? idToken() : "";
   if (token) headers.set("Authorization", `Bearer ${token}`);
   else if (key) headers.set("X-API-Key", key);
   if (WORKSPACE) headers.set("X-Workspace", WORKSPACE);
@@ -187,6 +188,15 @@ export const api = {
     req(`/questions/${encodeURIComponent(id)}/answer`, {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ by, value }),
     }),
+  // the organisation's admin view (roadmap 18)
+  orgAccess: () => req(`/org`),
+  orgWorkspaces: () => req(`/org/workspaces`),
+  createWorkspace: (body: { id: string; name: string }) => req(`/org/workspaces`, json(body)),
+  orgMembers: (id: string) => req(`/org/workspaces/${encodeURIComponent(id)}/members`),
+  grantMember: (id: string, body: { principal: string; role: string }) =>
+    req(`/org/workspaces/${encodeURIComponent(id)}/members`, json(body)),
+  revokeMember: (id: string, member: string, role: string) =>
+    req(`/org/workspaces/${encodeURIComponent(id)}/members?member=${encodeURIComponent(member)}&role=${encodeURIComponent(role)}`, { method: "DELETE" }),
   roles: () => req(`/roles`),
   assignRole: (body: { kind: string; role: string; person: string; project?: string }) =>
     req(`/roles`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),

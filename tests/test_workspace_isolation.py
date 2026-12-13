@@ -56,6 +56,10 @@ QUERY = {"/knowledge/search": {"q": "lesson risk schedule"},
          "/roles/who": {"kind": "gate", "project": MARK}}
 # GET routes with path parameters: the other workspace's id, and what `default` must answer
 PATH = {
+    # the organisation's admin view lists every workspace by design (admin everywhere only);
+    # an unknown one is not found
+    "/org/workspaces/{workspace_id}/members": (f"/org/workspaces/{MARK}/members",
+                                               lambda r: r.status_code == 404),
     "/runs/{run_id}": (f"/runs/run-{MARK}", lambda r: r.status_code == 404),
     "/portfolio/{portfolio_id}": (f"/portfolio/PORTFOLIO%23{MARK}",
                                   lambda r: r.json()["found"] is False),
@@ -217,9 +221,16 @@ def _get_routes() -> dict[str, dict]:
     return {path: ops["get"] for path, ops in app.openapi()["paths"].items() if "get" in ops}
 
 
+# the organisation's admin view shows every workspace on purpose; only an admin of every
+# workspace may call it (tests/test_org.py checks that everyone else gets 403)
+ORG_WIDE = {"/org", "/org/workspaces"}
+
+
 def test_no_get_route_shows_another_workspace(other, client):
     uncovered, checked = [], []
     for path, op in _get_routes().items():
+        if path in ORG_WIDE:
+            continue
         if "{" in path:
             if path not in PATH:
                 uncovered.append(path)

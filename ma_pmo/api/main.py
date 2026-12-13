@@ -38,6 +38,7 @@ from ma_pmo.api.routers import (  # noqa: E402
     kpi,
     messages,
     orchestrate,
+    org,
     overview,
     planning,
     policy,
@@ -107,6 +108,7 @@ app.add_middleware(
 
 app.include_router(orchestrate.router)
 app.include_router(approvals.router)
+app.include_router(org.router)
 app.include_router(kpi.router)
 app.include_router(risks.router)
 app.include_router(planning.router)

@@ -94,7 +94,7 @@ def record(kind: str, subject: str, title: str, status: str, project: str | None
 def _project_of(kind: str, subject: str) -> str | None:
     """Agent decisions are about a project: PROJ-31/G3-execution, PROJ-31/risk, ..."""
     head = subject.split("/")[0]
-    unscoped = {"report", "workflow_publish", "recovery"}
+    unscoped = {"report", "workflow_publish", "recovery", "membership"}
     return head if "/" in subject and kind not in unscoped else None
 
 

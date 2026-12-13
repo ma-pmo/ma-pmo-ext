@@ -99,6 +99,32 @@ ma-pmo workspace revoke acme bob approver
 curl -H "X-API-Key: <bob's key>" -H "X-Workspace: acme" localhost:8000/approvals
 ```
 
+### Organisation screen
+
+**Admin → Organisation** in the dashboard (`/org`) puts every workspace in one place: its stored
+members and admins, this month's spend against the monthly limit, the policy version in force and
+the stop switch. Buttons open a workspace's members, or switch to it on the Costs or Policy page
+to change its budget or policy. A card at the bottom shows where roles come from: the auth mode,
+and for OIDC the issuer and each group with the roles it gives, or for API keys each key's name
+and roles (never the key).
+
+| What | Who |
+|---|---|
+| see every workspace, create one, see where roles come from | an organisation admin: `admin` with no workspace (a plain role, or an OIDC group mapped to `admin`) |
+| grant and revoke members of one workspace | an organisation admin, or someone who is `admin` in that workspace |
+
+A workspace admin cannot remove their own `admin` role there (ask another admin), so a
+workspace cannot lose its last stored admin by accident. Every grant and revoke is a
+`membership` record in that workspace's decision log, with who made it. The same API:
+
+```bash
+curl -H "X-API-Key: <admin key>" localhost:8000/org/workspaces
+curl -H "X-API-Key: <admin key>" -H "content-type: application/json" \
+     -d '{"principal": "ana@example.com", "role": "approver"}' localhost:8000/org/workspaces/acme/members
+curl -X DELETE -H "X-API-Key: <admin key>" \
+     "localhost:8000/org/workspaces/acme/members?member=ana@example.com&role=approver"
+```
+
 `GET /workspaces` lists the workspaces the caller can enter, with their roles in each; it needs
 credentials but no `X-Workspace`. `GET /portfolios` lists the portfolios of the request's
 workspace. The dashboard uses both for its workspace and portfolio switcher in the sidebar, and

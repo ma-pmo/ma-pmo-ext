@@ -58,6 +58,11 @@ const store = (t: { id_token: string; refresh_token?: string }) => {
   sessionStorage.setItem(KEY, JSON.stringify({ id_token: t.id_token, refresh_token: t.refresh_token, exp }));
 };
 
+/** Forget this tab's sign-in, e.g. when the API no longer uses OIDC. */
+export function forget() {
+  if (typeof window !== "undefined") sessionStorage.removeItem(KEY);
+}
+
 /** The ID token to send, if this tab is signed in and it has not expired. */
 export function idToken(): string {
   if (typeof window === "undefined") return "";
