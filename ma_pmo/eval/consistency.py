@@ -10,6 +10,8 @@ changed.
 """
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Any
 
 from sqlalchemy import select, update
@@ -50,20 +52,39 @@ def _fresh(sid: str) -> dict[str, Any]:
         return _scenario(sid)
 
 
+@contextmanager
+def _input_at_start() -> Iterator[None]:
+    """A review case starts its run with `runs.track`, not as a scenario run. Take the input
+    fingerprint where a scenario run takes it: when the run starts (the workspace's own
+    tracker)."""
+    original = runs.track
+
+    @contextmanager
+    def track(kind: str, workflow: str, scope: str, **kw: Any) -> Iterator[str]:
+        with original(kind, workflow, scope, **kw) as rid:
+            spec = (kw.get("state") or {}).get("spec") or {}
+            runs.update_state(rid, input=fingerprint.take_input(spec, scope))
+            yield rid
+
+    runs.track = track  # type: ignore[assignment]
+    try:
+        yield
+    finally:
+        runs.track = original  # type: ignore[assignment]
+
+
 def _review_case(case: Any) -> dict[str, Any]:
-    """A review case does not go through a scenario run, so both fingerprints are taken after
-    it, inside its workspace (the input with the workspace's own tracker)."""
+    """The input fingerprint is taken when the run starts, the output inside its workspace
+    after the commit gate."""
     from ma_pmo.eval import records, review
 
     def inside() -> dict[str, Any]:
         rid = _latest()
-        state = runs.get_state(rid)
-        return {"run_id": rid,
-                "input": fingerprint.take_input(state.get("spec") or {}, review.SCOPE)["digest"],
+        return {"run_id": rid, "input": (runs.get_state(rid).get("input") or {}).get("digest"),
                 "output": fingerprint.take_output(rid)["digest"],
                 "llm_calls": fingerprint.llm_calls(rid)}
 
-    with records._stand_ins([0, 0]), records._telling():
+    with records._stand_ins([0, 0]), records._telling(), _input_at_start():
         got = review.run_with(review.portfolio(case), review.workflow("+alternatives"),
                               alternatives=True, inspect=inside)
     return dict(got["inspected"])
