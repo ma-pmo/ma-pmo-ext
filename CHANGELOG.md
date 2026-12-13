@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 - **Decision assessment evaluation, not adopted** ([docs/ASSESS-EVAL.md](docs/ASSESS-EVAL.md), roadmap 14 step 1): `ma-pmo eval --assessment` calibrates each judgment on a decision (proposer, builder, dedicated reviewer) and combines them through a pattern table, on 70 labelled decisions from the review evaluation's cases, scored leave one case out against criteria committed before the run. Conflicts still reach a person (100%), no control is held, and every committed decision gets evidence and a combined confidence, but the combined confidence's ECE (0.044) is above the proposer's (0.028), which is calibrated while separating nothing. So the assessment does not ship in the API; the code and the evaluation stay, and a second round needs a criterion that rewards discrimination and new labelled decisions.
+- **Decision assessment, round 2, not adopted** ([docs/ASSESS-EVAL.md](docs/ASSESS-EVAL.md)): `ma-pmo eval --assessment --replay DATA` labels each gate and report by what happened to 711 Public Jira test releases (tables fitted on the earliest 70% of releases), against a plan merged before the run. The combined confidence ties the proposer's exactly (Brier 0.1102 both), because on releases the reviewers challenge every passing gate and verify every failing one: their verdicts carry nothing the gate's own decision does not. The challenges point the right way (a challenged passing gate is right 56 of 227 times), but there is nothing to combine, so the assessment still does not ship.
 
 ## [0.14.0] - 2026-12-13
 
@@ -330,6 +331,7 @@ First public release.
 ### [Unreleased]
 
 - 추가: **결정 평가의 평가, 채택하지 않음**([docs/ASSESS-EVAL.ko.md](docs/ASSESS-EVAL.ko.md), 로드맵 14 1단계). `ma-pmo eval --assessment`가 결정에 붙은 판단(제안자, 빌더, 전담 검토자)을 각각 보정하고 패턴 표로 합칩니다. 검토 평가 사례에서 나온 라벨 결정 70개에서 사례 하나씩 떼어 놓고, 실행 전에 커밋한 기준으로 쟀습니다. 충돌은 여전히 사람에게 가고(100%), 대조군은 보류되지 않으며, 확정된 결정 모두에 근거와 종합 신뢰도가 붙습니다. 하지만 종합 신뢰도의 ECE(0.044)가 제안자(0.028)보다 높습니다. 제안자 신뢰도는 보정되어 있지만 아무것도 가르지 않습니다. 그래서 API에 넣지 않습니다. 코드와 평가는 남기며, 2차에는 가르는 힘을 보상하는 기준과 새 라벨 결정이 필요합니다.
+- 추가: **결정 평가 2차, 채택하지 않음**([docs/ASSESS-EVAL.ko.md](docs/ASSESS-EVAL.ko.md)). `ma-pmo eval --assessment --replay DATA`가 공개 Jira 시험 릴리스 711개에 실제로 일어난 일로 게이트와 보고서에 라벨을 붙입니다(표는 앞선 70% 릴리스로 맞춤). 계획은 실행 전에 머지했습니다. 종합 신뢰도는 제안자와 정확히 같습니다(Brier 둘 다 0.1102). 릴리스에서 검토자가 통과하는 게이트에는 모두 이의를 걸고 실패하는 게이트는 모두 확인해서, 판정에 게이트 자신의 결정에 없는 정보가 없기 때문입니다. 이의는 방향이 맞지만(이의가 붙은 통과 게이트는 227개 중 56개만 맞음) 합칠 것이 없으므로 여전히 내보내지 않습니다.
 
 ### [0.14.0] - 2026-12-13
 

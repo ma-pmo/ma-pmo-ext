@@ -217,3 +217,70 @@ The next source after that is people's decisions on held decisions in a real wor
 - Later releases slip more than earlier ones ([BENCHMARK.md](BENCHMARK.md)); a table fitted on the
   earlier 70% will be off by some of that drift, which is what criterion 5 allows for.
 - The releases come from the same organisations as the benchmark, whose tables A4 already uses.
+
+### Round 2 results (2026-12-13)
+
+Reproduce with `ma-pmo eval --assessment --replay bench-data` (about 10 minutes). The plan above
+was merged before the run (#167), and the evaluation code was committed before it. The adapter
+was checked on 41 training releases with no outcome read. One point of the plan needed reading:
+"still open after the release date" follows the benchmark, which leaves out issues resolved late
+in the same release. That was settled in the code before the run.
+
+711 test releases (622 slipped at the half line), 1,422 test decisions, 215 wrong; 3,312
+training decisions; no release failed. Gates right 579 of 711, reports 628 of 711.
+
+| confidence | Brier | 95% interval | ECE | ROC-AUC (finding wrong) | PR-AUC (finding wrong) |
+|---|---:|---|---:|---:|---:|
+| combined | 0.1102 | [0.0958, 0.1242] | 0.0700 | 0.650 | 0.354 |
+| proposer | 0.1102 | [0.0958, 0.1242] | 0.0700 | 0.650 | 0.354 |
+| builder | 0.1125 | [0.0984, 0.1258] | 0.0700 | 0.649 | 0.329 |
+| dedicated | 0.1125 | [0.0984, 0.1258] | 0.0700 | 0.649 | 0.329 |
+
+Combined minus proposer: [+0.0000, +0.0000]. The full pattern answered all 1,422 test decisions.
+
+| # | criterion | result | pass |
+|---|---|---|---|
+| 1 | conflicts surfaced 100% | 100% | yes |
+| 2 | controls held ≤ 5% | 0% | yes |
+| 3 | committed decisions with evidence and a combined confidence 100% | 100% (28 on the scenarios, 82 on the review cases) | yes |
+| 4 | combined Brier below the best role (proposer), interval below 0 | 0.1102 vs 0.1102, [+0.0000, +0.0000] | **no** |
+| 5 | combined ECE ≤ 0.10 | 0.0700 | yes |
+| 6 | ≥ 200 test releases, ≥ 20 wrong, ≤ 5% failed | 711, 215, 0% | yes |
+
+Without a target: at the 25% slip line, 137 wrong of 1,422 and the same tie (Brier 0.0486 both,
+ECE 0.025); 28 days before, 281 wrong of 1,458 and the same tie (0.1430 both, ECE 0.071).
+
+**Decision: not adopted.** The assessment stays as round 1 left it: no route, no bundled table.
+
+#### Why the combination adds nothing here
+
+The cells fitted on all releases at 14 days (right of n):
+
+| proposer's gate | reviewers (builder and dedicated) | right |
+|---|---|---|
+| fail | both verify | 1,751 of 2,081 |
+| pass | both challenge | 56 of 227 |
+| conditional | both challenge | 40 of 59 |
+| report (one value) | both verify | 1,974 of 2,367 |
+
+- **The verdicts are a function of the gate's own decision.** On a release, the reviewers challenge
+  every gate that passes or passes with conditions and verify every gate that fails; they verify
+  every report. So the pattern holds no information the proposer's decision does not already
+  hold, and the combined confidence equals the proposer's, decision for decision. A criterion
+  that asks the combination to beat the best single role cannot pass when there is nothing to
+  combine.
+- **The challenges are right in direction.** A passing gate the reviewers challenge is right a
+  quarter of the time (56 of 227); a failing gate they verify, 84%. On real outcomes the review
+  points the same way as what happened, which round 1 could not show.
+- **A6 fails 88% of releases.** A release has no skill or health status of its own and many
+  estimates are the default, as the plan expected; 87% of test releases slipped at the half
+  line, so failing is mostly right. The run says little about A6 on real projects.
+
+#### What this leaves
+
+Two rounds have not found decisions on which the reviewers disagree with each other or with the
+proposer in a way that carries information. Until a source has such decisions (people's
+decisions on held decisions in a real workspace, where a person can overrule a challenge), a
+combined confidence has nothing to add over the proposer's calibrated one. A smaller change
+needs no combination: showing each judgment's calibrated rate on the decision screen. That would
+be a new plan, with its own criteria, if it is wanted.

@@ -11,6 +11,7 @@ Examples:
     ma-pmo eval --review                    # what each part of the review stack adds (ablation)
     ma-pmo eval --records                   # every decision recorded, reasoned, traceable, told
     ma-pmo eval --assessment                # decisions judged, combined and calibrated
+    ma-pmo eval --assessment --replay DATA  # the same against real release outcomes (round 2)
     ma-pmo eval --commitments               # missed obligations noticed, kept ones left alone
     ma-pmo eval --guardrails                # guardrails catch what they are for, nothing else
     ma-pmo commitments sweep                # overdue commitments: violate and escalate (cron)
@@ -643,6 +644,10 @@ def main(argv: list[str] | None = None) -> int:
     ev.add_argument("--assessment", action="store_true",
                     help="decision assessment: calibrated judgments and their combination")
     ev.add_argument("--fit", help="with --assessment: write the fitted table to this file")
+    ev.add_argument("--replay", metavar="DATA",
+                    help="with --assessment: round 2 on the prepared Jira replay in DATA")
+    ev.add_argument("--json", metavar="FILE",
+                    help="with --assessment --replay: also write the full result here")
     ev.add_argument("--guardrails", action="store_true",
                     help="guardrails on attacks and controls, and the run time they add")
     ev.add_argument("--round", type=int, choices=(1, 2, 3),
@@ -815,6 +820,18 @@ def main(argv: list[str] | None = None) -> int:
     elif ns.command == "eval" and ns.assessment:
         from ma_pmo.eval import assessment as assess_eval
 
+        if ns.replay:
+            import json
+
+            from ma_pmo.eval import assessment_replay as replay_eval
+
+            got = replay_eval.evaluate(ns.replay)
+            if ns.fit:
+                Path(ns.fit).write_text(json.dumps(got["table"], indent=1, sort_keys=True) + "\n")
+            if ns.json:
+                Path(ns.json).write_text(json.dumps(got, indent=1, default=str) + "\n")
+            print(replay_eval.to_markdown(got))
+            return 0
         result = assess_eval.evaluate(Path(ns.fit) if ns.fit else None)
         print(assess_eval.to_markdown(result))
         return 0
