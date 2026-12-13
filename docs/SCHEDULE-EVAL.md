@@ -113,3 +113,28 @@ that all tasks are done is small and right on average (1.4% forecast, 1.5% obser
 
 The user chose to look for the cause inside the training releases only, fix it there, write the
 fix down here before running again, and run the test once more.
+
+### Looking for the cause in the training releases
+
+Only training releases were used. Profiles were fitted on the first 80% of them (1,343) and the
+last 20% (336) were forecast at k = 14 with 2,000 runs. The candidates and the rule to pick one
+were fixed before this ran: A as in the first run; B, profiles from only the N latest fitting
+releases, N = 200, 400 or 800; C, only releases with a similar number of open tasks (half to
+twice). The one with the smallest |P80 share - 80%| + |P50 share - 50%| is picked.
+
+| candidate | within P80 | within P50 |
+|---|---:|---:|
+| A, every release (first run) | 72.9% | 34.8% |
+| **B, latest 200** | **79.5%** | **46.4%** |
+| B, latest 400 | 78.6% | 44.6% |
+| B, latest 800 | 78.0% | 42.6% |
+| C, similar size | 70.8% | 35.7% |
+
+The training releases show the same optimism as the test, so the cause is not the test set. The
+later the profiles, the better: tasks were resolved more slowly in later years than in earlier
+ones, and profiles from 2005 to 2015 make a 2018 release look faster than it was. Size does not
+explain it.
+
+**Fix, fixed before the second run:** profiles come from the 200 latest training releases at each
+k (`RECENT = 200`), for the evaluation and for the model file. Nothing else changes: same test
+releases, same 10,000 runs, same criteria.

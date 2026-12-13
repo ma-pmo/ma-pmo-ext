@@ -20,6 +20,9 @@ from ma_pmo.benchmark.replay import ReplayTracker, as_of, portfolio_id
 KS = (14, 28)
 MIN_OPEN = 20
 TRAIN_SHARE = 0.7
+# profiles from only the latest training releases: tasks resolved more slowly in later years,
+# picked on the training releases alone after the first run (docs/SCHEDULE-EVAL.md)
+RECENT = 200
 LOW, HIGH = 0.2, 0.5  # PIT at or above: within P80, within P50
 TARGETS = {"p80": (0.75, 0.85), "p50": (0.40, 0.60)}
 
@@ -59,6 +62,11 @@ def split(rels: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[s
     return rels[:cut], rels[cut:]
 
 
+def recent(train: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The training releases the profiles come from: the latest `RECENT` (date order)."""
+    return train[-RECENT:] if RECENT else train
+
+
 def _issues(tracker: ReplayTracker, rel: dict[str, Any]) -> dict[str, IssueHistory]:
     return {h.key: h for h in tracker.issues[rel["ref"]] if h.key in rel["open"]}
 
@@ -95,8 +103,10 @@ def fit(tracker: ReplayTracker, ks: tuple[int, ...] = KS,
     sets, info = {}, {}
     for k in ks:
         train, test = split(releases_at(tracker, k))
-        sets[str(k)] = profiles(tracker, train)
-        info[str(k)] = {"train": len(train), "test": len(test),
+        sets[str(k)] = profiles(tracker, recent(train))
+        info[str(k)] = {"train": len(train), "profiled": len(recent(train)),
+                        "profiled_from": recent(train)[0]["release"].release_date.isoformat()
+                        if train else None, "test": len(test),
                         "train_until": train[-1]["release"].release_date.isoformat()
                         if train else None}
     return {"format": mc.FORMAT, "states": list(mc.STATES), "points": mc.POINTS,
@@ -113,7 +123,7 @@ def _due(rel: dict[str, Any]) -> datetime:
 
 def evaluate_k(tracker: ReplayTracker, k: int, runs: int = mc.RUNS) -> dict[str, Any]:
     train, test = split(releases_at(tracker, k))
-    prof = profiles(tracker, train)
+    prof = profiles(tracker, recent(train))
     rows = []
     for rel in test:
         due = _due(rel)

@@ -76,6 +76,7 @@ def _releases(n=10):
 
 def test_the_evaluation_fits_on_early_releases_and_scores_late_ones(monkeypatch, tmp_path):
     monkeypatch.setattr(schedule, "MIN_OPEN", 4)
+    monkeypatch.setattr(schedule, "RECENT", 5)
     tracker = _releases()
     rels = schedule.releases_at(tracker, 14)
     train, test = schedule.split(rels)
@@ -83,7 +84,8 @@ def test_the_evaluation_fits_on_early_releases_and_scores_late_ones(monkeypatch,
     assert train[-1]["release"].release_date < test[0]["release"].release_date
     model = schedule.fit(tracker, ks=(14,))
     prof = model["sets"]["14"]
-    assert len(prof["releases"]) == 7 and prof["pooled"]["started"]["never"] == 0.0
+    assert len(prof["releases"]) == 5 and prof["pooled"]["started"]["never"] == 0.0
+    assert model["meta"]["releases"]["14"]["profiled"] == 5
     assert prof["pooled"]["not_started"]["never"] == 1.0
     res = schedule.evaluate_k(tracker, 14, runs=200)
     # the started half is done, the rest never: every release lands exactly on its forecast
