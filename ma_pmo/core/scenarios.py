@@ -15,7 +15,7 @@ from sqlalchemy import select
 
 from ma_pmo.agents import registry
 from ma_pmo.agents.orchestrator_rules import deterministic_synthesis
-from ma_pmo.core import commit, executor, runs, tracing
+from ma_pmo.core import commit, executor, fingerprint, runs, tracing
 from ma_pmo.core.i18n import tr
 from ma_pmo.core.obs import get_logger
 from ma_pmo.core.protocol import message_dict
@@ -256,6 +256,8 @@ def run_spec(spec: WorkflowSpec, scope: str = DEFAULT_SCOPE, drop_agents: tuple[
         tracing.OPERATION: "invoke_workflow", tracing.SCENARIO: spec.id,
         tracing.SCOPE: scope, "ma_pmo.dropped_agents": list(drop_agents),
     }), runs.track("scenario", spec.id, scope, state=state) as run_id:
+        # what it starts from, to compare with a rerun (roadmap 15; docs/CONSISTENCY-EVAL.md)
+        runs.update_state(run_id, input=fingerprint.take_input(spec.model_dump(), scope))
         return finish_scenario(run_id, scope)
 
 
@@ -337,6 +339,7 @@ def finish_scenario(run_id: str, scope: str) -> dict:
     )
 
     final = {**trace(runs.SUCCEEDED), "commit": committed}
+    runs.update_state(run_id, output=fingerprint.take_output(run_id))
     _log.info("scenario_done", scenario=spec.id, messages=len(final["communications"]))
     runs.save_result(run_id, final)
     return final

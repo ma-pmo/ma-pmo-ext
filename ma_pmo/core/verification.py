@@ -18,13 +18,13 @@ from typing import Any
 
 from sqlalchemy import select
 
-from ma_pmo.core import runs
+from ma_pmo.core import fingerprint, runs
 from ma_pmo.core.times import iso
 from ma_pmo.db.models import AgentMessageRow, Approval, DecisionRecord, GuardrailCheck, KnowledgeDoc
 from ma_pmo.db.session import get_session
 
 FORMAT = "ma-pmo-verification/1"
-PARTS = ("steps", "evidence", "policy", "tolerances", "review", "decisions")
+PARTS = ("steps", "evidence", "policy", "tolerances", "review", "decisions", "consistency")
 BAD = (runs.FAILED, runs.INTERRUPTED, runs.CANCELLED)  # a step or run that ended this way
 TRACKER_NOTE = ("Tracker fields are checked against the projects as the tracker returns them "
                 "now, which can differ from the run's time.")
@@ -171,7 +171,8 @@ def build(run_id: str) -> dict[str, Any] | None:
                                    .order_by(AgentMessageRow.timestamp))]
     parts = {"steps": _steps(run), "evidence": _evidence(rows, workflow_steps),
              "policy": _policy(run_id), "tolerances": _tolerances(run_id),
-             "review": _review(state), "decisions": _decisions(run_id)}
+             "review": _review(state), "decisions": _decisions(run_id),
+             "consistency": fingerprint.earlier(run_id)}
     return {"format": FORMAT, "generated_at": iso(datetime.now()),
             "run": {k: run[k] for k in ("run_id", "kind", "workflow", "scope", "status",
                                         "workflow_version", "started_at", "finished_at")},
@@ -253,4 +254,16 @@ def to_markdown(r: dict[str, Any]) -> str:
     lines += ["", "## Decision records", ""]
     lines += [f"- {d['id']} {d['kind']} {d['status']}: {d['title']}" for d in de["records"]] \
         or ["- none"]
+    co = r.get("consistency") or {}
+    lines += ["", "## Consistency", ""]
+    if not co.get("fingerprinted"):
+        lines.append("This run has no fingerprints (it is not a scenario run, or it is older).")
+    else:
+        lines.append(f"Input `{co['input'][:12]}`, output `{co['output'][:12]}`, "
+                     f"{_n(co['llm_calls'], 'LLM call')}.")
+        lines += [f"- run {e['run_id']}: same input, "
+                  + ("same output" if e["same_output"] else "different output")
+                  + ("" if e["deterministic"] else " (an LLM was called)")
+                  for e in co["earlier"]] or ["- no earlier run with the same input"]
+        lines += [""] + [f"- {a}" for a in co["attention"]]
     return "\n".join(lines) + "\n"
