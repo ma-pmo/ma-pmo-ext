@@ -1,10 +1,10 @@
-"""`ma-pmo benchmark schedule DIR`: the probabilistic burn-up, measured as the product runs it.
+"""`ma-pmo benchmark schedule DIR`: the probabilistic burn-up of each release (not adopted).
 
 Roadmap 16, step 1, docs/SCHEDULE-EVAL.md (model, method and criteria fixed before the first
 run). Releases with at least 20 tasks open at T = release date - k are split by date: profiles
-come from the earliest 70%, and the latest 30% are forecast with `agents/schedule_mc.simulate`,
-the function the project page calls. The outcome is how many of the tasks open at T were resolved
-a day after the release date.
+come from the earliest 70%, and the latest 30% are forecast with `agents/schedule_mc.simulate`.
+The outcome is how many of the tasks open at T were resolved a day after the release date.
+Neither run met both criteria, so the project page does not show the forecast.
 """
 from __future__ import annotations
 
@@ -21,7 +21,8 @@ KS = (14, 28)
 MIN_OPEN = 20
 TRAIN_SHARE = 0.7
 # profiles from only the latest training releases: tasks resolved more slowly in later years,
-# picked on the training releases alone after the first run (docs/SCHEDULE-EVAL.md)
+# picked on the training releases alone after the first run (docs/SCHEDULE-EVAL.md); the
+# second run did not pass either, so nothing in the product uses the profiles
 RECENT = 200
 LOW, HIGH = 0.2, 0.5  # PIT at or above: within P80, within P50
 TARGETS = {"p80": (0.75, 0.85), "p50": (0.40, 0.60)}
@@ -95,26 +96,6 @@ def profiles(tracker: ReplayTracker, train: list[dict[str, Any]]) -> dict[str, A
     return {"releases": releases,
             "pooled": {st: mc.profile(pooled[st]) or {"n": 0, "never": 1.0, "q": None}
                        for st in mc.STATES}}
-
-
-def fit(tracker: ReplayTracker, ks: tuple[int, ...] = KS,
-        data_manifest: dict[str, Any] | None = None) -> dict[str, Any]:
-    """`ma-pmo benchmark fit-schedule`: profiles from the training releases at each k."""
-    sets, info = {}, {}
-    for k in ks:
-        train, test = split(releases_at(tracker, k))
-        sets[str(k)] = profiles(tracker, recent(train))
-        info[str(k)] = {"train": len(train), "profiled": len(recent(train)),
-                        "profiled_from": recent(train)[0]["release"].release_date.isoformat()
-                        if train else None, "test": len(test),
-                        "train_until": train[-1]["release"].release_date.isoformat()
-                        if train else None}
-    return {"format": mc.FORMAT, "states": list(mc.STATES), "points": mc.POINTS,
-            "meta": {"releases": info, "data": data_manifest or {},
-                     "source": "Public Jira Dataset (Montgomery, Lueders, Maalej, MSR 2022), "
-                               "CC BY 4.0",
-                     "evaluation": "docs/SCHEDULE-EVAL.md"},
-            "sets": sets}
 
 
 def _due(rel: dict[str, Any]) -> datetime:

@@ -157,3 +157,8 @@ now too low (0.2% forecast, 1.5% observed). On the inner validation the same pro
 so part of the gap is the test years being different again. Neither run meets both criteria, so
 the forecast is **not adopted**. The test set has now been used twice; a third fix tried on it
 would no longer be a fair test.
+
+**Decision.** The user chose to take the forecast out of the product and keep the tools. The
+project page card, `MA_PMO_SCHEDULE_MODEL` and `ma-pmo benchmark fit-schedule` are removed before
+merging. `ma-pmo benchmark schedule DATA` and the simulation (`agents/schedule_mc.py`) stay, so
+steps 2 and 3 can build on them and be measured the same way, on releases that were not used here.

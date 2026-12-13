@@ -1,22 +1,19 @@
 """Probabilistic burn-up of a project (roadmap 16, step 1; docs/SCHEDULE-EVAL.md).
 
-`MA_PMO_SCHEDULE_MODEL` points at a file written by `ma-pmo benchmark fit-schedule`: for each
-training release of the public Jira benchmark and each task state, the share of open tasks never
-resolved and the days from T to resolution of the others, as 21 quantile points. `simulate` draws
+Release profiles (benchmark/schedule.py) hold, for each training release of the public Jira
+benchmark and each task state, the share of open tasks never resolved and the days from T to
+resolution of the others, as 21 quantile points. `simulate` draws
 one release per run and every open task's days from that release's profile for its state, so the
 tasks of a run are slow or fast together. A task cannot finish before the tasks it depends on.
 
-Nothing acts on the forecast: it is shown to people only.
+The evaluation did not adopt it (two runs, neither met both criteria), so the product does not
+show it: only `ma-pmo benchmark schedule` runs it.
 """
 from __future__ import annotations
 
 import bisect
-import json
 import math
 import random
-from datetime import date, timedelta
-from functools import lru_cache
-from pathlib import Path
 from typing import Any
 
 FORMAT = "ma-pmo-schedule-profiles/1"
@@ -132,40 +129,3 @@ def pit(result: dict[str, Any], actual: int) -> float:
     below = sum(counts[:actual])
     same = counts[actual] if actual < len(counts) else 0
     return (below + same / 2) / runs
-
-
-# ---- the product --------------------------------------------------------------------------
-
-@lru_cache
-def load(path: str) -> dict[str, Any]:
-    model = json.loads(Path(path).read_text(encoding="utf-8"))
-    if model.get("format") != FORMAT:
-        raise ValueError(f"not a schedule model file ({FORMAT}): {path}")
-    return model
-
-
-def configured() -> str | None:
-    from ma_pmo.core.config import get_settings
-
-    return get_settings().schedule_model or None
-
-
-def forecast(project: dict[str, Any], today: date) -> dict[str, Any] | None:
-    """The project's probabilistic burn-up to its deadline, or None without a model or deadline."""
-    path, deadline = configured(), project.get("deadline")
-    if not path or not deadline:
-        return None
-    model = load(path)
-    days_left = (date.fromisoformat(str(deadline)[:10]) - today).days
-    k = min(model["sets"], key=lambda s: abs(int(s) - max(days_left, 0)))
-    r = simulate(project.get("tasks") or [], days_left + 1, model["sets"][k])
-
-    def on(days: float | None) -> str | None:
-        return (today + timedelta(days=math.floor(days))).isoformat() if days is not None \
-            else None
-
-    return {"deadline": str(deadline)[:10], "days_left": days_left, "profiles_at": int(k),
-            "open": r["open"], "done": r["done"], "p50_count": r["p50_count"],
-            "p80_count": r["p80_count"], "chance_all": r["chance_all"],
-            "p50_finish": on(r["p50_days"]), "p80_finish": on(r["p80_days"]),
-            "runs": r["runs"], "source": model.get("meta", {}).get("source")}

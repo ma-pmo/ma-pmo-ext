@@ -1,7 +1,6 @@
 """Roadmap 16, step 1: probabilistic burn-up (docs/SCHEDULE-EVAL.md)."""
 from __future__ import annotations
 
-import json
 import random
 from datetime import date
 
@@ -74,7 +73,7 @@ def _releases(n=10):
                          [h for hs in cov.issues.values() for h in hs])
 
 
-def test_the_evaluation_fits_on_early_releases_and_scores_late_ones(monkeypatch, tmp_path):
+def test_the_evaluation_fits_on_early_releases_and_scores_late_ones(monkeypatch):
     monkeypatch.setattr(schedule, "MIN_OPEN", 4)
     monkeypatch.setattr(schedule, "RECENT", 5)
     tracker = _releases()
@@ -82,25 +81,13 @@ def test_the_evaluation_fits_on_early_releases_and_scores_late_ones(monkeypatch,
     train, test = schedule.split(rels)
     assert len(train) == 7 and len(test) == 3
     assert train[-1]["release"].release_date < test[0]["release"].release_date
-    model = schedule.fit(tracker, ks=(14,))
-    prof = model["sets"]["14"]
+    prof = schedule.profiles(tracker, schedule.recent(train))
     assert len(prof["releases"]) == 5 and prof["pooled"]["started"]["never"] == 0.0
-    assert model["meta"]["releases"]["14"]["profiled"] == 5
     assert prof["pooled"]["not_started"]["never"] == 1.0
     res = schedule.evaluate_k(tracker, 14, runs=200)
     # the started half is done, the rest never: every release lands exactly on its forecast
     assert all(r["actual"] == 2 and r["p50"] == 2 and r["p80"] == 2 for r in res["rows"])
     assert res["summary"]["within_p80"] == 1.0 and res["summary"]["within_p50"] == 1.0
-    out = tmp_path / "m.json"
-    out.write_text(json.dumps(model))
-    from ma_pmo.core.config import get_settings
-
-    monkeypatch.setattr(get_settings(), "schedule_model", str(out))
-    project = {"deadline": "2019-12-28", "tasks": [
-        {"task_id": "X", "percent_complete": 40}, {"task_id": "Y", "percent_complete": 0}]}
-    f = mc.forecast(project, date(2019, 12, 14))
-    assert f["profiles_at"] == 14 and f["p50_count"] == 1 and f["chance_all"] == 0.0
-    assert f["p50_finish"] is None and "CC BY 4.0" in f["source"]
 
 
 def test_first_resolution_after_t_and_nothing_after_t_changes_the_forecast():
@@ -117,11 +104,3 @@ def test_first_resolution_after_t_and_nothing_after_t_changes_the_forecast():
                                             for h in hs])
         again = changed.get_portfolio_status(pid)["projects"][0]["tasks"]
         assert mc.simulate(again, 15, prof, runs=200) == before
-
-
-def test_without_a_model_the_project_page_is_unchanged():
-    from ma_pmo.core import projects
-    from ma_pmo.core.scope import DEFAULT_SCOPE
-
-    pid = projects.list_projects(DEFAULT_SCOPE)[0]["project_id"]
-    assert projects.detail(DEFAULT_SCOPE, pid)["probabilistic"] is None

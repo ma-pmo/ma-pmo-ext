@@ -134,8 +134,6 @@ function Detail({ id }: { id: string }) {
 
         <CostCard c={d.cost} />
 
-        {d.probabilistic && <BurnUp f={d.probabilistic} />}
-
         <SprintForecast id={id} />
 
         <Card title={p.tasks} desc={p.tasksDesc} flush>
@@ -153,25 +151,6 @@ function Detail({ id }: { id: string }) {
         </Card>
       </>)}
     </div>
-  );
-}
-
-function BurnUp({ f }: { f: any }) {
-  const { t } = useI18n();
-  const m = t.pj.mc;
-  const pct = Math.round(f.chance_all * 100);
-  return (
-    <Card title={m.title} desc={m.desc(f.runs, f.profiles_at)}>
-      <ul className="ms-list">
-        <li><span>{m.chance}</span><b>{pct}%</b>
-          <span className={`badge ${pct >= 80 ? "green" : pct >= 50 ? "amber" : "red"}`}>{m.of(f.open, f.deadline)}</span></li>
-        <li><span>{m.p50Count}</span><b>{m.tasks(f.p50_count, f.open)}</b></li>
-        <li><span>{m.p80Count}</span><b>{m.tasks(f.p80_count, f.open)}</b></li>
-        <li><span>{m.p50Finish}</span><b>{f.p50_finish ?? m.notReached}</b></li>
-        <li><span>{m.p80Finish}</span><b>{f.p80_finish ?? m.notReached}</b></li>
-      </ul>
-      <p className="muted wrap" style={{ margin: "8px 0 0" }}>{m.source(f.source)}</p>
-    </Card>
   );
 }
 

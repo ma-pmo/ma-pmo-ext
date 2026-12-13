@@ -419,22 +419,11 @@ def _cmd_benchmark(ns: argparse.Namespace) -> int:
         print(f"✓ {manifest['closed_sprints']} closed sprints, {manifest['issues']} issues "
               f"→ {ns.out}")
         return 0
-    if ns.action in ("schedule", "fit-schedule"):
-        from pathlib import Path
-
+    if ns.action == "schedule":
         from ma_pmo.benchmark import schedule
         from ma_pmo.benchmark.replay import ReplayTracker
 
         tracker = ReplayTracker.load(ns.data)
-        if ns.action == "fit-schedule":
-            data_file = Path(ns.data) / "manifest.json"
-            model = schedule.fit(tracker, data_manifest=json.loads(data_file.read_text())
-                                 if data_file.exists() else None)
-            with open(ns.out, "w", encoding="utf-8") as f:
-                json.dump(model, f, separators=(",", ":"))
-            print(json.dumps(model["meta"], indent=1))
-            print(f"wrote {ns.out}: set MA_PMO_SCHEDULE_MODEL={ns.out} to show the forecast")
-            return 0
         result = schedule.evaluate(tracker)
         if ns.out:
             with open(ns.out, "w", encoding="utf-8") as f:
@@ -807,10 +796,6 @@ def main(argv: list[str] | None = None) -> int:
                                             "(docs/SCHEDULE-EVAL.md)")
     b_sc.add_argument("data", help="a folder written by prepare")
     b_sc.add_argument("--out", help="also write the JSON to this file")
-    b_fsc = bsub.add_parser("fit-schedule", help="write the release profiles for "
-                                                 "MA_PMO_SCHEDULE_MODEL (docs/SCHEDULE-EVAL.md)")
-    b_fsc.add_argument("data", help="a folder written by prepare")
-    b_fsc.add_argument("--out", required=True, help="the model file (JSON) to write")
     b_rep = bsub.add_parser("replay", help="show what the tracker showed for a release at T")
     b_rep.add_argument("data", help="a folder written by prepare")
     b_rep.add_argument("release", nargs="?",

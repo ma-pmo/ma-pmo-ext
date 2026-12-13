@@ -130,18 +130,7 @@ def detail(scope: str, pid: str, today: date | None = None) -> dict[str, Any] | 
             "unstaffed_pct": summary.get("unstaffed_pct", 0.0),
             "milestones": milestones, "gates": _gates(scope, pid),
             "cost": evm.cost(project),
-            "tasks": tasks, "critical_path": plan.critical_path,
-            "probabilistic": _probabilistic(project, today)}
-
-
-def _probabilistic(project: dict, today: date) -> dict[str, Any] | None:
-    """The burn-up forecast from the release profiles, if a model file is set (roadmap 16)."""
-    from ma_pmo.agents import schedule_mc
-
-    try:
-        return schedule_mc.forecast(project, today)
-    except (OSError, ValueError, KeyError):  # an unreadable model: the page goes on without it
-        return None
+            "tasks": tasks, "critical_path": plan.critical_path}
 
 
 def what_if(scope: str, pid: str, task: str, days: int,
