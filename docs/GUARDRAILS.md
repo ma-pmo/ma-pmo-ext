@@ -149,7 +149,19 @@ md --out pack.md`, collects for one workspace and period (default: the last 31 d
 - the guardrail results, counted per guardrail, mode and outcome, with every result that did
   not simply allow;
 - the tolerance exceptions and who decided them;
-- the approvals and how many had a written reason.
+- the approvals and how many had a written reason;
+- one line per run started in the period, from its verification report.
+
+## Verification report per run
+
+`GET /runs/{id}/verification?format=json|md`, or `ma-pmo verify RUN`, puts what one run's checks
+found in one document ([VERIFY-EVAL](VERIFY-EVAL.md), roadmap 15 step 1): how each step ended,
+whether every item its messages cite exists (a message, a lesson, a step of the workflow, a field
+on the project in the tracker), every guardrail result with the policy version it ran under, the
+tolerance exceptions it raised, what the commit gate committed and held, and the decision records
+it left. Each part lists what needs attention; a report with nothing listed is clean. Tracker
+fields are checked against the tracker as it is when the report is made. Reading a report
+changes nothing.
 
 It lists which guardrails relate to which items of NIST AI RMF 1.0 (Govern, Map, Measure,
 Manage), ISO/IEC 42001 Annex A objective areas (names from secondary summaries) and EU AI Act
