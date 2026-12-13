@@ -138,3 +138,22 @@ explain it.
 **Fix, fixed before the second run:** profiles come from the 200 latest training releases at each
 k (`RECENT = 200`), for the evaluation and for the model file. Nothing else changes: same test
 releases, same 10,000 runs, same criteria.
+
+### Second run: not adopted
+
+| k | train (profiled) | test | within P80 | within P50 | mean chance all done | all done | s per forecast |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **14** | 1,679 (200) | 720 | **86.8%** | **52.6%** | 0.2% | 1.5% | 0.81 |
+| 28 | 1,710 (200) | 734 | 85.6% | 58.3% | 0.6% | 1.2% | 0.73 |
+
+| # | criterion | result | target | pass |
+|---|---|---|---|---|
+| 1 | releases within P80 | 86.8% | 75–85% | **no** |
+| 2 | releases within P50 | 52.6% | 40–60% | yes |
+
+The fix moved the middle into place and pushed the lower end too far: the P80 count is now too
+cautious (86.8% of releases did at least that well), and the chance that all tasks are done is
+now too low (0.2% forecast, 1.5% observed). On the inner validation the same profiles gave 79.5%,
+so part of the gap is the test years being different again. Neither run meets both criteria, so
+the forecast is **not adopted**. The test set has now been used twice; a third fix tried on it
+would no longer be a fair test.
