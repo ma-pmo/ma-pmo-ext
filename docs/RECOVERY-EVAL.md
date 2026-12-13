@@ -88,3 +88,32 @@ new run, next to the first, against the same criteria.
 - Steps that finished before the failing one stay, with their approvals pending.
 - The faults are planted around the agent, not inside a connector; the cases show that the rules
   work, not how often real connectors fail.
+
+## Results (2026-12-13)
+
+Reproduce with `ma-pmo eval --recovery`. The plan above was committed before anything was built,
+and the rules and the evaluation before the first run.
+
+20 scenarios, 200 cases, 120 failed runs, 280 failed attempts, 2 retries. All seven criteria hold
+on the first run.
+
+| # | criterion | result | pass |
+|---|---|---|---|
+| 1 | `transient_once_*` cases ending like the clean run | 100% (80 of 80) | yes |
+| 2 | failed attempts fully undone | 100% (280 of 280) | yes |
+| 3 | permanent faults retried | 0 of 80 | yes |
+| 4 | `transient_always` cases failing after 3 attempts | 100% (40 of 40) | yes |
+| 5 | failed runs resumed to the clean run's output and rows | 100% (120 of 120) | yes |
+| 6 | failed attempts with a record naming all that was undone | 100% (280 of 280) | yes |
+| 7 | clean runs with one attempt per step and no recovery record | 100% (20 of 20) | yes |
+
+**Decision: adopted.**
+
+- The undo had real work to do. In a separate check on the 40 `permanent_after` attempts, every
+  attempt had written something, 268 rows in all: 131 messages, 112 KPI events, 12 risks,
+  10 reports and 3 allocation replacements. All of them were undone.
+- A run that succeeds after a retry is reported as clean. Its verification report says
+  "succeeded after 2 attempts" and names the recovery record.
+- The faults were planted around the agents, as the plan says. The cases show that the rules
+  work. They do not show how often real connectors fail, or that a real connector raises an error
+  the rules count as transient.
