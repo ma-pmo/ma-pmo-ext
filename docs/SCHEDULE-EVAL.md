@@ -1,0 +1,91 @@
+# Probabilistic schedule: evaluation plan
+
+**English | [한국어](SCHEDULE-EVAL.ko.md)**
+
+Roadmap 16 ([#153](https://github.com/ma-pmo/ma-pmo-ext/issues/153)), step 1. Today the projects
+page gives one forecast date (SPI) and a deterministic what-if. A PMO also wants to know how much
+of the work will be done by the deadline, and how likely all of it is, as ranges. This document
+fixes the model, the method and the criteria **before anything is built or measured**. Results are
+added below the criteria, and the criteria do not change after the first run.
+
+## What is forecast, and why not a finish date
+
+The issue asks how many releases finish within their P80 and P50 dates. Before writing this
+plan, the measure was checked on the **training split only** (the earliest 70% of releases; the
+test split was not looked at). Of 1,679 training releases, only 31% ever finished all the work
+scheduled at T, and for those the median finish was three years after the release. Jira teams
+ship on a date and move the rest out. So "the date the scope is done" is mostly "never", and a
+forecast of it would look right almost every time for no good reason.
+
+The user chose a burn-up forecast instead: **how many of the open tasks will be done by the
+deadline**, as P50 and P80, and **the chance that all of them will be**. P80 is the count reached
+in 80% of the simulated runs. The same targets apply to it.
+
+## Model (fixed before the first run)
+
+**State of a task at T.** Done; in review (its status mentions review, resolved or verif, as in
+`risk_features.py`); started (progress above 0); otherwise not started.
+
+**Release profiles.** For each training release, and for each state, the share of its open tasks
+never resolved, and the days from T to resolution of the others, kept as 21 points (the minimum,
+the 5%, 10%, ..., 95% quantiles and the maximum). Resolution is the first time after T that the
+issue is resolved, read from the resolution's own history as the benchmark does. Pooled profiles
+per state, over every training task, fill in where a release has no task in a state. Profiles
+are fitted at 14 and at 28 days before release. The product uses the set nearest to the days
+left.
+
+**Simulation.** 10,000 runs, seed 0. In each run one training release is drawn at random from
+all collections, and every open task takes its days from that release's profile for its state:
+a uniform draw decides whether it is never resolved, and otherwise gives its days by linear
+interpolation between the 21 points. Drawing one release for all tasks of a run keeps the fact
+that tasks of one team are slow or fast together. A task cannot finish before the tasks that
+block it inside the same project at T: its finish is the later of its own days and theirs. The
+result is the count done by the deadline, the chance all are done, and the P50 and P80 dates by
+which all are done (or none, when that is not reached in 50% or 80% of the runs).
+
+**In the product.** `ma-pmo benchmark fit-schedule DATA --out schedule-model.json` writes the
+profiles from the training releases, as plain JSON. `MA_PMO_SCHEDULE_MODEL` points at it, and the
+project page shows the forecast next to the SPI forecast and the what-if. Without the file
+nothing changes. Nothing acts on the forecast: it is shown to people only.
+
+## Method (fixed before the first run)
+
+- **Data.** The Public Jira Dataset as prepared by `ma-pmo benchmark prepare`: usable releases
+  (at least 20 tasks scheduled at T), as of 14 days before release.
+- **Split.** The earliest 70% of releases by release date are the training set, as in the
+  benchmark; the latest 30% are the test. Profiles come from the training set only.
+- **Outcome.** The number of the release's tasks open at T that are resolved one day after the
+  release date (the benchmark's outcome day), whatever their fix version by then.
+- **Within P80, within P50.** Counts are whole numbers, so ties are split: with X the simulated
+  count and a the actual one, PIT = P(X < a) + P(X = a) / 2. A release is within P80 when
+  PIT ≥ 0.2 (it did at least as well as the P80 count), and within P50 when PIT ≥ 0.5.
+- **One code path.** The benchmark reads each release through `ReplayTracker` and calls the same
+  simulation function the project page calls.
+
+## Criteria (fixed before the first run)
+
+On the test releases, 14 days before release:
+
+| # | Criterion | Target |
+|---|---|---|
+| 1 | releases within P80 | 75–85% |
+| 2 | releases within P50 | 40–60% |
+
+Both pass: adopted, and the project page shows the forecast when a model file is set. A criterion
+that fails is reported with its cause; a fix is reported as a new run, next to the first, against
+the same criteria.
+
+Reported without a target: the same at 28 days, per collection, the chance that all tasks are
+done against how often they were, and the time a forecast takes.
+
+## Limits known before the run
+
+- The profiles come from open-source Jira projects. A workspace's own history should replace them
+  once it has enough; that is not in this step.
+- Effort, assignees and resource load are not used. Step 3 brings in resource load.
+- Within a run, tasks of the same state in a project are independent draws from the same
+  release; a release with one very slow task is not reproduced as such.
+- The dates the product shows are counted in calendar days, as the Jira history is.
+
+The data is CC BY 4.0 (Montgomery, Lüders, Maalej, MSR 2022; see [BENCHMARK](BENCHMARK.md)). The
+model file holds only quantiles derived from it, and is never committed to this repository.
