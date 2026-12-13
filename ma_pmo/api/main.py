@@ -178,6 +178,18 @@ def system_status() -> dict:
     }
 
 
+@app.get("/auth/config")
+def auth_config() -> dict:
+    """Public: how the dashboard signs people in (no secrets; the client is public, PKCE)."""
+    s = get_settings()
+    mode = s.auth_mode.strip().lower() or "off"
+    out: dict = {"mode": mode, "read_only": s.read_only}
+    if mode == "oidc":
+        out["oidc"] = {"issuer": s.oidc_issuer.rstrip("/"), "client_id": s.oidc_audience,
+                       "scope": s.oidc_scope}
+    return out
+
+
 @app.get("/auth/whoami")
 def whoami(principal: CurrentPrincipal) -> dict:
     """Who the API thinks you are, and with which roles in this workspace."""

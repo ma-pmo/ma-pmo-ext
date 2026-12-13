@@ -483,3 +483,6 @@ td.wrap { white-space: normal; min-width: 220px; }
 .hm-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--border); }
 .view-switch { gap: 6px; flex-wrap: wrap; }
 .view-switch button { min-height: 36px; }
+
+/* OIDC sign-in card (roadmap 18) */
+.sign-in { max-width: 420px; margin: 48px auto; display: grid; gap: 12px; }

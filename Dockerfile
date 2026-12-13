@@ -12,7 +12,7 @@ ENV PYTHONUNBUFFERED=1 \
 # (apps/web is a separate image -> excluded via .dockerignore)
 COPY pyproject.toml README.md README.ko.md ./
 COPY ma_pmo ./ma_pmo
-RUN pip install --no-cache-dir ".[postgres,otel]"
+RUN pip install --no-cache-dir ".[postgres,otel,oidc]"
 COPY deploy/entrypoint.sh ./
 
 RUN chmod +x entrypoint.sh && mkdir -p /app/data

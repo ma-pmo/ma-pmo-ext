@@ -8,6 +8,8 @@ Off by default so the demo and the dashboard work out of the box. Turn it on wit
                `X-API-Key: <key>`. Format: `name:role+role:key`, comma-separated, e.g.
                `alice:approver:2f9c…,ci-bot:operator:8a1d…`. A role written `workspace/role`
                applies only there: `bob:acme/viewer+acme/approver:7e4b…`.
+- `oidc`     — sign-in at the organisation's identity provider (roadmap 18, `api/oidc.py`): the
+               dashboard sends the ID token; groups become roles via `MA_PMO_OIDC_ROLE_MAP`.
 - `custom`   — your own authenticator (OIDC, JWT, a gateway header, …) loaded from
                `MA_PMO_AUTHENTICATOR=package.module:factory`; `factory(settings)` returns an
                object with `authenticate(request) -> Principal | None`.
@@ -42,7 +44,8 @@ from ma_pmo.core.config import Settings
 from ma_pmo.core.i18n import tr
 from ma_pmo.core.workspace import ROLES
 
-PUBLIC_PATHS = {"/health", "/docs", "/docs/oauth2-redirect", "/redoc", "/openapi.json"}
+PUBLIC_PATHS = {"/health", "/auth/config", "/docs", "/docs/oauth2-redirect", "/redoc",
+                "/openapi.json"}
 # about the caller, not about a workspace: authenticated, but no workspace is picked
 ACCOUNT_PATHS = {"/workspaces"}
 MIN_KEY_LENGTH = 16
@@ -159,10 +162,14 @@ def build_authenticator(settings: Settings) -> Authenticator | None:
         return None
     if mode == "api_key":
         return ApiKeyAuthenticator.parse(settings.api_keys)
+    if mode == "oidc":
+        from ma_pmo.api import oidc
+
+        return oidc.from_settings(settings)
     if mode == "custom":
         return _load_custom(settings)
     raise AuthConfigError(
-        f"unknown MA_PMO_AUTH_MODE '{settings.auth_mode}' (off | api_key | custom)"
+        f"unknown MA_PMO_AUTH_MODE '{settings.auth_mode}' (off | api_key | oidc | custom)"
     )
 
 
@@ -236,8 +243,8 @@ class AuthMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
         if found is None:
             return JSONResponse(
-                {"detail": tr("authentication required: send an API key",
-                              "인증이 필요합니다: API 키를 보내 주세요")},
+                {"detail": tr("authentication required: sign in or send an API key",
+                              "인증이 필요합니다: 로그인하거나 API 키를 보내 주세요")},
                 status_code=401, headers={"WWW-Authenticate": "Bearer"},
             )
         if request.url.path in ACCOUNT_PATHS:

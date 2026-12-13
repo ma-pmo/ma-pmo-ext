@@ -507,6 +507,11 @@ const en = {
     reason: "Reason", run: "Run", none: "No guardrail results match.",
   },
   shellStop: { on: "Stopped", tip: "The stop switch is on: open Policy to resume." },
+  signIn: {
+    title: "Sign in to MA-PMO", body: "Your organisation signs you in. Your groups there decide what you can see and approve here.",
+    button: "Sign in", signOut: "Sign out", finishing: "Finishing sign-in…", failed: "Sign-in failed", again: "Try again",
+    noAccess: "You are signed in, but none of your groups gives a role in this workspace. Ask an MA-PMO admin.",
+  },
   inbox: {
     me: "Show for", everyone: "Everyone", mePlaceholder: "your name or email",
     questions: "Questions from agents", noQuestions: "No agent is waiting for an answer.",
@@ -1136,6 +1141,11 @@ const ko: Messages = {
     reason: "이유", run: "실행", none: "조건에 맞는 가드레일 결과가 없습니다.",
   },
   shellStop: { on: "정지됨", tip: "정지 스위치가 켜져 있습니다. 정책 화면에서 다시 시작하세요." },
+  signIn: {
+    title: "MA-PMO 로그인", body: "조직 계정으로 로그인합니다. 그곳의 그룹이 여기서 무엇을 보고 승인할 수 있는지 정합니다.",
+    button: "로그인", signOut: "로그아웃", finishing: "로그인을 마무리하는 중…", failed: "로그인 실패", again: "다시 시도",
+    noAccess: "로그인은 됐지만, 어느 그룹도 이 워크스페이스의 역할을 주지 않습니다. MA-PMO 관리자에게 문의하세요.",
+  },
   inbox: {
     me: "보기", everyone: "모두", mePlaceholder: "이름 또는 이메일",
     questions: "에이전트의 질문", noQuestions: "답을 기다리는 에이전트가 없습니다.",

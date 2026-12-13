@@ -90,12 +90,19 @@ class Settings(BaseSettings):
     api_host: str = Field(default="0.0.0.0", alias="API_HOST")
     api_port: int = Field(default=8000, alias="API_PORT")
 
-    # API authentication (see docs/AUTH.md): off | api_key | custom
+    # API authentication (see docs/AUTH.md): off | api_key | oidc | custom
     auth_mode: str = Field(default="off", alias="MA_PMO_AUTH_MODE")
     # api_key mode: "name:role+role:key,..." — roles: viewer, operator, approver, admin
     api_keys: str = Field(default="", alias="MA_PMO_API_KEYS")
     # custom mode: "package.module:factory" returning an object with authenticate(request)
     authenticator: str = Field(default="", alias="MA_PMO_AUTHENTICATOR")
+    # oidc mode (roadmap 18): the identity provider, the dashboard's client id, groups -> roles
+    oidc_issuer: str = Field(default="", alias="MA_PMO_OIDC_ISSUER")
+    oidc_audience: str = Field(default="", alias="MA_PMO_OIDC_AUDIENCE")
+    oidc_role_map: str = Field(default="", alias="MA_PMO_OIDC_ROLE_MAP")
+    oidc_groups_claim: str = Field(default="groups", alias="MA_PMO_OIDC_GROUPS_CLAIM")
+    oidc_subject_claim: str = Field(default="email", alias="MA_PMO_OIDC_SUBJECT_CLAIM")
+    oidc_scope: str = Field(default="openid email profile", alias="MA_PMO_OIDC_SCOPE")
     # a public demo: every caller can read, nobody can change anything (docs/AUTH.md)
     read_only: bool = Field(default=False, alias="MA_PMO_READ_ONLY")
 

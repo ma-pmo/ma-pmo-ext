@@ -79,6 +79,9 @@ postgres = [
     "psycopg[binary]>=3.2",
     "langgraph-checkpoint-postgres>=3,<4",
 ]
+oidc = [
+    "pyjwt[crypto]>=2.8,<3",
+]
 
 [build-system]
 requires = ["hatchling"]

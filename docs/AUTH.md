@@ -11,7 +11,8 @@ install. Before anyone else can reach the API — especially the approval endpoi
 |---|---|---|
 | `off` (default) | an anonymous user with every role | local development and demos |
 | `api_key` | the owner of the key in `MA_PMO_API_KEYS` | small teams, scripts, CI, MCP clients |
-| `custom` | whatever your authenticator returns | SSO/OIDC, JWT, an identity-aware proxy |
+| `oidc` | the person signed in at your identity provider | an organisation with SSO (Keycloak, Google, Entra ID, Okta, …) |
+| `custom` | whatever your authenticator returns | JWT, an identity-aware proxy, anything else |
 
 A misconfigured mode stops the API at startup with a clear error, instead of running open by
 accident.
@@ -102,6 +103,64 @@ curl -H "X-API-Key: <bob's key>" -H "X-Workspace: acme" localhost:8000/approvals
 credentials but no `X-Workspace`. `GET /portfolios` lists the portfolios of the request's
 workspace. The dashboard uses both for its workspace and portfolio switcher in the sidebar, and
 sends the chosen workspace as `X-Workspace`.
+
+## OIDC sign-in
+
+With `MA_PMO_AUTH_MODE=oidc` people sign in to the dashboard at your identity provider, and the
+groups they have there decide their roles. Install the extra first: `pip install 'ma-pmo[oidc]'`
+(the Docker image has it).
+
+```bash
+MA_PMO_AUTH_MODE=oidc
+MA_PMO_OIDC_ISSUER=https://sso.example.com/realms/pmo      # the provider's issuer URL
+MA_PMO_OIDC_AUDIENCE=ma-pmo-dashboard                       # the dashboard's client id
+MA_PMO_OIDC_ROLE_MAP=pmo-admins=admin,pmo-staff=viewer+operator,acme-approvers=acme/approver
+# MA_PMO_OIDC_GROUPS_CLAIM=groups        # a dotted path works: realm_access.roles
+# MA_PMO_OIDC_SUBJECT_CLAIM=email        # who the person is in records and memberships
+# MA_PMO_OIDC_SCOPE=openid email profile
+```
+
+How it works:
+
+- **The dashboard** reads the issuer and client id from `GET /auth/config` (public, no secrets)
+  and shows a **Sign in** card. It uses the authorization code flow with PKCE as a public client,
+  so the dashboard holds no client secret. The ID token is kept in the tab's `sessionStorage`
+  and sent as `Authorization: Bearer`. When it runs out, the dashboard uses the refresh token if
+  the provider gave one, and otherwise asks the person to sign in again.
+- **The API** checks every token itself: signed by a key from the issuer's published key set
+  (RS*, PS*, ES* or EdDSA; never HS* or `none`), `iss` equal to the issuer, `aud` containing the
+  client id, not expired (60 seconds of clock skew allowed). It re-reads the key set when a token
+  names a new key, so key rotation needs no restart. A bad token, or a provider it cannot reach,
+  is a `401`, never a `500`.
+- **Roles** come from `MA_PMO_OIDC_ROLE_MAP`: `group=role+role`, with `workspace/role` for one
+  workspace, exactly as for API keys. Keycloak's full group paths (`/pmo-admins`) match the bare
+  name. Groups that are not in the map give nothing. Memberships stored with `ma-pmo workspace
+  grant acme ana@example.com approver` are added on top. Someone with no role anywhere sees
+  "signed in, but no access" and can sign out.
+- **Records** name the person by the subject claim (default `email`): approvals, decisions and
+  the audit trail show who signed in, never a name sent in a request body.
+
+Register the dashboard at the provider as a public client (no secret) with the redirect URI
+`https://<dashboard>/auth/callback`, the web origin `https://<dashboard>`, PKCE S256, and the
+post-logout redirect URI `https://<dashboard>/`. Make the provider put the groups in the ID
+token: in Keycloak, a *Group Membership* mapper on the client with *Full group path* off and
+*Add to ID token* on. Providers without groups in the ID token (Google, for example) can still
+be used: leave the role map to a placeholder group and grant people with `ma-pmo workspace
+grant`.
+
+Tested on 2026-12-14 with two providers on one machine, the API and dashboard of this change:
+
+| | Keycloak 24.0.5 | node `oidc-provider` 8.8.1 |
+|---|---|---|
+| ID token algorithm | RS256 | ES256 |
+| sign-in, return to the page you were on, sign-out at the provider | pass | pass |
+| `pmo-staff` + `acme-approvers`: viewer+operator everywhere, approver in `acme` only; approving in `default` refused (403) | pass | pass |
+| `pmo-admins`: admin; the approval recorded under the signed-in email, not the name sent in the body | (not run) | pass |
+| no mapped group: no access in any workspace, a "no access" card with sign-out | pass | (not run) |
+| a token with a changed signature refused (401) | (unit tests) | pass |
+
+The unit tests (`tests/test_oidc.py`) add: another audience or issuer, an expired token or one
+without `exp`, a forged signature, an HS256 token, key rotation, and an unreachable provider.
 
 ## Custom authenticator
 
