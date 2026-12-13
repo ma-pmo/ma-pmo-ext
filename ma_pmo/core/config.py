@@ -63,6 +63,9 @@ class Settings(BaseSettings):
     a4_model: str = Field(default="", alias="MA_PMO_A4_MODEL")
     # sprint delivery model (roadmap 13 step 3, docs/SPRINT-EVAL.md): `ma-pmo benchmark fit-sprint`
     sprint_model: str = Field(default="", alias="MA_PMO_SPRINT_MODEL")
+    # release profiles from `ma-pmo benchmark fit-schedule`: the project page's probabilistic
+    # burn-up (agents/schedule_mc.py, docs/SCHEDULE-EVAL.md); empty = not shown
+    schedule_model: str = Field(default="", alias="MA_PMO_SCHEDULE_MODEL")
     hitl_risk_delta: float = Field(default=0.1, alias="HITL_RISK_DELTA")
     # a fast-tier A4 rating two or more levels from the rule baseline is asked again of the
     # standard model (agents/risk.py)

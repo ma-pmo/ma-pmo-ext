@@ -213,6 +213,15 @@ const en = {
       delay <= 0 ? `If ${task} is ${d} days late, the finish does not move: its float absorbs it.`
         : `If ${task} is ${d} days late, the project finishes ${delay} days later${after ? `, on ${after}` : ""}${past == null ? "" : past > 0 ? `: ${past} days past the deadline` : `: still ${-past} days before the deadline`}.`,
     open: "Open items", decisions: "Decision log", noRisk: "none", notFound: "Project not found.",
+    mc: {
+      title: "Chance of finishing by the deadline",
+      desc: (runs: number, k: number) => `${runs.toLocaleString()} simulated runs. Each run draws one past release and how long its tasks took from where they stood ${k} days before release. A forecast for people to read: nothing acts on it.`,
+      chance: "All open tasks done by the deadline", of: (n: number, d: string) => `${n} open tasks, deadline ${d}`,
+      p50Count: "Done by the deadline, 50% sure", p80Count: "Done by the deadline, 80% sure",
+      tasks: (n: number, of: number) => `${n} of ${of}`,
+      p50Finish: "All done by, 50% sure", p80Finish: "All done by, 80% sure", notReached: "not in the simulated runs",
+      source: (s: string) => `How long tasks take comes from ${s}, not from this workspace (docs/SCHEDULE-EVAL.md).`,
+    },
   },
   ov: {
     projects: "Projects", healthy: "Healthy", watch: "Watch", atRisk: "At risk",
@@ -836,6 +845,15 @@ const ko: Messages = {
       delay <= 0 ? `${task}이(가) ${d}일 늦어져도 여유 안이라 완료일은 그대로입니다.`
         : `${task}이(가) ${d}일 늦어지면 프로젝트는 ${delay}일 늦게${after ? ` ${after}에` : ""} 끝납니다${past == null ? "" : past > 0 ? `. 마감보다 ${past}일 늦습니다` : `. 그래도 마감보다 ${-past}일 앞섭니다`}.`,
     open: "열린 항목", decisions: "결정 기록", noRisk: "없음", notFound: "프로젝트를 찾을 수 없습니다.",
+    mc: {
+      title: "마감일까지 끝낼 가능성",
+      desc: (runs: number, k: number) => `시뮬레이션 ${runs.toLocaleString()}번입니다. 실행마다 지난 릴리스 하나를 뽑고, 릴리스 ${k}일 전 상태에서 그 작업들이 얼마나 걸렸는지를 씁니다. 사람이 읽는 예측이고, 이것으로 자동으로 하는 일은 없습니다.`,
+      chance: "열린 작업이 마감일까지 모두 끝남", of: (n: number, d: string) => `열린 작업 ${n}개, 마감 ${d}`,
+      p50Count: "마감일까지 끝나는 작업, 50% 확신", p80Count: "마감일까지 끝나는 작업, 80% 확신",
+      tasks: (n: number, of: number) => `${of}개 중 ${n}개`,
+      p50Finish: "모두 끝나는 날, 50% 확신", p80Finish: "모두 끝나는 날, 80% 확신", notReached: "시뮬레이션 안에서 닿지 못함",
+      source: (s: string) => `작업이 걸리는 시간은 이 작업 공간이 아니라 ${s}에서 왔습니다(docs/SCHEDULE-EVAL.ko.md).`,
+    },
   },
   ov: {
     projects: "프로젝트", healthy: "정상", watch: "주의", atRisk: "위험",
