@@ -158,7 +158,7 @@ MA_PMO_AUTH_MODE=api_key
 MA_PMO_API_KEYS=alice:approver:$(openssl rand -hex 24),ci-bot:operator:$(openssl rand -hex 24)
 ```
 
-SSO/OIDC or a proxy header plug in as a custom authenticator: [docs/AUTH.md](https://github.com/ma-pmo/ma-pmo-ext/blob/main/docs/AUTH.md).
+For sign-in at your identity provider set `MA_PMO_AUTH_MODE=oidc`; a proxy header or anything else plugs in as a custom authenticator: [docs/AUTH.md](https://github.com/ma-pmo/ma-pmo-ext/blob/main/docs/AUTH.md). Running one installation for several teams or clients (workspaces, roles, budgets, usage, retention, and which license fits) is covered in [docs/MULTI-TEAM.md](https://github.com/ma-pmo/ma-pmo-ext/blob/main/docs/MULTI-TEAM.md).
 
 ### Language
 

@@ -158,7 +158,7 @@ MA_PMO_AUTH_MODE=api_key
 MA_PMO_API_KEYS=alice:approver:$(openssl rand -hex 24),ci-bot:operator:$(openssl rand -hex 24)
 ```
 
-SSO/OIDC나 프록시 헤더는 직접 만든 인증기로 붙일 수 있습니다: [docs/AUTH.ko.md](https://github.com/ma-pmo/ma-pmo-ext/blob/main/docs/AUTH.ko.md)
+조직의 ID 공급자로 로그인하려면 `MA_PMO_AUTH_MODE=oidc`를 쓰고, 프록시 헤더 같은 다른 방식은 직접 만든 인증기로 붙입니다: [docs/AUTH.ko.md](https://github.com/ma-pmo/ma-pmo-ext/blob/main/docs/AUTH.ko.md). 설치 하나를 여러 팀이나 고객사가 함께 쓰는 방법(워크스페이스, 역할, 예산, 사용량, 보관 기간, 맞는 라이선스)은 [docs/MULTI-TEAM.ko.md](https://github.com/ma-pmo/ma-pmo-ext/blob/main/docs/MULTI-TEAM.ko.md)에 있습니다.
 
 ### 언어 설정
 
