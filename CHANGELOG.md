@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-15
+
+Roadmaps 14, 15, 17 and 18 are done and roadmap 16 has its first measurement. Each decision gets one assessment panel and each alternative its risk; each run gets a verification report, a consistency fingerprint and recovery from a failed step; an organisation can sign people in with OIDC, manage every workspace on one screen, see usage per workspace and set how long audit records are kept. Three results were measured and not adopted, and are kept as evaluations: a combined confidence per decision, a Monte Carlo schedule forecast, and causal effects within a release.
+
 ### Added
 - **Guide to running MA-PMO for several teams** ([docs/MULTI-TEAM.md](docs/MULTI-TEAM.md), roadmap 18 step 4): one page that puts Postgres with row-level security, OIDC sign-in and role mapping, workspaces and members, budgets and policy per workspace, usage and retention, and evidence packs in the order an organisation sets them up, with which license fits each way of running it (linked from COMMERCIAL_LICENSE.md, the README, AUTH and the deployment guide). The README's authentication section now names the built-in OIDC mode.
 - **Usage per workspace and retention of audit records** ([docs/AUTH.md](docs/AUTH.md#usage-and-cost), roadmap 18 step 3): the Organisation screen shows what each workspace ran and spent on LLM calls month by month, with spend from dry runs and replays counted apart and a CSV download (`GET /org/usage`). Each workspace can set how long it keeps its guardrail log, notification log and cost ledger ([Retention](docs/AUTH.md#retention)): nothing is deleted by default, a period is at least 180 days, and decision records, approvals, policy versions and runs are never deleted. Periods are part of the policy (`GET/PUT /retention`); deleting is a separate step (`POST /retention/apply`, a dry run unless `dry_run=false`, or `ma-pmo retention apply --yes`) that leaves a `retention` record with the counts.
@@ -318,7 +322,8 @@ First public release.
 ### Fixed
 - Progress bars on the dashboard did not render their fill.
 
-[Unreleased]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.11.0...v0.12.0
@@ -341,6 +346,10 @@ First public release.
 ## 변경 내역 (한국어)
 
 ### [Unreleased]
+
+### [0.15.0] - 2026-12-15
+
+로드맵 14, 15, 17, 18을 마쳤고 로드맵 16은 첫 측정을 했습니다. 결정마다 평가 패널 하나와 대안마다 위험이 붙고, 실행마다 검증 보고서, 일관성 지문, 실패한 단계의 복구가 생겼습니다. 조직은 OIDC로 로그인하고, 모든 워크스페이스를 한 화면에서 관리하고, 워크스페이스별 사용량을 보고, 감사 기록의 보관 기간을 정할 수 있습니다. 측정했지만 채택하지 않은 결과 세 가지(결정별 결합 신뢰도, 몬테카를로 일정 예측, 릴리스 안 인과 효과)는 평가로 남겨 둡니다.
 
 - 추가: **여러 팀 운영 안내**([docs/MULTI-TEAM.ko.md](docs/MULTI-TEAM.ko.md), 로드맵 18 4단계). 행 수준 보안을 켠 Postgres, OIDC 로그인과 역할 연결, 워크스페이스와 멤버, 워크스페이스별 예산과 정책, 사용량과 보관 기간, 증거 묶음을 조직이 설정하는 순서대로 한 문서에 모으고, 운영 방식마다 맞는 라이선스를 정리했습니다(COMMERCIAL_LICENSE.md, README, AUTH, 배포 안내에서 연결). README의 인증 절은 이제 내장 OIDC 모드를 소개합니다.
 - 추가: **워크스페이스별 사용량과 감사 기록 보관 기간**([docs/AUTH.ko.md](docs/AUTH.ko.md#사용량과-비용), 로드맵 18 3단계). 조직 관리 화면에서 워크스페이스마다 월별로 실행과 LLM 호출 지출을 봅니다. 드라이런과 리플레이의 지출은 따로 세고, CSV로 내려받습니다(`GET /org/usage`). 워크스페이스마다 가드레일 기록, 알림 기록, 비용 장부를 얼마나 보관할지 정합니다([보관 기간](docs/AUTH.ko.md#보관-기간)). 기본값은 아무것도 지우지 않는 것이고, 기간은 최소 180일이며, 결정 기록, 승인, 정책 버전, 실행 기록은 지우지 않습니다. 기간은 정책의 일부(`GET/PUT /retention`)이고, 지우기는 따로 실행합니다(`POST /retention/apply`는 `dry_run=false`가 아니면 세기만 함, 또는 `ma-pmo retention apply --yes`). 지울 때 건수와 함께 `retention` 기록이 남습니다.
