@@ -9,7 +9,7 @@ type: software
 authors:
   - name: "myeongjin.ji"
     email: mjinttt@gmail.com
-version: 1.0.0rc1
+version: 1.0.0rc2
 date-released: 2026-12-16
 license: AGPL-3.0-or-later
 repository-code: "https://github.com/ma-pmo/ma-pmo-ext"
