@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.0.0rc2] - 2026-12-16
+
+Second release candidate. The package is the same as 1.0.0rc1, which reached PyPI; rc1's container images were not published, because the image tags were read as SemVer, which rejects `1.0.0rc1`.
+
+### Fixed
+- **Images for pre-releases**: the release workflow reads the tag as PEP 440, the package's own version scheme. A release `vX.Y.Z` still gets the image tags `X.Y.Z`, `X.Y` and `latest`; a pre-release such as `v1.0.0rc2` gets `1.0.0rc2` only.
+
 ## [1.0.0rc1] - 2026-12-16
 
 Release candidate for 1.0.0: the same features as 0.15.0, plus the stability promise that 1.0 makes. MA-PMO 1.0 is self-hosted (PyPI, Docker images, Kubernetes manifests) under the AGPL or a commercial license. If nothing found in this candidate needs a change, 1.0.0 is this code with the version changed.
@@ -332,7 +339,8 @@ First public release.
 ### Fixed
 - Progress bars on the dashboard did not render their fill.
 
-[Unreleased]: https://github.com/ma-pmo/ma-pmo-ext/compare/v1.0.0rc1...HEAD
+[Unreleased]: https://github.com/ma-pmo/ma-pmo-ext/compare/v1.0.0rc2...HEAD
+[1.0.0rc2]: https://github.com/ma-pmo/ma-pmo-ext/compare/v1.0.0rc1...v1.0.0rc2
 [1.0.0rc1]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.15.0...v1.0.0rc1
 [0.15.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.13.0...v0.14.0
@@ -357,6 +365,12 @@ First public release.
 ## 변경 내역 (한국어)
 
 ### [Unreleased]
+
+### [1.0.0rc2] - 2026-12-16
+
+두 번째 후보판입니다. 패키지는 PyPI에 올라간 1.0.0rc1과 같습니다. rc1의 컨테이너 이미지는 이미지 태그를 SemVer로 읽어 `1.0.0rc1`을 거부하는 바람에 올라가지 못했습니다.
+
+- 수정: **후보판 이미지**. 릴리스 작업이 태그를 패키지 버전 방식인 PEP 440으로 읽습니다. `vX.Y.Z` 릴리스는 여전히 이미지 태그 `X.Y.Z`, `X.Y`, `latest`를 받고, `v1.0.0rc2` 같은 후보판은 `1.0.0rc2`만 받습니다.
 
 ### [1.0.0rc1] - 2026-12-16
 

@@ -4,7 +4,9 @@ name: Release
 # publishes it to PyPI via Trusted Publishing (no API token stored in GitHub),
 # attaches the built files to that release, and pushes the API and web images to the
 # GitHub Container Registry (ghcr.io/<owner>/ma-pmo-api, ma-pmo-web) for amd64 and arm64,
-# tagged X.Y.Z, X.Y and latest (not latest for a prerelease). The workflow's own token pushes them: no secret is stored.
+# tagged X.Y.Z, X.Y and latest; a prerelease (X.Y.ZrcN) only gets its own version. Tags are read
+# as PEP 440, the package's own version scheme (SemVer rejects 1.0.0rc1). The workflow's own
+# token pushes them: no secret is stored.
 
 on:
   release:
@@ -98,8 +100,8 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository_owner }}/${{ matrix.name }}
           tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
+            type=pep440,pattern={{version}}
+            type=pep440,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable=${{ !github.event.release.prerelease }}
           labels: |
             org.opencontainers.image.title=${{ matrix.title }}
