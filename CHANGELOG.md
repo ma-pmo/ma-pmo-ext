@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-16
+
+MA-PMO 1.0: a verified decision layer on top of Jira, Linear and GitHub, self-hosted (PyPI, Docker images, Kubernetes manifests) under the AGPL or a commercial license. The code is 1.0.0rc2's. From this release the REST API, commands, configuration, plugin SDK, MCP tools and database upgrades are kept stable within 1.x ([docs/STABILITY.md](docs/STABILITY.md)); running it for several teams is described in [docs/MULTI-TEAM.md](docs/MULTI-TEAM.md). Changes since 0.15.0 are listed under 1.0.0rc1 and 1.0.0rc2 below.
+
+### Changed
+- Development status: Production/Stable.
+
 ## [1.0.0rc2] - 2026-12-16
 
 Second release candidate. The package is the same as 1.0.0rc1, which reached PyPI; rc1's container images were not published, because the image tags were read as SemVer, which rejects `1.0.0rc1`.
@@ -339,7 +346,8 @@ First public release.
 ### Fixed
 - Progress bars on the dashboard did not render their fill.
 
-[Unreleased]: https://github.com/ma-pmo/ma-pmo-ext/compare/v1.0.0rc2...HEAD
+[Unreleased]: https://github.com/ma-pmo/ma-pmo-ext/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.15.0...v1.0.0
 [1.0.0rc2]: https://github.com/ma-pmo/ma-pmo-ext/compare/v1.0.0rc1...v1.0.0rc2
 [1.0.0rc1]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.15.0...v1.0.0rc1
 [0.15.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.14.0...v0.15.0
@@ -365,6 +373,12 @@ First public release.
 ## 변경 내역 (한국어)
 
 ### [Unreleased]
+
+### [1.0.0] - 2026-12-16
+
+MA-PMO 1.0입니다. Jira, Linear, GitHub 위에서 동작하는 검증된 결정 계층이며, 자체 설치형(PyPI, Docker 이미지, Kubernetes 매니페스트)으로 AGPL 또는 상용 라이선스로 씁니다. 코드는 1.0.0rc2와 같습니다. 이 릴리스부터 REST API, 명령, 설정, 플러그인 SDK, MCP 도구, 데이터베이스 업그레이드를 1.x 동안 지킵니다([docs/STABILITY.ko.md](docs/STABILITY.ko.md)). 여러 팀이 함께 쓰는 방법은 [docs/MULTI-TEAM.ko.md](docs/MULTI-TEAM.ko.md)에 있습니다. 0.15.0 이후 바뀐 점은 아래 1.0.0rc1과 1.0.0rc2에 있습니다.
+
+- 변경: 개발 상태를 Production/Stable로 바꿨습니다.
 
 ### [1.0.0rc2] - 2026-12-16
 

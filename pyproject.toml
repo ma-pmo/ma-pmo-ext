@@ -1,13 +1,13 @@
 [project]
 name = "ma-pmo"
-version = "1.0.0rc2"
+version = "1.0.0"
 description = "MA-PMO: LLM-backed supervisor-worker multi-agent PMO orchestration"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "AGPL-3.0-or-later" }
 keywords = ["multi-agent", "llm", "pmo", "project-management", "langgraph"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
