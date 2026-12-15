@@ -570,7 +570,8 @@ def _cmd_recommendation(ns: argparse.Namespace) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
+    """Every command and option (also read by tests/test_public_surface.py)."""
     parser = argparse.ArgumentParser(
         prog="ma-pmo", description="MA-PMO multi-agent PMO orchestration"
     )
@@ -828,7 +829,11 @@ def main(argv: list[str] | None = None) -> int:
     learn = sub.add_parser("learn", help="course labs: list | start N | check N")
     learn.add_argument("args", nargs=argparse.REMAINDER)
 
-    ns = parser.parse_args(argv)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    ns = build_parser().parse_args(argv)
 
     from ma_pmo.core.tracing import configure_tracing
 

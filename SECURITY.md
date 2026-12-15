@@ -4,7 +4,13 @@
 
 ## Supported versions
 
-Only the latest version on the `main` branch is supported. The project is still at 0.x, with no LTS/backport policy.
+| Version | Security fixes |
+|---|---|
+| latest 1.x minor release | yes |
+| earlier 1.x minor releases | no: upgrade within 1.x, which keeps the API, commands and configuration ([docs/STABILITY.md](docs/STABILITY.md)) |
+| 0.x | no |
+
+Longer support for an earlier release is available under a [commercial license](COMMERCIAL_LICENSE.md).
 
 ## Reporting a vulnerability
 
@@ -38,7 +44,13 @@ Including the following speeds up the response:
 
 ### 지원 버전
 
-`main` 브랜치 최신 버전만 지원합니다. 아직 0.x 버전으로, 별도의 LTS/백포트 정책은 없습니다.
+| 버전 | 보안 수정 |
+|---|---|
+| 가장 최근의 1.x 마이너 릴리스 | 예 |
+| 이전 1.x 마이너 릴리스 | 아니요. 1.x 안의 업그레이드는 API, 명령, 설정을 지킵니다([docs/STABILITY.ko.md](docs/STABILITY.ko.md)) |
+| 0.x | 아니요 |
+
+이전 릴리스를 더 오래 지원받으려면 [상용 라이선스](COMMERCIAL_LICENSE.md#상업용-라이선스-한국어)를 보세요.
 
 ### 취약점 신고
 

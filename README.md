@@ -89,6 +89,8 @@ ma-pmo serve                   # API on http://127.0.0.1:8000 (Swagger UI at /do
 ma-pmo eval                    # H1–H5 evaluation summary (no API key needed)
 ```
 
+From 1.0, upgrades within a major version keep the API, commands and configuration ([docs/STABILITY.md](https://github.com/ma-pmo/ma-pmo-ext/blob/main/docs/STABILITY.md)).
+
 ### Run from source (includes the Next.js dashboard)
 
 ```bash
