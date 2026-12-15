@@ -112,6 +112,8 @@ Back up the database, install the new version, then run `ma-pmo db upgrade` (`ma
 shows current and latest revisions). The container entrypoint does this at startup. Databases
 from 0.4 and earlier are adopted with their data. From 0.5, existing rows move into the
 `default` workspace. With several API replicas, run the upgrade once before rolling them out.
+From 1.0, upgrades within a major version keep the API, commands and configuration: see
+[docs/STABILITY.md](../docs/STABILITY.md).
 
 ## Postgres roles
 

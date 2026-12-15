@@ -89,6 +89,8 @@ ma-pmo serve                   # API http://127.0.0.1:8000 (Swagger UI: /docs)
 ma-pmo eval                    # H1~H5 검증 요약 (API 키 불필요)
 ```
 
+1.0부터 메이저 버전 안의 업그레이드는 API, 명령, 설정을 지킵니다([docs/STABILITY.ko.md](https://github.com/ma-pmo/ma-pmo-ext/blob/main/docs/STABILITY.ko.md)).
+
 ### 소스에서 실행 (Next.js 대시보드 포함)
 
 ```bash

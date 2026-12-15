@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.0.0rc1] - 2026-12-16
+
+Release candidate for 1.0.0: the same features as 0.15.0, plus the stability promise that 1.0 makes. MA-PMO 1.0 is self-hosted (PyPI, Docker images, Kubernetes manifests) under the AGPL or a commercial license. If nothing found in this candidate needs a change, 1.0.0 is this code with the version changed.
+
+### Added
+- **What 1.x keeps stable** ([docs/STABILITY.md](docs/STABILITY.md)): from 1.0.0 the REST API, `ma-pmo` commands (except `benchmark` and `learn`), environment variables, the plugin SDK and its entry point groups, the MCP tools and database upgrades are kept within a major version; what is not covered, how things are deprecated, and which releases get fixes. `tests/test_public_surface.py` checks it against `tests/data/public-surface.json` (103 REST operations, 43 commands, 67 variables, 9 MCP tools) and fails when something recorded there is removed or starts to require a new field. `ma_pmo.cli.build_parser()` returns the command line parser.
+
+### Changed
+- **Supported versions** ([SECURITY.md](SECURITY.md)): security fixes go into the latest 1.x minor release.
+
 ## [0.15.0] - 2026-12-15
 
 Roadmaps 14, 15, 17 and 18 are done and roadmap 16 has its first measurement. Each decision gets one assessment panel and each alternative its risk; each run gets a verification report, a consistency fingerprint and recovery from a failed step; an organisation can sign people in with OIDC, manage every workspace on one screen, see usage per workspace and set how long audit records are kept. Three results were measured and not adopted, and are kept as evaluations: a combined confidence per decision, a Monte Carlo schedule forecast, and causal effects within a release.
@@ -322,7 +332,8 @@ First public release.
 ### Fixed
 - Progress bars on the dashboard did not render their fill.
 
-[Unreleased]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/ma-pmo/ma-pmo-ext/compare/v1.0.0rc1...HEAD
+[1.0.0rc1]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.15.0...v1.0.0rc1
 [0.15.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.12.0...v0.13.0
@@ -346,6 +357,13 @@ First public release.
 ## 변경 내역 (한국어)
 
 ### [Unreleased]
+
+### [1.0.0rc1] - 2026-12-16
+
+1.0.0의 후보판입니다. 기능은 0.15.0과 같고, 1.0이 하는 안정성 약속이 더해졌습니다. MA-PMO 1.0은 자체 설치형(PyPI, Docker 이미지, Kubernetes 매니페스트)이며 AGPL 또는 상용 라이선스로 씁니다. 이 후보판에서 고칠 것이 나오지 않으면 1.0.0은 버전만 바꾼 같은 코드입니다.
+
+- 추가: **1.x에서 지키는 것**([docs/STABILITY.ko.md](docs/STABILITY.ko.md)). 1.0.0부터 REST API, `ma-pmo` 명령(`benchmark`, `learn` 제외), 환경 변수, 플러그인 SDK와 진입점 그룹, MCP 도구, 데이터베이스 업그레이드를 메이저 버전 안에서 지킵니다. 지키지 않는 것, 사용 중단 절차, 수정을 받는 릴리스도 적었습니다. `tests/test_public_surface.py`가 `tests/data/public-surface.json`(REST 작업 103개, 명령 43개, 변수 67개, MCP 도구 9개)과 비교해 기록된 것이 사라지거나 새 필수 필드가 생기면 실패합니다. `ma_pmo.cli.build_parser()`가 명령줄 파서를 돌려줍니다.
+- 변경: **지원 버전**([SECURITY.md](SECURITY.md)). 보안 수정은 가장 최근의 1.x 마이너 릴리스에 들어갑니다.
 
 ### [0.15.0] - 2026-12-15
 

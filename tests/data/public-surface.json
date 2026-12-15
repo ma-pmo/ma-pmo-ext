@@ -1,0 +1,800 @@
+{
+ "cli": {
+  "agents": [],
+  "budget": [],
+  "budget clear": [
+   "<kind>"
+  ],
+  "budget set": [
+   "--limit",
+   "--warn",
+   "<kind>"
+  ],
+  "budget show": [],
+  "commitments": [],
+  "commitments list": [
+   "--state"
+  ],
+  "commitments sweep": [],
+  "db": [
+   "<action>"
+  ],
+  "eval": [
+   "--assessment",
+   "--classifier",
+   "--commitments",
+   "--consistency",
+   "--data",
+   "--fit",
+   "--guardrails",
+   "--injection-data",
+   "--json",
+   "--llm",
+   "--panel",
+   "--records",
+   "--recovery",
+   "--replay",
+   "--retrieval",
+   "--review",
+   "--round",
+   "--verify"
+  ],
+  "evidence": [
+   "--format",
+   "--out",
+   "--since",
+   "--until"
+  ],
+  "harness": [
+   "<args>"
+  ],
+  "init-db": [],
+  "ma-pmo": [
+   "--version"
+  ],
+  "mcp": [],
+  "recommendation": [],
+  "recommendation approve": [
+   "<id>"
+  ],
+  "recommendation list": [],
+  "recommendation reject": [
+   "<id>"
+  ],
+  "replay": [
+   "--repeat",
+   "--tolerance",
+   "<step>",
+   "<workflow>"
+  ],
+  "report": [],
+  "report export": [
+   "--format",
+   "--kind",
+   "--out",
+   "--scope",
+   "<id>"
+  ],
+  "report list": [
+   "--kind",
+   "--limit",
+   "--scope"
+  ],
+  "report show": [
+   "--kind",
+   "--scope",
+   "<id>"
+  ],
+  "resume": [
+   "<run_id>"
+  ],
+  "retention": [
+   "--all",
+   "--workspace",
+   "--yes",
+   "<action>"
+  ],
+  "serve": [
+   "--host",
+   "--port",
+   "--reload"
+  ],
+  "template": [],
+  "template data": [
+   "--empty",
+   "--force",
+   "<dir>"
+  ],
+  "template report": [
+   "--data",
+   "--format",
+   "--out"
+  ],
+  "template validate": [
+   "<dir>"
+  ],
+  "verify": [
+   "--format",
+   "<run_id>"
+  ],
+  "workflow": [],
+  "workflow draft": [
+   "--note",
+   "<file>"
+  ],
+  "workflow publish": [
+   "<id>",
+   "<version>"
+  ],
+  "workflow validate": [
+   "<file>"
+  ],
+  "workflow versions": [
+   "<id>"
+  ],
+  "workspace": [],
+  "workspace create": [
+   "--name",
+   "<id>"
+  ],
+  "workspace grant": [
+   "<id>",
+   "<principal>",
+   "<role>"
+  ],
+  "workspace list": [],
+  "workspace members": [
+   "<id>"
+  ],
+  "workspace revoke": [
+   "<id>",
+   "<principal>",
+   "<role>"
+  ]
+ },
+ "environment": [
+  "ANTHROPIC_API_KEY",
+  "API_HOST",
+  "API_PORT",
+  "CHECKPOINT_DB",
+  "DB_URL",
+  "GITHUB_REPOS",
+  "GITHUB_TOKEN",
+  "HITL_CONFIDENCE_THRESHOLD",
+  "HITL_RISK_ALPHA",
+  "HITL_RISK_DELTA",
+  "JIRA_API_TOKEN",
+  "JIRA_BASE_URL",
+  "JIRA_EMAIL",
+  "JIRA_PROJECT_KEYS",
+  "JIRA_STORY_POINTS_FIELD",
+  "LINEAR_API_KEY",
+  "LINEAR_TEAM_KEYS",
+  "LLM_API_BASE",
+  "LLM_MAX_TOKENS",
+  "LLM_MODEL",
+  "LLM_MODEL_FAST",
+  "LLM_PROMPT_CACHE",
+  "LLM_TEMPERATURE",
+  "MA_PMO_A4_DEFER",
+  "MA_PMO_A4_MODEL",
+  "MA_PMO_API_KEYS",
+  "MA_PMO_AUTHENTICATOR",
+  "MA_PMO_AUTH_MODE",
+  "MA_PMO_CALENDAR_DIR",
+  "MA_PMO_COMMITMENT_DUE_DAYS",
+  "MA_PMO_COMMITMENT_ESCALATE_DAYS",
+  "MA_PMO_CSV_TRACKER_DIR",
+  "MA_PMO_DEFAULT_PORTFOLIO",
+  "MA_PMO_EMBEDDING_API_BASE",
+  "MA_PMO_EMBEDDING_MODEL",
+  "MA_PMO_INTEGRATIONS",
+  "MA_PMO_INTEGRATION_TIMEOUT",
+  "MA_PMO_LANG",
+  "MA_PMO_NOTIFY_EVENTS",
+  "MA_PMO_NOTIFY_FILE",
+  "MA_PMO_NOTIFY_FILE_MIN_SEVERITY",
+  "MA_PMO_OIDC_AUDIENCE",
+  "MA_PMO_OIDC_GROUPS_CLAIM",
+  "MA_PMO_OIDC_ISSUER",
+  "MA_PMO_OIDC_ROLE_MAP",
+  "MA_PMO_OIDC_SCOPE",
+  "MA_PMO_OIDC_SUBJECT_CLAIM",
+  "MA_PMO_PRICE_TABLE",
+  "MA_PMO_PUBLIC_URL",
+  "MA_PMO_QUESTION_DUE_DAYS",
+  "MA_PMO_READ_ONLY",
+  "MA_PMO_REPORT_AS_OF",
+  "MA_PMO_RETRIEVER",
+  "MA_PMO_REVIEW_ALTERNATIVES",
+  "MA_PMO_RUN_LEASE_SEC",
+  "MA_PMO_SPRINT_MODEL",
+  "MA_PMO_STEP_RETRIES",
+  "MA_PMO_STEP_RETRY_WAIT_S",
+  "MA_PMO_TOLERANCE_SLIP_DAYS",
+  "MA_PMO_TOLERANCE_SPI",
+  "MA_PMO_WEBHOOK_URL",
+  "MA_PMO_WORKFLOWS_DIR",
+  "MA_PMO_WORKSPACE",
+  "OTEL_ENABLED",
+  "OTEL_EXPORTER_OTLP_ENDPOINT",
+  "OTEL_SERVICE_NAME",
+  "SLACK_WEBHOOK_URL"
+ ],
+ "mcp": {
+  "evaluation": [],
+  "latest_report": [],
+  "list_scenarios": [],
+  "pending_approvals": [],
+  "portfolio_status": [],
+  "risks": [],
+  "run_scenario": [
+   "scenario_id"
+  ],
+  "schedule": [
+   "project_id"
+  ],
+  "search_lessons": [
+   "query"
+  ]
+ },
+ "rest": {
+  "DELETE /org/workspaces/{workspace_id}/members": {
+   "body_required": [],
+   "required": [
+    "member",
+    "role",
+    "workspace_id"
+   ]
+  },
+  "DELETE /roles/{assignment_id}": {
+   "body_required": [],
+   "required": [
+    "assignment_id"
+   ]
+  },
+  "GET /agents": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /allocations": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /approvals": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /auth/config": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /auth/whoami": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /budgets": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /commitments": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /commitments/{commitment_id}": {
+   "body_required": [],
+   "required": [
+    "commitment_id"
+   ]
+  },
+  "GET /communications": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /costs": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /decisions": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /decisions/{record_id}": {
+   "body_required": [],
+   "required": [
+    "record_id"
+   ]
+  },
+  "GET /decisions/{record_id}/assessment": {
+   "body_required": [],
+   "required": [
+    "record_id"
+   ]
+  },
+  "GET /decisions/{record_id}/provenance": {
+   "body_required": [],
+   "required": [
+    "record_id"
+   ]
+  },
+  "GET /eval": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /eval/report": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /eval/retrieval": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /evidence": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /guardrails": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /health": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /integrations": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /knowledge/search": {
+   "body_required": [],
+   "required": [
+    "q"
+   ]
+  },
+  "GET /kpi": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /messages": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /messages/{message_id}/thread": {
+   "body_required": [],
+   "required": [
+    "message_id"
+   ]
+  },
+  "GET /org": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /org/usage": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /org/workspaces": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /org/workspaces/{workspace_id}/members": {
+   "body_required": [],
+   "required": [
+    "workspace_id"
+   ]
+  },
+  "GET /overview": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /policy": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /policy/versions": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /portfolio/{portfolio_id}": {
+   "body_required": [],
+   "required": [
+    "portfolio_id"
+   ]
+  },
+  "GET /portfolios": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /projects": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /projects/{project_id}": {
+   "body_required": [],
+   "required": [
+    "project_id"
+   ]
+  },
+  "GET /projects/{project_id}/sprint": {
+   "body_required": [],
+   "required": [
+    "project_id"
+   ]
+  },
+  "GET /projects/{project_id}/what-if": {
+   "body_required": [],
+   "required": [
+    "project_id",
+    "task"
+   ]
+  },
+  "GET /questions": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /raid": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /recommendations": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /reports": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /reports/latest": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /reports/{report_id}": {
+   "body_required": [],
+   "required": [
+    "report_id"
+   ]
+  },
+  "GET /reports/{report_id}/export": {
+   "body_required": [],
+   "required": [
+    "report_id"
+   ]
+  },
+  "GET /resources/load": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /retention": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /risks": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /roles": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /roles/who": {
+   "body_required": [],
+   "required": [
+    "kind"
+   ]
+  },
+  "GET /runs": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /runs/{run_id}": {
+   "body_required": [],
+   "required": [
+    "run_id"
+   ]
+  },
+  "GET /runs/{run_id}/board": {
+   "body_required": [],
+   "required": [
+    "run_id"
+   ]
+  },
+  "GET /runs/{run_id}/costs": {
+   "body_required": [],
+   "required": [
+    "run_id"
+   ]
+  },
+  "GET /runs/{run_id}/verification": {
+   "body_required": [],
+   "required": [
+    "run_id"
+   ]
+  },
+  "GET /runs/{run_id}/workflow": {
+   "body_required": [],
+   "required": [
+    "run_id"
+   ]
+  },
+  "GET /scenarios": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /stop": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /system": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /templates/data.zip": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /tolerances": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /workflows": {
+   "body_required": [],
+   "required": []
+  },
+  "GET /workflows/{workflow_id}": {
+   "body_required": [],
+   "required": [
+    "workflow_id"
+   ]
+  },
+  "GET /workflows/{workflow_id}/versions": {
+   "body_required": [],
+   "required": [
+    "workflow_id"
+   ]
+  },
+  "GET /workflows/{workflow_id}/versions/{version}": {
+   "body_required": [],
+   "required": [
+    "version",
+    "workflow_id"
+   ]
+  },
+  "GET /workspaces": {
+   "body_required": [],
+   "required": []
+  },
+  "POST /allocate": {
+   "body_required": [],
+   "required": []
+  },
+  "POST /approvals/{approval_id}": {
+   "body_required": [
+    "decision"
+   ],
+   "required": [
+    "approval_id"
+   ]
+  },
+  "POST /commitments/check": {
+   "body_required": [],
+   "required": []
+  },
+  "POST /commitments/sweep": {
+   "body_required": [],
+   "required": []
+  },
+  "POST /commitments/{commitment_id}/{op}": {
+   "body_required": [],
+   "required": [
+    "commitment_id",
+    "op"
+   ]
+  },
+  "POST /demo/gated-message": {
+   "body_required": [],
+   "required": []
+  },
+  "POST /gate-review": {
+   "body_required": [],
+   "required": []
+  },
+  "POST /integrations/{name}/test": {
+   "body_required": [],
+   "required": [
+    "name"
+   ]
+  },
+  "POST /knowledge/ask": {
+   "body_required": [
+    "query"
+   ],
+   "required": []
+  },
+  "POST /orchestrate": {
+   "body_required": [
+    "goal"
+   ],
+   "required": []
+  },
+  "POST /org/workspaces": {
+   "body_required": [
+    "id"
+   ],
+   "required": []
+  },
+  "POST /org/workspaces/{workspace_id}/members": {
+   "body_required": [
+    "principal",
+    "role"
+   ],
+   "required": [
+    "workspace_id"
+   ]
+  },
+  "POST /plan": {
+   "body_required": [],
+   "required": []
+  },
+  "POST /questions/{question_id}/answer": {
+   "body_required": [
+    "value"
+   ],
+   "required": [
+    "question_id"
+   ]
+  },
+  "POST /raid": {
+   "body_required": [
+    "kind",
+    "title"
+   ],
+   "required": []
+  },
+  "POST /raid/{key}/actions": {
+   "body_required": [
+    "owner",
+    "text"
+   ],
+   "required": [
+    "key"
+   ]
+  },
+  "POST /raid/{key}/close": {
+   "body_required": [
+    "resolution"
+   ],
+   "required": [
+    "key"
+   ]
+  },
+  "POST /recommendations/replay": {
+   "body_required": [
+    "step_id",
+    "workflow_id"
+   ],
+   "required": []
+  },
+  "POST /recommendations/{rec_id}/approve": {
+   "body_required": [],
+   "required": [
+    "rec_id"
+   ]
+  },
+  "POST /recommendations/{rec_id}/reject": {
+   "body_required": [],
+   "required": [
+    "rec_id"
+   ]
+  },
+  "POST /retention/apply": {
+   "body_required": [],
+   "required": []
+  },
+  "POST /roles": {
+   "body_required": [
+    "kind",
+    "person",
+    "role"
+   ],
+   "required": []
+  },
+  "POST /runs/{run_id}/resume": {
+   "body_required": [],
+   "required": [
+    "run_id"
+   ]
+  },
+  "POST /scenarios/{scenario_id}/run": {
+   "body_required": [],
+   "required": [
+    "scenario_id"
+   ]
+  },
+  "POST /templates/validate": {
+   "body_required": [],
+   "required": []
+  },
+  "POST /webhooks/issue": {
+   "body_required": [
+    "event_type",
+    "project_id"
+   ],
+   "required": []
+  },
+  "POST /workflows/dry-run": {
+   "body_required": [
+    "spec"
+   ],
+   "required": []
+  },
+  "POST /workflows/validate": {
+   "body_required": [
+    "spec"
+   ],
+   "required": []
+  },
+  "POST /workflows/{workflow_id}/versions": {
+   "body_required": [
+    "spec"
+   ],
+   "required": [
+    "workflow_id"
+   ]
+  },
+  "POST /workflows/{workflow_id}/versions/{version}/publish": {
+   "body_required": [],
+   "required": [
+    "version",
+    "workflow_id"
+   ]
+  },
+  "PUT /budgets/{kind}": {
+   "body_required": [],
+   "required": [
+    "kind"
+   ]
+  },
+  "PUT /policy": {
+   "body_required": [
+    "guardrails"
+   ],
+   "required": []
+  },
+  "PUT /retention": {
+   "body_required": [
+    "periods"
+   ],
+   "required": []
+  },
+  "PUT /stop": {
+   "body_required": [],
+   "required": []
+  },
+  "PUT /tolerances": {
+   "body_required": [
+    "tolerances"
+   ],
+   "required": []
+  }
+ },
+ "sdk": {
+  "entry_points": [
+   "ma_pmo.agents",
+   "ma_pmo.integrations"
+  ],
+  "names": [
+   "AgentSpec",
+   "Axis",
+   "BaseAgent",
+   "EvidenceRef",
+   "PortfolioState",
+   "SDK_VERSION",
+   "board_posts",
+   "get_tracker",
+   "publish",
+   "record_kpi",
+   "tr"
+  ],
+  "version": "1"
+ }
+}
