@@ -29,8 +29,9 @@ dashboard as a **static export** (`MA_PMO_STATIC_EXPORT=1`: plain HTML and JavaS
 server), installs the API, and [`start.sh`](start.sh) runs [`serve.py`](serve.py) on `$PORT`
 (7860). `serve.py` serves the pages and sends `/api/*` to the API with the prefix taken off, so
 the API sees its usual paths and role checks, and the browser talks to one address. Before
-that, `start.sh` loads the demo portfolio and runs [`seed.py`](seed.py): A3 plans the portfolio
-and an operations portfolio books one person, so the resource heatmap has something to show.
+that, `start.sh` loads the demo portfolio and runs [`seed.py`](seed.py): the agents run the
+weekly status, risk, briefing and stage gate workflows on the demo's own calendar (2026-02-16),
+so Today has decisions to look at and Records has runs, decisions and reports.
 
 No Next.js server faces the internet, so Next.js server advisories (the image optimizer, server
 components, middleware) do not reach the demo. `/_next/image` answers 404.
@@ -49,7 +50,7 @@ About 350 MB of memory. Any host that runs one container works.
 Docker Spaces in an organization need a paid Hugging Face plan, but static Spaces are free, so
 the public demo at `ma-pmo/demo` is static: no server runs at all.
 [`static/build.sh`](static/build.sh) starts the container above, copies its static dashboard,
-and [`static/record.mjs`](static/record.mjs) opens every page in both languages (detail pages,
+and [`static/record.mjs`](static/record.mjs) opens every page in every language (detail pages,
 select options and buttons included) and keeps every answer the dashboard read from `/api` as
 `snapshot.json`. In the Space, [`static/runtime-config.js`](static/runtime-config.js) answers
 the dashboard's API calls from that file: a change gets the read-only 403, a read that was not

@@ -27,8 +27,9 @@
 빌드하고(`MA_PMO_STATIC_EXPORT=1`: HTML과 JavaScript만, Next.js 서버 없음) API를 설치합니다.
 [`start.sh`](start.sh)가 [`serve.py`](serve.py)를 `$PORT`(7860)에서 띄웁니다. `serve.py`는 페이지를 내주고
 `/api/*`는 앞의 `/api`를 떼고 API로 넘깁니다. 그래서 API는 평소와 같은 경로와 역할 검사를 쓰고, 브라우저는
-주소 하나만 씁니다. 그 전에 `start.sh`가 데모 포트폴리오를 넣고 [`seed.py`](seed.py)를 실행합니다. A3가
-포트폴리오를 계획하고 운영 포트폴리오가 한 사람을 예약해서, 인력 부하 히트맵에 보여 줄 내용이 생깁니다.
+주소 하나만 씁니다. 그 전에 `start.sh`가 데모 포트폴리오를 넣고 [`seed.py`](seed.py)를 실행합니다. 에이전트가
+데모 달력(2026-02-16)으로 주간 현황, 위험, 브리핑, 게이트 검토 워크플로를 돌려서, 오늘 화면에 결정할 일이, 기록 화면에
+실행과 결정, 보고서가 생깁니다.
 
 인터넷에 노출되는 Next.js 서버가 없으므로 Next.js 서버 쪽 보안 권고(이미지 최적화, 서버 컴포넌트,
 미들웨어)가 데모에는 닿지 않습니다. `/_next/image`는 404입니다.
@@ -46,7 +47,7 @@ docker run --rm -p 7860:7860 ma-pmo/demo     # http://localhost:7860
 
 조직의 Docker Space는 Hugging Face 유료 플랜이 필요하지만 정적 Space는 무료라서, `ma-pmo/demo`의 공개
 데모는 정적입니다. 서버가 전혀 돌지 않습니다. [`static/build.sh`](static/build.sh)가 위의 컨테이너를 띄워
-정적 대시보드를 꺼내고, [`static/record.mjs`](static/record.mjs)가 모든 페이지를 두 언어로 열어(상세 페이지,
+정적 대시보드를 꺼내고, [`static/record.mjs`](static/record.mjs)가 모든 페이지를 네 언어로 열어(상세 페이지,
 선택 항목, 버튼 포함) 대시보드가 `/api`에서 읽은 응답을 모두 `snapshot.json`에 담습니다. Space에서는
 [`static/runtime-config.js`](static/runtime-config.js)가 그 파일로 대시보드의 API 호출에 답합니다. 바꾸는
 요청은 읽기 전용 403, 녹화되지 않은 읽기는 그렇다고 알려 주는 404를 받습니다.

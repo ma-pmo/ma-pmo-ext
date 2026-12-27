@@ -31,12 +31,14 @@ RUN useradd -m -u 1000 user
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PYTHONPATH=/app PIP_NO_CACHE_DIR=1 \
     DB_URL=sqlite:////app/data/ma_pmo.db CHECKPOINT_DB=/app/data/ma_pmo_checkpoints.sqlite \
-    MA_PMO_READ_ONLY=true MA_PMO_WEB_DIR=/app/web PORT=7860
+    MA_PMO_READ_ONLY=true MA_PMO_WEB_DIR=/app/web PORT=7860 \
+    MA_PMO_REPORT_AS_OF=2026-02-16
 COPY --from=source /pyproject.toml /README.md /README.ko.md ./
 COPY --from=source /ma_pmo ./ma_pmo
 RUN pip install --no-cache-dir . && rm -rf /root/.cache
 COPY --from=web /web/out ./web
-COPY --from=source /deploy/demo/serve.py /deploy/demo/seed.py /deploy/demo/start.sh ./
+COPY --from=source /deploy/demo/serve.py /deploy/demo/seed.py /deploy/demo/start.sh \
+    /docs/capture_seed.py ./
 RUN chmod +x start.sh && mkdir -p /app/data && chown -R user /app/data
 USER user
 EXPOSE 7860

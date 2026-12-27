@@ -46,14 +46,16 @@ def test_no_next_server_routes(client):  # type: ignore[no-untyped-def]
     assert client.get("/_next/image?url=%2Flogo.png&w=64&q=75").status_code == 404
 
 
-def test_the_demo_seed_fills_the_resource_heatmap_and_rates_risks(tmp_path):
+def test_the_demo_seed_fills_the_pages(tmp_path):
     """start.sh runs db.init then seed.py: without seed.py every heatmap cell was 0%, and no
-    risk had a chance of slipping to show."""
+    risk had a chance of slipping to show. Today shows two decisions the agents disagree on."""
     import os
     import subprocess
     import sys
 
-    env = {**os.environ, "DB_URL": f"sqlite:///{tmp_path / 'demo.db'}",
+    docs = SERVE.parents[2] / "docs"  # the Dockerfile puts capture_seed.py next to seed.py
+    env = {**os.environ, "PYTHONPATH": f"{docs}{os.pathsep}{os.environ.get('PYTHONPATH', '')}",
+           "MA_PMO_REPORT_AS_OF": "2026-02-16", "DB_URL": f"sqlite:///{tmp_path / 'demo.db'}",
            "CHECKPOINT_DB": str(tmp_path / "ck.sqlite"), "ANTHROPIC_API_KEY": "", "LLM_MODEL": ""}
     seed = SERVE.parent / "seed.py"
     check = ("from ma_pmo.core import resources;"
@@ -62,8 +64,10 @@ def test_the_demo_seed_fills_the_resource_heatmap_and_rates_risks(tmp_path):
              "print(pct['R-01'] > 0, pct['R-03'] > 100);"
              "from ma_pmo.core import overview;"
              "a = [r['assessment'] for r in overview._open_risks('PORTFOLIO#2026-Q1').values()];"
-             "print(bool(a) and all(x['interval'] and x['reasons'] for x in a))")
+             "print(bool(a) and all(x['interval'] and x['reasons'] for x in a));"
+             "from ma_pmo.core import cases;"
+             "print([c['project_id'] for c in cases.build('PORTFOLIO#2026-Q1')['cases']])")
     for args in (["-m", "ma_pmo.db.init"], [str(seed)], ["-c", check]):
         out = subprocess.run([sys.executable, *args], env=env, cwd=tmp_path, check=True,
                              capture_output=True, text=True).stdout
-    assert out.strip().splitlines()[-2:] == ["True True", "True"]
+    assert out.strip().splitlines()[-3:] == ["True True", "True", "['PROJ-31', 'PROJ-14']"]
