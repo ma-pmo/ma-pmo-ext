@@ -526,7 +526,7 @@ tr.wf-row-on td { background: var(--accent-soft); }
 .report-list button {
   display: flex; flex-direction: column; align-items: stretch; gap: 2px; width: 100%; text-align: left;
   background: none; border: 0; border-left: 3px solid transparent; border-radius: 0; color: var(--text);
-  padding: 10px 14px; font-weight: 400;
+  padding: 10px 14px; font-weight: 400; white-space: normal; overflow-wrap: anywhere;
 }
 .report-list button:hover { background: var(--surface-2); }
 .report-list button.on { background: var(--accent-soft); border-left-color: var(--accent); }
