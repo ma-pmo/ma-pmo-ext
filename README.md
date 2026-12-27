@@ -314,7 +314,7 @@ MA-PMO is **dual-licensed**:
 
 Under the AGPL you may use, modify and redistribute MA-PMO freely — **including commercially** — as long as you release the complete corresponding source of your modified version under the AGPL, *including* when users interact with it over a network (AGPL §13). If that does not work for your business, a commercial license removes those obligations and can include support, warranty and custom terms.
 
-From 1.0.1, [additional terms](https://github.com/ma-pmo/ma-pmo-ext/blob/main/ADDITIONAL_TERMS.md) under AGPL section 7 apply: keep the copyright notices and the author attribution (also the one the dashboard shows), mark modified versions as changed, and do not present MA-PMO as your own work.
+From 1.0.1, [additional terms](https://github.com/ma-pmo/ma-pmo-ext/blob/main/ADDITIONAL_TERMS.md) under AGPL section 7 apply: when you distribute MA-PMO or a version of it, keep the copyright notices and the author attribution, mark modified versions as changed, and do not present MA-PMO as your own work.
 
 Copyright © 2026 myeongjin.ji. See [NOTICE](https://github.com/ma-pmo/ma-pmo-ext/blob/main/NOTICE).
 

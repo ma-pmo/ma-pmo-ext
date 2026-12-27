@@ -65,7 +65,7 @@ MA-PMO is [dual-licensed](COMMERCIAL_LICENSE.md) (AGPL-3.0-or-later + commercial
 
 1. You wrote the contribution yourself, or otherwise have the right to submit it.
 2. Your contribution is licensed to the public under the [GNU AGPL-3.0-or-later](LICENSE) with the [additional terms](ADDITIONAL_TERMS.md).
-3. You additionally grant the project maintainer a perpetual, worldwide, non-exclusive, royalty-free, irrevocable license to use, modify, sublicense and distribute your contribution, including under commercial license terms.
+3. You additionally grant the project maintainer (myeongjin.ji) a perpetual, worldwide, non-exclusive, royalty-free, irrevocable license to use, modify, sublicense and distribute your contribution, including under commercial license terms.
 4. You keep the copyright to your contribution.
 
 Please sign off your commits (`git commit -s`) to confirm this (adds a `Signed-off-by:` line). If you cannot agree to these terms, please open an issue to discuss before submitting code.
@@ -123,7 +123,7 @@ MA-PMO는 [듀얼 라이선스](COMMERCIAL_LICENSE.md)(AGPL-3.0-or-later + 상�
 
 1. 기여물은 본인이 작성했거나 제출할 권리가 있습니다.
 2. 기여물은 [추가 조항](ADDITIONAL_TERMS.md)이 붙은 [GNU AGPL-3.0-or-later](LICENSE)로 공개됩니다.
-3. 추가로, 프로젝트 유지관리자에게 기여물을 사용·수정·재라이선스·배포(상업용 라이선스 포함)할 수 있는 영구적·전 세계적·비독점적·무상·취소 불가능한 권리를 부여합니다.
+3. 추가로, 프로젝트 유지관리자(myeongjin.ji)에게 기여물을 사용·수정·재라이선스·배포(상업용 라이선스 포함)할 수 있는 영구적·전 세계적·비독점적·무상·취소 불가능한 권리를 부여합니다.
 4. 기여물의 저작권은 기여자에게 그대로 남습니다.
 
 커밋 시 `git commit -s`로 서명(`Signed-off-by:` 줄 추가)해 동의를 표시해주세요. 동의하기 어렵다면 코드 제출 전에 이슈로 먼저 논의해주세요.
