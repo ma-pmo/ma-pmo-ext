@@ -575,7 +575,7 @@ button.remove-x:hover { color: var(--red); }
 .tap-row { cursor: pointer; }
 .tap-row:hover td { background: var(--surface-2); }
 .block { display: block; }
-.link-btn { background: none; border: 0; padding: 4px 0; min-height: 24px; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+.link-btn { background: none; border: 0; padding: 4px 0; min-width: 24px; min-height: 24px; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
 .ov-counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
 .ov-counts > div { display: flex; flex-direction: column; gap: 2px; }
 .ov-num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
