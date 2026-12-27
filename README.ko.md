@@ -12,6 +12,7 @@
 
 [![CI](https://github.com/ma-pmo/ma-pmo-ext/actions/workflows/ci.yml/badge.svg)](https://github.com/ma-pmo/ma-pmo-ext/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/ma-pmo.svg)](https://pypi.org/project/ma-pmo/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25689774.svg)](https://doi.org/10.5281/zenodo.25689774)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![Commercial license available](https://img.shields.io/badge/Commercial_license-available-green.svg)](COMMERCIAL_LICENSE.md)
@@ -351,7 +352,10 @@ Copyright © 2026 myeongjin.ji. [NOTICE](NOTICE) 참고.
   title   = {{MA-PMO: Multi-Agent Project Management Office}},
   year    = {2026},
   version = {1.0.1},
+  doi     = {10.5281/zenodo.25689774},
   url     = {https://github.com/ma-pmo/ma-pmo-ext},
   license = {AGPL-3.0-or-later}
 }
 ```
+
+DOI [10.5281/zenodo.25689774](https://doi.org/10.5281/zenodo.25689774)는 항상 최신 버전으로 연결됩니다. 버전마다 별도의 DOI도 있으며 Zenodo 페이지에 나옵니다. 실제로 실행한 버전을 정확히 가리키려면 그 DOI를 쓰세요(1.0.1: [10.5281/zenodo.25689775](https://doi.org/10.5281/zenodo.25689775)).

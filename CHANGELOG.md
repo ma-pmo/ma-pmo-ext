@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- **DOI** [10.5281/zenodo.25689774](https://doi.org/10.5281/zenodo.25689774) in the README, CITATION.cff and the package links. Releases from 1.0.1 are archived on Zenodo.
+
 ## [1.0.1] - 2026-12-27
 
 License terms and citation. The agents, the API and the commands work as in 1.0.0. This is the first version under the additional terms.
@@ -387,6 +390,8 @@ First public release.
 ## 변경 내역 (한국어)
 
 ### [Unreleased]
+
+- 추가: README, CITATION.cff, 패키지 링크에 **DOI** [10.5281/zenodo.25689774](https://doi.org/10.5281/zenodo.25689774)를 넣었습니다. 1.0.1부터 릴리스가 Zenodo에 보관됩니다.
 
 ### [1.0.1] - 2026-12-27
 
