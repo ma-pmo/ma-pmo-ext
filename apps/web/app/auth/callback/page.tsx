@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
 // Where the identity provider sends people back after sign-in (MA_PMO_AUTH_MODE=oidc).
 import { useEffect, useState } from "react";

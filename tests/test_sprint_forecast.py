@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """The sprint forecast in the product (roadmap 13, step 3, docs/SPRINT-EVAL.md): Jira's active
 sprint, the model file, and GET /projects/{id}/sprint."""
 from __future__ import annotations

@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """A2 Planning agent — schedule (CPM) (§3.2). [operational]
 
 Flow: collect mock status -> CPM critical path (deterministic, no LLM) -> schedule.v1 ->

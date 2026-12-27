@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Questions: an agent asks a person for a fact it needs instead of guessing (roadmap 9, step 3).
 
 Agents ask only for the facts on their reviewed list (`REQUIRED`), and only when that fact is

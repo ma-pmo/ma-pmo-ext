@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Per-task features for sprint delivery, from the sprint a tracker returns (roadmap 13, step 3).
 
 docs/SPRINT-EVAL.md. The benchmark (`benchmark/sprint_eval.py`, on `SprintReplayTracker`) and the

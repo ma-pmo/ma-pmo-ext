@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """A review threshold with a guarantee: of the decisions committed without a person, at most α
 are wrong (roadmap 11, step 2).
 

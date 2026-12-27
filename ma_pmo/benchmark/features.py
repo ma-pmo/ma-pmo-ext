@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Issue features at T, for the benchmark's baselines: only what was known at T.
 
 The features follow the issue-delay literature (Choetkiertikul et al., ASE 2015 / EMSE 2017):

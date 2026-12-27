@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 // Records what the dashboard reads from the read-only demo, for the static demo: opens every
 // page in both languages, follows the detail links, tries every select option and button, and
 // keeps each GET answer from /api as snapshot.json (runtime-config.js answers from it).

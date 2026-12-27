@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """What a PMO needs first: which projects need attention, and why (UI/UX revamp, phase 1).
 
 `build(scope)` gathers, for one portfolio, what the agents and people have left in MA-PMO:

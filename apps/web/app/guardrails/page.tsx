@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
 // The guardrail log (roadmap 10): every check, what it found and what took effect; filter to
 // what a guardrail in observe mode would have blocked. GET /guardrails.

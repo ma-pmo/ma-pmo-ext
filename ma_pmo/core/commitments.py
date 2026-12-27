@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Commitments: the obligations a decision creates, with a state and a due date (roadmap 9).
 
 A commitment is C(debtor, creditor, antecedent, consequent): the debtor owes the creditor the

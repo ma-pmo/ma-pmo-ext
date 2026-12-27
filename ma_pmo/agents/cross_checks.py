@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Cross-checks: does a decision agree with what other steps published? Deterministic, no LLM.
 
 Each check reads the board a step was given (core/board.py), looks at one project, and returns

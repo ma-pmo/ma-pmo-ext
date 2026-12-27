@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """How long a workspace keeps its high-volume audit records (roadmap 18 step 3).
 
 Part of the workspace's policy document (`retention`: {kind: days}), so every change is a new,

@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 // Static demo (Hugging Face static Space): no server. The dashboard calls /api as usual; this
 // script answers from snapshot.json, recorded from the read-only demo by record.mjs. Anything
 // that would change data gets the same 403 the read-only API gives; a read that was not

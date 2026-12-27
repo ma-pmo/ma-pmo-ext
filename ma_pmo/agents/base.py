@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """BaseAgent — role prompt + output schema + run().
 
 Each agent is defined by a role prompt + tool set + output schema (JSON), and its

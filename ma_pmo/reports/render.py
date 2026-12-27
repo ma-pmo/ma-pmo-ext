@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """A stored report as Markdown, HTML (print it to PDF from the browser), CSV, JSON or Word.
 
     ma-pmo report export RPT-1a2b3c4d --format html --out report.html

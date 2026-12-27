@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Commit gate: a reviewed run's decisions take effect only once their reviews hold.
 
 At the end of a run of a workflow with `"review": true`, every decision on the board (each

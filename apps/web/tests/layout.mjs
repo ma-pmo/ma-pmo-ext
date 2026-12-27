@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 // Layout check: opens every dashboard page at several screen sizes, in both languages and both
 // themes, and reports what a person would trip over, to the pixel:
 //   page-overflow  the page scrolls sideways

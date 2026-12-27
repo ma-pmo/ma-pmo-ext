@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Knowledge store connector — A7 RAG. Always returns citations to control hallucination.
 
 Two retrievers share one interface, `similarity_search(query, k) -> list[hit]`:

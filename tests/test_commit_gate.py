@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Commit gate: a reviewed run commits only decisions its reviews hold up; the rest go to a person.
 
 The completion test of the 0.6.0 spike: every conflict it found must now reach a person with

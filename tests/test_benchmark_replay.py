@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Roadmap 3, step 2: issue history at T, the prepared data, and a ReplayTracker that cannot see
 past T (changing anything after T must change nothing it shows)."""
 from __future__ import annotations

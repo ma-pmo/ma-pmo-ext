@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
 // Overview (UI/UX phase 1): which projects need the PMO, and why. GET /overview; the health score
 // is arithmetic on recorded facts (core/overview.py) and every part shows its source.

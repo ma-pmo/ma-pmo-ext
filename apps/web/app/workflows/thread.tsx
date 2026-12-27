@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
 // One run's conversation and notifications (roadmap 8): each decision with the reviews that
 // answer it (in_reply_to), and every notification attempt (GET /communications?run=).

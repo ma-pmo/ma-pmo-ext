@@ -10,7 +10,7 @@ ENV PYTHONUNBUFFERED=1 \
 
 # the package and its dependencies come from pyproject, so the image cannot drift from it
 # (apps/web is a separate image -> excluded via .dockerignore)
-COPY pyproject.toml README.md README.ko.md ./
+COPY pyproject.toml README.md README.ko.md LICENSE NOTICE ADDITIONAL_TERMS.md COMMERCIAL_LICENSE.md TRADEMARKS.md ./
 COPY ma_pmo ./ma_pmo
 RUN pip install --no-cache-dir ".[postgres,otel,oidc]"
 COPY deploy/entrypoint.sh ./

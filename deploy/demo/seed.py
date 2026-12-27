@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """What the public demo needs beyond `python -m ma_pmo.db.init`: run once at every start.
 
 - A3 plans the demo portfolio, so the resource heatmap (/resources) has allocations. It is

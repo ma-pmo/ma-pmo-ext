@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Why an approval was asked for: the commit gate's challenges and missing reviews.
 
 Revision ID: 0013_approval_reason

@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Recovering from a failed step (roadmap 15, step 3; docs/RECOVERY-EVAL.md).
 
     ma-pmo eval --recovery

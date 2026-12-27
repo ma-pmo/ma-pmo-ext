@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Built-in OIDC sign-in (roadmap 18 step 1): tokens are checked, groups become roles."""
 from __future__ import annotations
 

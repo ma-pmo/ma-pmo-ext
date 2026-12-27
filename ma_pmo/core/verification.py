@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """One verification report per run (roadmap 15, step 1; docs/VERIFY-EVAL.md).
 
 What the checks a run went through found, in one place: how each step ended, whether every item

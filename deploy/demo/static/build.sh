@@ -1,4 +1,7 @@
 #!/bin/sh
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 # Builds the static demo (a Hugging Face static Space: no server, free) into OUT:
 # the dashboard's static export, runtime-config.js, the Space card, and snapshot.json recorded
 # from the read-only demo container. Needs Docker, Google Chrome and apps/web's node_modules.

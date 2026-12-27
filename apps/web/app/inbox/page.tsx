@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
 // The inbox (roadmap 9): questions agents asked people, and what decisions oblige people to do.
 // Answer a question, mark a commitment done with a reference, hand it over, or release it.

@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Deterministic fallback for the A1 orchestrator — routing and synthesis without an LLM.
 
 When the LLM gateway fails (no key / outage), the whole pipeline keeps running on rules.

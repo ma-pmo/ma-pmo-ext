@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """`python -m ma_pmo.eval.run` (or `ma-pmo eval`) — run the H1–H5 harness and print a summary.
 
 If the DB schema/fixtures are missing, run `ma-pmo init-db` first.

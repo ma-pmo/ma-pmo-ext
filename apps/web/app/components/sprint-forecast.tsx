@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
 // The active sprint's forecast (roadmap 13, step 3, docs/SPRINT-EVAL.md): the expected done
 // count with the interval measured on test sprints, and each open task's chance of being done

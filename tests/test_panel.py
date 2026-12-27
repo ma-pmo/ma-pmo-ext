@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """The assessment panel (roadmap 14, step 3; docs/PANEL-EVAL.md): one decision on one panel, no
 confidence of its own."""
 from __future__ import annotations

@@ -45,6 +45,8 @@ docker run -d --name ma-pmo-web -p 3000:3000 -e MA_PMO_API_BASE=http://localhost
   없으면 이미지에 들어 있는 주소(`http://localhost:8000`)를 씁니다.
 - `MA_PMO_API_KEY`: API를 `MA_PMO_AUTH_MODE=api_key`로 돌릴 때만 씁니다. 대시보드를 여는
   사람은 누구나 볼 수 있으니 조회자나 승인자 키를 쓰세요.
+- `MA_PMO_SOURCE_URL`: 수정한 버전을 운영할 때 **두 컨테이너 모두에** 설정합니다. 사용자가 그 소스를 받을 수
+  있는 주소이며(AGPL 제13조), 대시보드와 API 문서가 이 주소로 연결합니다.
 - API 설정은 `docker-compose.yml`과 같습니다(`LLM_MODEL`, `DB_URL` 등).
 - Compose로: `docker compose up`이 이 이미지를 쓴다(아래). 버전을 고정하려면
   `MA_PMO_API_IMAGE=ghcr.io/ma-pmo/ma-pmo-api:X.Y.Z MA_PMO_WEB_IMAGE=ghcr.io/ma-pmo/ma-pmo-web:X.Y.Z`.

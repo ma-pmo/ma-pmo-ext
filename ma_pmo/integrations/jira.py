@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Jira Cloud tracker — builds the portfolio status agents read from real Jira issues.
 
 Each Jira project key in `JIRA_PROJECT_KEYS` becomes one MA-PMO project and its issues

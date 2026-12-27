@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """FastAPI entry point — orchestration, webhook, approval and KPI endpoints.
 
 The Presentation/Orchestration boundary of the paper's architecture; the Next.js
@@ -78,7 +81,12 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="MA-PMO API", version=__version__, lifespan=lifespan)
+app = FastAPI(title="MA-PMO API", version=__version__, lifespan=lifespan,
+              description="Based on MA-PMO, Copyright (C) 2026 myeongjin.ji. No warranty. "
+                          f"[Source code]({get_settings().source_url})",
+              license_info={"name": "AGPL-3.0-or-later with additional terms (section 7)",
+                            "url": "https://github.com/ma-pmo/ma-pmo-ext/blob/main/"
+                                   "ADDITIONAL_TERMS.md"})
 
 
 

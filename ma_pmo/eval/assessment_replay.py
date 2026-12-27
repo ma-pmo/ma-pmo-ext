@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """`ma-pmo eval --assessment --replay DATA`: round 2 of the decision assessment evaluation.
 
 Method and criteria are in docs/ASSESS-EVAL.md ("Round 2") and were merged before this ran:

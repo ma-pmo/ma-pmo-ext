@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
 // Projects (UI/UX phase 2): the list by health, and one project's milestones, gates, tasks with
 // their float, and what a late task would do to the finish. GET /projects, /projects/{id},

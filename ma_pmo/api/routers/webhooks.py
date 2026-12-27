@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """POST /webhooks/issue — issue-tracker event intake (§2.2, event-driven).
 
 The place to receive real Jira/Redmine webhooks and trigger the relevant agents.

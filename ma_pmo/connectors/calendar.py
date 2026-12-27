@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Resource calendars — how many hours a person is already busy in a week (used by A3).
 
 A calendar connector answers one question: `busy_hours(resource_id, week)` for an ISO week

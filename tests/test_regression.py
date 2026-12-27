@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Regression tests — pin results on the bundled demo portfolio that should only change on
 purpose. If one fails after a change, either fix the change or update the expected value
 in the same PR and say why."""

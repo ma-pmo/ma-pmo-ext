@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """`ma-pmo benchmark alt-risk DATA`: can a moved deadline carry a chance of slipping?
 
 Roadmap 14, step 2. Method and criteria are in docs/ALT-RISK-EVAL.md and were committed before

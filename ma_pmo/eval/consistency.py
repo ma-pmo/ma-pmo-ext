@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Consistency on a rerun (roadmap 15, step 2; docs/CONSISTENCY-EVAL.md).
 
     ma-pmo eval --consistency [--llm]

@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Retry and undo for a failed step (roadmap 15, step 3; docs/RECOVERY-EVAL.md).
 
 A step that fails with a transient error (a timeout, a connection or other operating-system

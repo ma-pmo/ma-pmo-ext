@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
 // Resource load (UI/UX phase 4): each person's load by week, from A3's plan for this portfolio,
 // other portfolios' bookings and calendar time, against weekly capacity. GET /resources/load

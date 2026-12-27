@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
 // The cost ledger: what LLM calls cost, from a versioned price table. A call whose model has no
 // known price is counted separately and never folded into the USD total.

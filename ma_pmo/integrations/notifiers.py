@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Built-in notifiers: Slack (incoming webhook) and a generic JSON webhook.
 
 Both take an optional `httpx.Client` so tests can inject a mock transport.

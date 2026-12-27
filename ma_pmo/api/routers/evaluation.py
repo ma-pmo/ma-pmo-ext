@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Evaluation — H1–H5 results, the evaluation report and the data template (§9).
 
 GET  /eval                       : H1–H5 metrics as JSON (+ one-line verdict per hypothesis)

@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Round 3 of the guardrail evaluation: judging public rows (the data itself is not in the repo)."""
 from __future__ import annotations
 

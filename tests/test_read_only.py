@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Read-only mode (`MA_PMO_READ_ONLY`), for a public demo: everyone reads, nobody writes.
 
 Built like test_auth.py: the shared `app` keeps read-only off, so the checks run on a second

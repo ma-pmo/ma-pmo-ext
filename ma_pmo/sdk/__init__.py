@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Public SDK for agent plugins — the only semver-stable surface of MA-PMO.
 
 Import from here, never from other `ma_pmo` modules: everything else may change between

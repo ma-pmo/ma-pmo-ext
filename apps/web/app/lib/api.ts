@@ -1,10 +1,13 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 import { authConfig, idToken, refresh } from "./oidc";
 
 // FastAPI backend client. Every request carries the UI language (?lang=en|ko) and, once one
 // is picked, the workspace (X-Workspace).
 // The address and key can be set when the container runs (app/runtime-config.js), else the
 // values inlined at build time are used.
-type RuntimeConfig = { apiBase?: string; apiKey?: string };
+type RuntimeConfig = { apiBase?: string; apiKey?: string; sourceUrl?: string };
 const runtime = (): RuntimeConfig =>
   (typeof window !== "undefined" && (window as unknown as { __MA_PMO__?: RuntimeConfig }).__MA_PMO__) || {};
 const base = () => runtime().apiBase || process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8000";
@@ -24,6 +27,8 @@ const scoped = (path: string, scope?: string) =>
   scope ? `${path}${path.includes("?") ? "&" : "?"}scope=${encodeURIComponent(scope)}` : path;
 
 export const apiBase = base;
+// where people using this installation get its source: yours, when you run a modified version
+export const sourceUrl = () => runtime().sourceUrl || "https://github.com/ma-pmo/ma-pmo-ext";
 
 async function raw(path: string, init?: RequestInit, retried = false): Promise<Response> {
   const sep = path.includes("?") ? "&" : "?";

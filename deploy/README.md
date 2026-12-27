@@ -43,6 +43,8 @@ docker run -d --name ma-pmo-web -p 3000:3000 -e MA_PMO_API_BASE=http://localhost
   Without it, the address built into the image is used (`http://localhost:8000`).
 - `MA_PMO_API_KEY`: only when the API runs with `MA_PMO_AUTH_MODE=api_key`. Anyone who can open
   the dashboard can read it, so use a viewer or approver key.
+- `MA_PMO_SOURCE_URL`: set it on **both** containers when you run a modified version: the address
+  where your users get its source (AGPL section 13). The dashboard and the API docs link to it.
 - The API takes the same settings as `docker-compose.yml` (`LLM_MODEL`, `DB_URL`, ...).
 - With Compose: `docker compose up` uses these images (below). Pin a version with
   `MA_PMO_API_IMAGE=ghcr.io/ma-pmo/ma-pmo-api:X.Y.Z MA_PMO_WEB_IMAGE=ghcr.io/ma-pmo/ma-pmo-web:X.Y.Z`.

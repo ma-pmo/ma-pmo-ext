@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Evaluation template generator: data template, validation, dataset evaluation, report,
 experiment scaffold, and their CLI/API entry points."""
 from __future__ import annotations

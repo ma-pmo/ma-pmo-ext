@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Review verdicts — review.v1: one constraint of one post, verified or challenged with evidence.
 
 A reviewer posts one verdict per constraint instead of accepting or rejecting a whole output, so

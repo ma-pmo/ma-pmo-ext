@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Confidence calibration — does an agent's stated confidence match how often it is right?
 
 The HITL gate sends messages below `HITL_CONFIDENCE_THRESHOLD` to a person. That only works if

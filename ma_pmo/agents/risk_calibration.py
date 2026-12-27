@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """A4's confidence from its evidence, calibrated on what actually happened (roadmap 11).
 
 A4 used to report 0.85 for every alert, so confidence could not tell a good alert from a bad

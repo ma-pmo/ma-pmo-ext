@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Segregation of duties (roadmap 10, step 4; NIST AI RMF GOVERN, ISO/IEC 42001 Annex A).
 
 The `segregation` guardrail (point `decision`; `enforce` by default since the evaluation in

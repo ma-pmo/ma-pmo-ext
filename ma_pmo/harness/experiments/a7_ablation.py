@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """A7 (knowledge) ablation — outputs and evidence with vs. without the knowledge agent (H4)."""
 from ma_pmo.harness.spec import Experiment
 

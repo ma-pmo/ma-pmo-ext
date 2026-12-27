@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """`ma-pmo benchmark prepare <dump> --out DIR`: keep the releases the benchmark uses and the
 history of their issues, so later steps read a few MB instead of the 5.8 GB dump.
 

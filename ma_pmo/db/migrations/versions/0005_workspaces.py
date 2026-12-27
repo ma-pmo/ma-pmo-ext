@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Workspaces: every row belongs to one, and chosen ids are unique per workspace.
 
 Existing rows move into the `default` workspace. Portfolio, project, task, resource and

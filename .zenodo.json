@@ -1,0 +1,26 @@
+{
+  "title": "MA-PMO: Multi-Agent Project Management Office",
+  "upload_type": "software",
+  "description": "<p>An LLM-backed supervisor-worker multi-agent system for portfolio and project management on top of Jira, Linear and GitHub, with human approval for risky decisions and an evaluation harness across five efficiency axes (time, resource, delivery, risk, cost).</p><p>Licensed under AGPL-3.0-or-later with additional terms under section 7 (ADDITIONAL_TERMS.md); commercial licenses are available.</p>",
+  "creators": [
+    {
+      "name": "Ji, Myeongjin"
+    }
+  ],
+  "access_right": "open",
+  "license": "AGPL-3.0-or-later",
+  "keywords": [
+    "multi-agent",
+    "large language models",
+    "project management office",
+    "langgraph"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "arXiv:2609.01870",
+      "relation": "cites",
+      "scheme": "arxiv",
+      "resource_type": "publication-preprint"
+    }
+  ]
+}

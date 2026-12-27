@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Decision records: every decision in one place, in MADR form (roadmap 8, step 2).
 
 A PMO has to answer later who decided what, why, whom they consulted and whom they told.

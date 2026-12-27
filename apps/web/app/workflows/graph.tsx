@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
 // The workflow graph: columns are stages that can run in parallel, arrows point to the step that
 // waits. Layout is computed here; no graph library needed. Shared by the view and the editor.

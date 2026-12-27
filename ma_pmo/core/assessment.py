@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Decision assessment (roadmap 14, step 1; docs/ASSESS-EVAL.md): who judged a decision, on what
 evidence, whether they disagree, and how sure the judgments together make it.
 
