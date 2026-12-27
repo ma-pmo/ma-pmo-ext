@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-27
+
+License terms and citation. The agents, the API and the commands work as in 1.0.0. This is the first version under the additional terms.
+
 ### Added
 - **Additional terms under AGPL section 7** ([ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md)): keep the copyright notices and the author attribution, mark modified versions as changed and do not misrepresent the origin, no use of the author's name for publicity, no trademark rights. The license stays AGPL-3.0-or-later or commercial. Versions up to 1.0.0 keep the terms they were published with.
 - **License header in every source file**, checked by `tests/test_license_headers.py`.
@@ -355,7 +359,8 @@ First public release.
 ### Fixed
 - Progress bars on the dashboard did not render their fill.
 
-[Unreleased]: https://github.com/ma-pmo/ma-pmo-ext/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/ma-pmo/ma-pmo-ext/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/ma-pmo/ma-pmo-ext/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.15.0...v1.0.0
 [1.0.0rc2]: https://github.com/ma-pmo/ma-pmo-ext/compare/v1.0.0rc1...v1.0.0rc2
 [1.0.0rc1]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.15.0...v1.0.0rc1
@@ -382,6 +387,10 @@ First public release.
 ## 변경 내역 (한국어)
 
 ### [Unreleased]
+
+### [1.0.1] - 2026-12-27
+
+라이선스 조건과 인용을 다듬은 릴리스입니다. 에이전트, API, 명령은 1.0.0과 똑같이 동작합니다. 추가 조항이 적용되는 첫 버전입니다.
 
 - 추가: **AGPL 제7조 추가 조항**([ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md)). 저작권 고지와 저작자 표시를 보존하고, 수정한 버전은 수정했다고 표시하며 출처를 속이지 않아야 합니다. 저작자 이름을 홍보에 쓸 수 없고 상표권은 주지 않습니다. 라이선스는 그대로 AGPL-3.0-or-later 또는 상용입니다. 1.0.0까지의 버전에는 공개 당시의 조건이 적용됩니다.
 - 추가: **모든 소스 파일의 라이선스 머리말**. `tests/test_license_headers.py`가 확인합니다.

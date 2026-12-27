@@ -11,8 +11,8 @@ authors:
     given-names: "Myeongjin"
     alias: "myeongjin.ji"
     email: mjinttt@gmail.com
-version: 1.0.0
-date-released: 2026-12-16
+version: 1.0.1
+date-released: 2026-12-27
 license: AGPL-3.0-or-later
 repository-code: "https://github.com/ma-pmo/ma-pmo-ext"
 keywords:
