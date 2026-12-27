@@ -355,7 +355,7 @@ If you use MA-PMO in research, please cite it using [CITATION.cff](https://githu
   author  = {Ji, Myeongjin},
   title   = {{MA-PMO: Multi-Agent Project Management Office}},
   year    = {2026},
-  version = {1.0.1},
+  version = {1.1.0},
   doi     = {10.5281/zenodo.25689774},
   url     = {https://github.com/ma-pmo/ma-pmo-ext},
   license = {AGPL-3.0-or-later}

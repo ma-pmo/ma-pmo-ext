@@ -170,7 +170,7 @@ jobs:
         run: npm run build
 
   layout:
-    # Opens every dashboard page at phone, tablet, laptop and desktop sizes, in both languages
+    # Opens every dashboard page at phone, tablet, laptop and desktop sizes, in every language
     # and both themes, and fails on anything that sticks out, gets cut off or is too small to tap.
     runs-on: ubuntu-latest
     env:
