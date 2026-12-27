@@ -50,9 +50,10 @@ tests must not depend on network access or an LLM.
 5. **Integrations are best effort.** Notifiers raise on failure; `dispatch.emit` records it and
    the agents keep running. Trackers return `found: False` instead of raising for unknown data.
    Status endpoints never return secret values.
-6. **Bilingual by default.** User-facing backend text uses `tr("English", "한국어")`
-   (`ma_pmo/core/i18n.py`). Dashboard strings go in both `en` and `ko` in
-   `apps/web/app/lib/messages.ts`. Docs: English `*.md` with a Korean `*.ko.md` next to it.
+6. **Four languages.** User-facing backend text uses `tr("English", "한국어", "中文", "日本語")`
+   (`ma_pmo/core/i18n.py`; `tests/test_translations.py` finds a missing one). Dashboard strings
+   go in `en` and `ko` in `apps/web/app/lib/messages.ts` and in `locales/zh.ts` and `ja.ts`
+   next to it. Docs: English `*.md` with a Korean `*.ko.md` next to it.
    Code, comments and docstrings are in English.
 7. **Schema changes need a migration** in `ma_pmo/db/migrations/versions/`.
    `tests/test_migrations.py` fails when models and migrations differ. Never call
