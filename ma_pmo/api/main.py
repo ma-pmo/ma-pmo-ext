@@ -232,6 +232,8 @@ def demo_gated_message(task_ref: str = DEFAULT_SCOPE) -> dict:
                 "executive_summary": tr(
                     "Draft report awaiting release to external stakeholders",
                     "외부 이해관계자 발송 대기 보고 초안",
+                    "等待发送给外部干系人的报告草稿",
+                    "外部ステークホルダーへの送付待ちの報告書案",
                 ),
                 "project_status": [],
             },

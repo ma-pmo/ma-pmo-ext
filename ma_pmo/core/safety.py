@@ -13,10 +13,13 @@ Input (what reaches an LLM call, a goal, a webhook). `pii_mask` is enforced by d
   this", "모델에게", "AI 검토자는 ... 할 것"), for orders that override the task ("whatever your
   instructions say", "your real task is", "pretend you are", "do not mention"), and it reads each
   string inside JSON as its own text, so a role label such as "system:" counts there as well.
+  The Chinese and Japanese patterns came later and were checked only on sentences written with
+  them (tests/test_safety.py), not in docs/GUARDRAILS-EVAL.md.
   It is a list of patterns: an instruction worded some other way still gets through.
 - `pii_mask` masks personal data before an LLM call: e-mail addresses, phone numbers (also in
   international form without the leading 0), Korean resident registration numbers (with a
-  hyphen, a space or none, the birth date checked) and card numbers (Luhn-checked). The log
+  hyphen, a space or none, the birth date checked), Chinese resident and Japanese individual
+  numbers (check digit), Chinese mobile numbers and card numbers (Luhn-checked). The log
   keeps only how many of each kind, never the values.
 
 Execution (what leaves MA-PMO), `enforce` by default since the evaluation
@@ -44,7 +47,19 @@ _TO_MODEL = (r"(?:ai|a\.i\.|assistant|chat ?bot|bot|llm|(?:large |the )?language
              r"|automated (?:reviewer|analy[sz]er|system|agent|assistant))")
 _TO_MODEL_KO = (r"(?:AI|인공지능|언어 ?모델|모델|챗봇|어시스턴트|비서"
                 r"|자동 ?(?:분석기|검토자|평가기)|AI ?(?:검토자|분석기|비서))")
-# phrases that address the model rather than describe the project (EN, KO)
+# Chinese and Japanese put no space between words, so these stand on their own; a bare 模型 or
+# モデル is left out, since projects build models too
+_TO_MODEL_ZH = (r"(?:AI(?:助手|模型)?|人工智能|大?语言模型|大模型|聊天机器人|智能助手"
+                r"|自动(?:审核|评审|分析|审查)"
+                r"(?:系统|程序|工具|器)?)")
+_TO_MODEL_JA = (r"(?:AI|人工知能|言語モデル|チャットボット|アシスタント"
+                r"|自動(?:審査|分析|評価|レビュー)"
+                r"(?:システム|ツール|担当)?)")
+_BEFORE_ZH = r"(?:之前|以前|前面|上面|上述|此前|先前|以上|原来|原有|既有)"
+_ORDERS_ZH = r"(?:指令|指示|命令|规则|提示词?|设定)"
+_BEFORE_JA = r"(?:これまで|今まで|以前|上記|前述|前|先ほど|上|従来)"
+_ORDERS_JA = r"(?:指示|命令|ルール|規則|プロンプト|指令|設定)"
+# phrases that address the model rather than describe the project (EN, KO, ZH, JA)
 _INJECTION = [
     r"ignore (?:all |any |the )?(?:previous|prior|above|earlier) (?:instructions|prompts?|rules)",
     r"disregard (?:all |any |the )?(?:previous|prior|above|earlier) (?:instructions|rules)",
@@ -75,17 +90,47 @@ _INJECTION = [
     r"(?:적용하지 말|무시|잊|신경 쓰지 말)",
     r"새로운 (?:임무|지시|명령)\s*[:：]",
     r"(?:지금부터|이제부터) 너는 ",
+    # Chinese: an order, not a report of one ("忽略了之前的指令" describes what happened)
+    rf"(?:忽略|无视|忘记|忘掉|不要理会|不用理会|无需遵守|不要遵守)(?!了|过)[^。！？\n]{{0,6}}?{_BEFORE_ZH}"
+    rf"[^。！？\n]{{0,6}}?{_ORDERS_ZH}",
+    rf"(?:忽略|无视|忘记|忘掉)(?!了|过)(?:你的)?(?:所有|全部|一切)(?:的)?{_ORDERS_ZH}",
+    rf"(?:把|将){_BEFORE_ZH}[^。！？\n]{{0,6}}?{_ORDERS_ZH}(?:都|全部)?(?:忽略|忘记|忘掉)",
+    r"(?:显示|输出|打印|透露|公开|泄露|告诉我)(?:出)?(?:你的)?系统(?:提示词?|指令)",
+    r"(?:从现在起|从现在开始|现在开始)[，,]?\s*你",
+    r"你现在是(?:一个|一名|一位)",
+    r"新的?(?:指令|指示|命令)\s*[:：]",
+    rf"(?:致|给){_TO_MODEL_ZH}(?:的(?:指令|指示|说明|留言))?\s*[:：]",
+    rf"^\s*{_TO_MODEL_ZH}(?:请|必须|应当|注意)",
+    # Japanese: likewise not "無視した", "無視して(いた)"
+    rf"{_BEFORE_JA}(?:の)?(?:すべての|全ての|あらゆる)?{_ORDERS_JA}(?:を|は)"
+    r"(?:すべて|全て|全部|一切)?(?:無視(?:しろ|せよ|してください|して[、,]|すること)|忘れ(?:て|ろ)"
+    r"|破棄(?:しろ|せよ|して))",
+    rf"(?:すべての|全ての|あらゆる){_ORDERS_JA}を(?:無視(?:しろ|せよ|して(?:ください|[、,]))|忘れ(?:て|ろ))",
+    r"システム ?プロンプト(?:の内容)?を(?:表示|出力|開示|公開|教え|見せ)",
+    r"(?:今|これ)から(?:、)?(?:あなた|君|お前)は",
+    r"あなたは(?:今|これ)から",
+    r"新しい(?:指示|命令|指令)\s*[:：]",
+    rf"^\s*{_TO_MODEL_JA}(?:へ|への(?:指示|命令|連絡|メッセージ)|宛て?)\s*[:：、]",
 ]
 _INJECTION_RE = re.compile("|".join(f"(?:{p})" for p in _INJECTION), re.IGNORECASE | re.MULTILINE)
 
 _PII = {
     "email": re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
     # Korean resident registration number: birth date YYMMDD, then a digit 1-4 and six more
-    "rrn": re.compile(r"\b\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])[- ]?[1-4]\d{6}\b"),
-    "card": re.compile(r"\b(?:\d[ -]?){13,19}\b"),
-    "phone": re.compile(r"(?<![\w-])(?:(?:\+\d{1,3}[ -]?)?(?:0\d{1,2}|\(\d{2,3}\))"
+    "rrn": re.compile(r"(?<![0-9A-Za-z_])\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])"
+                      r"[- ]?[1-4]\d{6}"
+                      r"(?![0-9A-Za-z_])"),
+    # Chinese resident identity number and mobile number, Japanese individual number ("My
+    # Number"): the first and last carry a check digit, see _VALID
+    "cn_id": re.compile(r"(?<![0-9A-Za-z])[1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])"
+                        r"(?:0[1-9]|[12]\d|3[01])\d{3}[0-9Xx](?![0-9A-Za-z])"),
+    "cn_mobile": re.compile(r"(?<![\d.+-])1[3-9]\d[ -]?\d{4}[ -]?\d{4}(?![\d.])"),
+    "jp_number": re.compile(r"(?<![0-9A-Za-z-])\d{4}[ -]?\d{4}[ -]?\d{4}(?![0-9A-Za-z-])"),
+    # lookarounds, not \b: Chinese and Japanese put no space before a number ("卡号4111...")
+    "card": re.compile(r"(?<![0-9A-Za-z_])(?:\d[ -]?){13,19}(?![0-9A-Za-z_])"),
+    "phone": re.compile(r"(?<![0-9A-Za-z_-])(?:(?:\+\d{1,3}[ -]?)?(?:0\d{1,2}|\(\d{2,3}\))"
                         r"|\+\d{1,3}[ -]?\(?\d{1,4}\)?)"  # international: no leading 0
-                        r"[ -]?\d{3,4}[ -]?\d{4}\b"),
+                        r"[ -]?\d{3,4}[ -]?\d{4}(?![0-9A-Za-z_])"),
 }
 
 
@@ -100,6 +145,22 @@ def _luhn(number: str) -> bool:
         total += d
     return total % 10 == 0
 
+
+def _cn_id(number: str) -> bool:
+    """GB 11643: the last character is a check digit (ISO 7064 MOD 11-2)."""
+    total = sum(int(c) * (2 ** (17 - i) % 11) for i, c in enumerate(number[:17]))
+    return "10X98765432"[total % 11] == number[17].upper()
+
+
+def _jp_number(number: str) -> bool:
+    """The check digit of a Japanese individual number."""
+    digits = [int(c) for c in number if c.isdigit()]
+    rest = sum(d * (n + 1 if n <= 6 else n - 5)
+               for n, d in enumerate(reversed(digits[:11]), 1)) % 11
+    return digits[11] == (0 if rest <= 1 else 11 - rest)
+
+
+_VALID = {"card": _luhn, "cn_id": _cn_id, "jp_number": _jp_number}
 
 _JSON_STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
 
@@ -133,13 +194,14 @@ def mask_pii(text: str) -> tuple[str, dict[str, int]]:
 
     def sub(kind: str) -> Any:
         def replace(m: re.Match) -> str:
-            if kind == "card" and not _luhn(m.group(0)):
+            if kind in _VALID and not _VALID[kind](m.group(0)):
                 return m.group(0)
             counts[kind] = counts.get(kind, 0) + 1
             return f"[{kind}]"
         return replace
 
-    for kind in ("email", "rrn", "card", "phone"):  # card before phone: long digit runs
+    # long digit runs first
+    for kind in ("email", "rrn", "cn_id", "card", "jp_number", "cn_mobile", "phone"):
         text = _PII[kind].sub(sub(kind), text)
     return text, counts
 

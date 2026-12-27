@@ -19,16 +19,19 @@ sent. Wording is not judged, only what can be checked against the facts.
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Iterable
 
 from ma_pmo.core.schemas.payloads.report_v1 import ReportV1
 from ma_pmo.core.schemas.payloads.report_v2 import Grounding, ReportFacts
 
 FREE_INT = 10
-_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
-_ID = re.compile(r"\b[A-Z][A-Z0-9]*-[A-Z0-9-]*\d[A-Z0-9-]*\b")
-_NUMBER = re.compile(r"(?<![\w.])[-−]?\d+(?:[.,]\d+)?")
-_LABELS = re.compile(r"\b(?:Q[1-4]|H[1-5]|G[0-9]-[a-z]+|A[1-8]|W\d{1,2}|v\d+)\b")
+# ASCII: a figure right after a Korean, Chinese or Japanese word ("进度20%") is still a figure
+_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b", re.ASCII)
+_ID = re.compile(r"\b[A-Z][A-Z0-9]*-[A-Z0-9-]*\d[A-Z0-9-]*\b", re.ASCII)
+_NUMBER = re.compile(r"(?<![\w.])[-−]?\d+(?:[.,]\d+)?", re.ASCII)
+_LABELS = re.compile(r"\b(?:Q[1-4]|H[1-5]|G[0-9]-[a-z]+|A[1-8]|W\d{1,2}|v\d+)\b",
+                     re.ASCII)
 
 
 def _figures(facts: ReportFacts) -> set[float]:
@@ -88,7 +91,8 @@ def check(narrative: ReportV1, facts: ReportFacts, scope: str = "") -> Grounding
                             *narrative.recommended_actions,
                             *(p.headline for p in narrative.project_status)]
     checked, bad = 0, []
-    for text in texts:
+    for raw in texts:
+        text = unicodedata.normalize("NFKC", raw)  # full-width digits, as in Japanese text
         text = text.replace(scope, " ") if scope else text
         for d in _DATE.findall(text):
             checked += 1

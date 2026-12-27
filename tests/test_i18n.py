@@ -64,3 +64,23 @@ def test_api_language_selection():
     ko_header = client.get("/scenarios", headers={"Accept-Language": "ko-KR"}).json()
     assert en[0]["title"] != ko_query[0]["title"]
     assert ko_query[0]["title"] == ko_header[0]["title"]
+
+
+def test_chinese_and_japanese():
+    assert normalize("zh-CN") == normalize("zh_Hans") == "zh"
+    assert from_accept_language("ja-JP,ja;q=0.9") == "ja"
+    with use_lang("ja"):
+        assert tr("hello", "안녕", "你好", "こんにちは") == "こんにちは"
+        assert tr("hello", "안녕") == "hello"  # a plugin with English and Korean only
+    with use_lang("zh"):
+        titles = {s["id"]: s["title"] for s in list_scenarios()}
+        hit = LocalLexicalStore().similarity_search("数据迁移延误", k=1)[0]
+    assert titles["quarterly_review"] == "季度项目组合评审"
+    assert hit["source_id"] == "LL-2024-01" and "数据迁移" in hit["title"]
+
+
+def test_goals_in_every_language_reach_the_same_agents():
+    from ma_pmo.agents.orchestrator_rules import keyword_route
+
+    for goal in ("Check delay risk", "지연 위험 확인", "检查延误风险", "遅延リスクを確認"):
+        assert [d.agent for d in keyword_route(goal).delegations] == ["A4"], goal

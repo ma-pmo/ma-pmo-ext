@@ -97,6 +97,8 @@ include = [
     "tests",
     "README.md",
     "README.ko.md",
+    "README.zh.md",
+    "README.ja.md",
     "LICENSE",
     "NOTICE",
     "ADDITIONAL_TERMS.md",

@@ -166,17 +166,28 @@ def alert_probability(sig: ProjectSignals, project: dict[str, Any], today: date 
 # so it is not used for it.
 REASONS = {
     "no_model": ("the learned scorer is off (MA_PMO_A4_MODEL)",
-                 "학습된 점수기가 꺼져 있음(MA_PMO_A4_MODEL)"),
+                 "학습된 점수기가 꺼져 있음(MA_PMO_A4_MODEL)",
+                 "未启用学习得到的评分模型（MA_PMO_A4_MODEL）",
+                 "学習済みのスコアモデルがオフ（MA_PMO_A4_MODEL）"),
     "one_offset": ("the model was fitted at one distance from the deadline, so a moved deadline "
                    "does not change its score (fit it with --offsets)",
                    "모델을 마감까지 한 거리에서만 맞춰 마감을 옮겨도 점수가 바뀌지 않음"
-                   "(--offsets로 맞춰야 함)"),
+                   "(--offsets로 맞춰야 함)",
+                   "模型只按一种距截止日期的时长拟合，因此改变截止日期不会改变评分"
+                   "（请用 --offsets 拟合）",
+                   "モデルは期限までの距離を1種類だけで学習しているため、期限を動かしても"
+                   "スコアは変わらない（--offsetsで学習が必要）"),
     "missing_fields": ("the project's tasks lack fields the model reads",
-                       "프로젝트 태스크에 모델이 읽는 필드가 없음"),
-    "no_open_tasks": ("no open tasks", "열린 태스크가 없음"),
+                       "프로젝트 태스크에 모델이 읽는 필드가 없음",
+                       "项目任务缺少模型所需的字段",
+                       "プロジェクトのタスクにモデルが読む項目がない"),
+    "no_open_tasks": ("no open tasks", "열린 태스크가 없음",
+                      "没有未完成的任务", "未完了のタスクがない"),
     "not_checkable": ("not estimated: nothing in the evaluation data could check a number for "
                       "this kind of alternative",
-                      "추정하지 않음: 평가 데이터에 이런 대안의 숫자를 확인할 근거가 없음"),
+                      "추정하지 않음: 평가 데이터에 이런 대안의 숫자를 확인할 근거가 없음",
+                      "未估算：评估数据无法验证此类备选方案的数字",
+                      "推定なし：この種の代替案の数値を評価データで確かめられない"),
 }
 
 

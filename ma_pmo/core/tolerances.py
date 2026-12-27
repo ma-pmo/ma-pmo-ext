@@ -47,7 +47,9 @@ def _rank(limit: str, value: Any) -> float:
     if limit == "max_severity":
         if value not in SEVERITY:
             raise ValueError(tr(f"max_severity must be one of {SEVERITY}",
-                                f"max_severity는 {SEVERITY} 중 하나여야 합니다"))
+                                f"max_severity는 {SEVERITY} 중 하나여야 합니다",
+                                f"max_severity 必须是 {SEVERITY} 之一",
+                                f"max_severityは{SEVERITY}のいずれかにしてください"))
         return float(SEVERITY.index(value))
     return float(value)
 
@@ -86,7 +88,9 @@ def validate(doc: dict[str, Any]) -> None:
     for level in doc:
         if level not in LEVELS:
             raise ValueError(tr(f"tolerance level must be one of {LEVELS}",
-                                f"허용 범위 단계는 {LEVELS} 중 하나여야 합니다"))
+                                f"허용 범위 단계는 {LEVELS} 중 하나여야 합니다",
+                                f"容差级别必须是 {LEVELS} 之一",
+                                f"許容範囲のレベルは{LEVELS}のいずれかにしてください"))
     blocks = [("workspace", None, doc.get("workspace") or {})]
     blocks += [("portfolios", k, v) for k, v in (doc.get("portfolios") or {}).items()]
     blocks += [("projects", k, v) for k, v in (doc.get("projects") or {}).items()]
@@ -94,7 +98,9 @@ def validate(doc: dict[str, Any]) -> None:
         for limit, value in values.items():
             if limit not in LIMITS:
                 raise ValueError(tr(f"unknown tolerance: {limit}",
-                                    f"없는 허용 범위입니다: {limit}"))
+                                    f"없는 허용 범위입니다: {limit}",
+                                    f"未知的容差：{limit}",
+                                    f"許容範囲{limit}はありません"))
             _rank(limit, value)
     workspace = doc.get("workspace") or {}
     for pid, values in (doc.get("portfolios") or {}).items():
@@ -119,7 +125,10 @@ def _narrows(lower: dict[str, Any], upper: dict[str, Any], name: str, above: str
                 f"{name}: {limit} {value} is wider than {above}'s {upper[limit]}; a lower level "
                 "can only narrow",
                 f"{name}: {limit} {value}은(는) {above}의 {upper[limit]}보다 넓습니다. 하위 단계는 "
-                "좁히기만 할 수 있습니다"))
+                "좁히기만 할 수 있습니다",
+                f"{name}：{limit} {value} 比 {above} 的 {upper[limit]} 更宽；下级只能收窄",
+                f"{name}：{limit} {value}は{above}の{upper[limit]}より広くなっています。下位レ"
+                "ベルでは狭めることしかできません"))
 
 
 # ── the guardrail ─────────────────────────────────────────────────────────────────────

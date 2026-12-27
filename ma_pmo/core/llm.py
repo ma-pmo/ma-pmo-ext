@@ -23,7 +23,7 @@ from pydantic import BaseModel
 
 from ma_pmo.core import budgets, costs, kpi, tracing
 from ma_pmo.core.config import get_settings
-from ma_pmo.core.i18n import get_lang
+from ma_pmo.core.i18n import NAMES, get_lang
 
 _settings = get_settings()
 T = TypeVar("T", bound=BaseModel)
@@ -137,7 +137,7 @@ def complete(
         raise Offline("LLM_MODEL is empty")
     budgets.check(agent)
     user = safety.guard_input(user, f"LLM call by {agent}")
-    language = "Korean" if get_lang() == "ko" else "English"
+    language = NAMES[get_lang()]
     system = f"{system}\n\nWrite all natural-language text in {language}."
     t0 = time.monotonic()
     with tracing.span(f"chat {model}", {tracing.OPERATION: "chat", tracing.REQUEST_MODEL: model,

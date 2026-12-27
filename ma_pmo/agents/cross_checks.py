@@ -70,12 +70,15 @@ def no_open_high_risk(project: dict, board: list[dict], steps: list[dict]) -> Ve
     if high:
         rated = ", ".join(sorted({p["data"]["severity"] for p in high}))
         return Verdict("gate.no_open_high_risk", pid, CHALLENGE, [_msg(p) for p in high],
-                       tr(f"A4 rates {pid} {rated}", f"A4가 {pid}를 {rated}로 판정"))
+                       tr(f"A4 rates {pid} {rated}", f"A4가 {pid}를 {rated}로 판정",
+                          f"A4 将 {pid} 评为 {rated}", f"A4は{pid}を{rated}と判定"))
     evidence = [_msg(p) for p in alerts] or [EvidenceRef(kind="step", ref=s, field=pid)
                                              for s in a4]
     return Verdict("gate.no_open_high_risk", pid, VERIFIED, evidence,
                    tr(f"no high or critical risk for {pid}",
-                      f"{pid}에 high·critical 리스크 없음"))
+                      f"{pid}에 high·critical 리스크 없음",
+                      f"{pid} 没有 high 或 critical 风险",
+                      f"{pid}にhigh・criticalのリスクなし"))
 
 
 def _allocation(board: list[dict], steps: list[dict]) -> dict | None:
@@ -96,10 +99,14 @@ def staffed(project: dict, board: list[dict], steps: list[dict]) -> Verdict | No
         skills = ", ".join(sorted({u.get("skill", "") for u in short}))
         return Verdict("gate.staffed", pid, CHALLENGE, [_msg(post, "unstaffed")],
                        tr(f"A3 cannot staff {hours:.0f}h of {pid} ({skills})",
-                          f"A3가 {pid}의 {hours:.0f}시간을 배정하지 못함({skills})"))
+                          f"A3가 {pid}의 {hours:.0f}시간을 배정하지 못함({skills})",
+                          f"A3 无法为 {pid} 安排 {hours:.0f} 小时（{skills}）",
+                          f"A3は{pid}の{hours:.0f}時間を割り当てられない（{skills}）"))
     return Verdict("gate.staffed", pid, VERIFIED, [_msg(post, "unstaffed")],
                    tr(f"A3 staffs all remaining work of {pid}",
-                      f"A3가 {pid}의 남은 작업을 모두 배정"))
+                      f"A3가 {pid}의 남은 작업을 모두 배정",
+                      f"A3 已为 {pid} 的全部剩余工作安排人员",
+                      f"A3は{pid}の残作業をすべて割り当て済み"))
 
 
 def allocation_by_deadline(project: dict, board: list[dict],
@@ -114,10 +121,15 @@ def allocation_by_deadline(project: dict, board: list[dict],
     if weeks and max(weeks) > deadline:
         return Verdict("gate.allocation_by_deadline", pid, CHALLENGE, [_msg(post, "plan"), tracker],
                        tr(f"A3 plans {pid} until {max(weeks)}, after its deadline ({deadline})",
-                          f"A3 계획상 {pid}는 {max(weeks)}까지로, 마감({deadline}) 이후"))
+                          f"A3 계획상 {pid}는 {max(weeks)}까지로, 마감({deadline}) 이후",
+                          f"A3 将 {pid} 排到 {max(weeks)}，晚于截止日期（{deadline}）",
+                          f"A3の計画では{pid}は{max(weeks)}までかかり、期限（{deadline}）を過"
+                          "ぎる"))
     return Verdict("gate.allocation_by_deadline", pid, VERIFIED, [_msg(post, "plan"), tracker],
                    tr(f"A3's plan for {pid} ends by its deadline ({deadline})",
-                      f"A3 계획상 {pid}는 마감({deadline}) 안에 끝남"))
+                      f"A3 계획상 {pid}는 마감({deadline}) 안에 끝남",
+                      f"A3 的 {pid} 计划在截止日期（{deadline}）前结束",
+                      f"A3の計画では{pid}は期限（{deadline}）までに終わる"))
 
 
 def gate_checks(project: dict, board: list[dict], steps: list[dict],
@@ -139,7 +151,9 @@ def gate_checks(project: dict, board: list[dict], steps: list[dict],
 def _agrees_with_fail(v: Verdict) -> Verdict:
     return Verdict(v.constraint, v.project_id, VERIFIED, v.evidence,
                    tr(f"the gate failed, which agrees: {v.rationale}",
-                      f"게이트가 미통과로 판정되어 일치함: {v.rationale}"))
+                      f"게이트가 미통과로 판정되어 일치함: {v.rationale}",
+                      f"阶段门未通过，结论一致：{v.rationale}",
+                      f"ゲートは不合格で、判定が一致：{v.rationale}"))
 
 
 def risks_to_report(board: list[dict], steps: list[dict]) -> list[dict] | None:
@@ -160,12 +174,16 @@ def covers_risks(key_risks: list[str], board: list[dict], steps: list[dict]) -> 
         return Verdict("report.covers_risks", None, CHALLENGE,
                        [_msg(p) for p in alerts if p["data"]["project_id"] in missing],
                        tr(f"key risks leave out {', '.join(missing)}",
-                          f"핵심 리스크에서 {', '.join(missing)} 누락"))
+                          f"핵심 리스크에서 {', '.join(missing)} 누락",
+                          f"关键风险中遗漏了 {', '.join(missing)}",
+                          f"主要リスクに{', '.join(missing)}が含まれていない"))
     evidence = [_msg(p) for p in alerts] or [EvidenceRef(kind="step", ref=s)
                                              for s in _steps_of(steps, "A4")]
     return Verdict("report.covers_risks", None, VERIFIED, evidence,
                    tr("every risk A4 rated medium or above is among the key risks",
-                      "A4가 medium 이상으로 본 리스크가 모두 핵심 리스크에 있음"))
+                      "A4가 medium 이상으로 본 리스크가 모두 핵심 리스크에 있음",
+                      "A4 评为 medium 及以上的风险均已列入关键风险",
+                      "A4がmedium以上としたリスクはすべて主要リスクに含まれる"))
 
 
 # ── alternatives: what else could be decided, for a challenged decision ──────────────────
@@ -222,7 +240,9 @@ def alternatives(challenge: Verdict, project: dict, board: list[dict],
             if data.get("project_id") == pid and data.get("severity") in HIGH:
                 offer("conditional_on_mitigation", "conditional",
                       tr(f"pass {pid} on condition: {data.get('mitigation', '')}",
-                         f"조건부 통과({pid}): {data.get('mitigation', '')}"),
+                         f"조건부 통과({pid}): {data.get('mitigation', '')}",
+                         f"有条件通过 {pid}：{data.get('mitigation', '')}",
+                         f"{pid}を条件付きで通過：{data.get('mitigation', '')}"),
                       [_msg(alert, "mitigation")], condition=data.get("mitigation", ""))
     post = _allocation(board, steps)
     deadline = _iso_week(project.get("deadline") or "")
@@ -238,7 +258,11 @@ def alternatives(challenge: Verdict, project: dict, board: list[dict],
                       tr(f"add {hours / weeks:.0f} h/week of {short['skill']} to {pid} until "
                          f"{deadline} ({hours:.0f} h unstaffed)",
                          f"{deadline}까지 {pid}에 {short['skill']} 주 {hours / weeks:.0f}시간 추가"
-                         f"(미배정 {hours:.0f}시간)"),
+                         f"(미배정 {hours:.0f}시간)",
+                         f"在 {deadline} 之前为 {pid} 每周增加 {hours / weeks:.0f} 小时的 "
+                         f"{short['skill']}（{hours:.0f} 小时未安排）",
+                         f"{deadline}まで{pid}に{short['skill']}を週{hours / weeks:.0f}時間追"
+                         f"加（未割り当て{hours:.0f}時間）"),
                       [_msg(post, "unstaffed"), EvidenceRef(kind="tracker", ref=pid,
                                                             field="deadline")],
                       skill=short["skill"], hours_per_week=round(hours / weeks, 1),
@@ -253,13 +277,19 @@ def alternatives(challenge: Verdict, project: dict, board: list[dict],
                                                         field="deadline")]
             offer("move_deadline", "conditional",
                   tr(f"move {pid}'s deadline to {last}, when A3's plan ends",
-                     f"{pid} 마감을 A3 계획이 끝나는 {last}로 조정"),
+                     f"{pid} 마감을 A3 계획이 끝나는 {last}로 조정",
+                     f"将 {pid} 的截止日期改到 A3 计划结束的 {last}",
+                     f"{pid}の期限をA3の計画が終わる{last}に変更"),
                   evidence, new_deadline_week=last)
             offer("add_capacity", "conditional",
                   tr(f"add {hours / weeks:.0f} h/week to {pid} until {deadline} to bring "
                      f"{hours:.0f} late hours forward",
                      f"{deadline}까지 {pid}에 주 {hours / weeks:.0f}시간을 더해 늦은 "
-                     f"{hours:.0f}시간을 앞당김"),
+                     f"{hours:.0f}시간을 앞당김",
+                     f"在 {deadline} 之前为 {pid} 每周增加 {hours / weeks:.0f} 小时，把延误的 "
+                     f"{hours:.0f} 小时提前",
+                     f"{deadline}まで{pid}に週{hours / weeks:.0f}時間を追加し、遅れている"
+                     f"{hours:.0f}時間を前倒し"),
                   evidence, hours_per_week=round(hours / weeks, 1), until=deadline)
     return found
 

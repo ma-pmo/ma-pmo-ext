@@ -87,7 +87,9 @@ class GovernanceAgent(BaseAgent[GateReviewV1]):
             checklist.append(ChecklistItem(
                 criterion="lessons_reviewed", passed=True,
                 note=tr(f"lessons learned considered: {', '.join(cited)}",
-                        f"검토한 과거 교훈: {', '.join(cited)}")))
+                        f"검토한 과거 교훈: {', '.join(cited)}",
+                        f"已参考的经验教训：{', '.join(cited)}",
+                        f"参照した教訓：{', '.join(cited)}")))
         review = GateReviewV1(
             project_id=proj["project_id"],
             gate=gate,

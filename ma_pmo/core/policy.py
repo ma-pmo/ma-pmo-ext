@@ -87,10 +87,13 @@ def change(settings: dict[str, dict[str, Any]], *, by: str, note: str = "",
     guardrails.catalog()  # every guardrail registered
     for name, value in settings.items():
         if name not in guardrails.REGISTRY:
-            raise ValueError(tr(f"unknown guardrail: {name}", f"없는 가드레일입니다: {name}"))
+            raise ValueError(tr(f"unknown guardrail: {name}", f"없는 가드레일입니다: {name}",
+                                f"未知的护栏：{name}", f"ガードレール{name}はありません"))
         if value.get("mode", guardrails.OFF) not in guardrails.MODES:
             raise ValueError(tr(f"mode must be one of {guardrails.MODES}",
-                                f"모드는 {guardrails.MODES} 중 하나여야 합니다"))
+                                f"모드는 {guardrails.MODES} 중 하나여야 합니다",
+                                f"模式必须是 {guardrails.MODES} 之一",
+                                f"モードは{guardrails.MODES}のいずれかにしてください"))
     row = _latest()
     merged = dict((row.document if row else {}).get("guardrails") or {})
     for name, value in settings.items():
@@ -114,7 +117,10 @@ def change(settings: dict[str, dict[str, Any]], *, by: str, note: str = "",
             s.flush()
         except IntegrityError:  # changed at the same moment by someone else
             raise ValueError(tr("the policy just changed: try again",
-                                "정책이 방금 바뀌었습니다. 다시 시도하세요")) from None
+                                "정책이 방금 바뀌었습니다. 다시 시도하세요",
+                                "策略刚刚被修改，请重试",
+                                "ポリシーが変更されたばかりです。もう一度お試しくだ"
+                                "さい")) from None
     from ma_pmo.core import decisions
 
     summary = ", ".join([f"{n}: {v.get('mode', '')}".rstrip(": ") for n, v in settings.items()]
@@ -122,7 +128,9 @@ def change(settings: dict[str, dict[str, Any]], *, by: str, note: str = "",
                         + ([_stop_summary(stop)] if stop is not None else [])
                         + ([_retention_summary(retention)] if retention is not None else []))
     decisions.by_person("policy", "policy", tr(f"policy v{number}: {summary}",
-                                               f"정책 v{number}: {summary}"),
+                                               f"정책 v{number}: {summary}",
+                                               f"策略 v{number}：{summary}",
+                                               f"ポリシー v{number}：{summary}"),
                         by, f"v{number}", rationale=note or None)
     return current()
 

@@ -3,7 +3,7 @@
 // Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 import { authConfig, idToken, refresh } from "./oidc";
 
-// FastAPI backend client. Every request carries the UI language (?lang=en|ko) and, once one
+// FastAPI backend client. Every request carries the UI language (?lang=en|ko|zh|ja) and, once one
 // is picked, the workspace (X-Workspace).
 // The address and key can be set when the container runs (app/runtime-config.js), else the
 // values inlined at build time are used.
@@ -248,7 +248,7 @@ export const api = {
 
 // direct links (downloads, reports opened in a new tab)
 export const links = {
-  reportHtml: () => `${base()}/eval/report?format=html&lang=${LANG}`,
-  reportMd: () => `${base()}/eval/report?format=md&lang=${LANG}`,
+  reportHtml: () => `${base()}/eval/report?format=html&lang=${encodeURIComponent(LANG)}`,
+  reportMd: () => `${base()}/eval/report?format=md&lang=${encodeURIComponent(LANG)}`,
   dataTemplate: (empty = false) => `${base()}/templates/data.zip${empty ? "?empty=true" : ""}`,
 };

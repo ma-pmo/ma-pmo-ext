@@ -62,7 +62,8 @@ def _phase(agent_id: str, elapsed_ms: float, outputs: list[dict]) -> dict:
         "phase": "execute",
         "agent": agent_id,
         "function": name,
-        "title": tr(f"Execute — {agent_id} {name}", f"수행 — {agent_id} {name}"),
+        "title": tr(f"Execute — {agent_id} {name}", f"수행 — {agent_id} {name}",
+                    f"执行：{agent_id} {name}", f"実行：{agent_id} {name}"),
         "elapsed_ms": elapsed_ms,
         "results": [
             {"schema": o.get("schema"), "headline": _headline(o.get("schema"), o.get("data") or {})}

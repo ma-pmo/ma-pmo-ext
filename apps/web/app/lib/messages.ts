@@ -1,10 +1,13 @@
 // Copyright (C) 2026 myeongjin.ji
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
-// UI strings for the dashboard. English is the source; Korean must have the same keys.
+// UI strings for the dashboard. English is the source; the others must have the same
+// keys. Chinese and Japanese are in locales/, a file each, so that a native speaker can review one.
+import { ja } from "./locales/ja";
+import { zh } from "./locales/zh";
 import { enScreens, koScreens } from "./screens";
 
-export type Lang = "en" | "ko";
+export type Lang = "en" | "ko" | "zh" | "ja";
 
 const en = {
   sc: enScreens,
@@ -56,7 +59,7 @@ const en = {
     changes: (n: number) => `${n} changes since the last report`,
     projects: (ids: string[]) => ids.join(", "),
   },
-  common2: { refresh: "Refresh", more: (n: number) => `Show more (${n} left)`, all: "All", yes: "Yes", no: "No", loading: "Loading…", none: "–" },
+  common2: { comma: ", ", refresh: "Refresh", more: (n: number) => `Show more (${n} left)`, all: "All", yes: "Yes", no: "No", loading: "Loading…", none: "–" },
   evalp: {
     verdicts: "Hypothesis verdicts",
     verdictsDesc: "Demo portfolio unless you evaluate your own data with the CLI.",
@@ -718,7 +721,7 @@ const ko: Messages = {
     changes: (n: number) => `직전 보고 이후 변화 ${n}건`,
     projects: (ids: string[]) => ids.join(", "),
   },
-  common2: { refresh: "새로고침", more: (n: number) => `더 보기 (${n}건 남음)`, all: "전체", yes: "예", no: "아니오", loading: "불러오는 중…", none: "–" },
+  common2: { comma: ", ", refresh: "새로고침", more: (n: number) => `더 보기 (${n}건 남음)`, all: "전체", yes: "예", no: "아니오", loading: "불러오는 중…", none: "–" },
   evalp: {
     verdicts: "가설 판정",
     verdictsDesc: "CLI로 조직 데이터를 평가하기 전까지는 데모 포트폴리오 기준입니다.",
@@ -1332,4 +1335,4 @@ const ko: Messages = {
   },
 };
 
-export const MESSAGES: Record<Lang, Messages> = { en, ko };
+export const MESSAGES: Record<Lang, Messages> = { en, ko, zh, ja };

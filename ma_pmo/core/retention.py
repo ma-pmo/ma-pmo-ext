@@ -40,12 +40,16 @@ def validate(periods: dict[str, Any]) -> dict[str, int]:
     for kind, days in periods.items():
         if kind not in KINDS:
             raise ValueError(tr(f"unknown record kind: {kind} ({', '.join(KINDS)})",
-                                f"없는 기록 종류입니다: {kind} ({', '.join(KINDS)})"))
+                                f"없는 기록 종류입니다: {kind} ({', '.join(KINDS)})",
+                                f"未知的记录类型：{kind}（{', '.join(KINDS)}）",
+                                f"記録の種類{kind}はありません（{', '.join(KINDS)}）"))
         if days is None:
             continue
         if not isinstance(days, int) or isinstance(days, bool) or days < MIN_DAYS:
             raise ValueError(tr(f"{kind}: keep at least {MIN_DAYS} days, or leave it empty",
-                                f"{kind}: 최소 {MIN_DAYS}일은 보관하거나, 비워 두세요"))
+                                f"{kind}: 최소 {MIN_DAYS}일은 보관하거나, 비워 두세요",
+                                f"{kind}：至少保留 {MIN_DAYS} 天，或留空",
+                                f"{kind}：{MIN_DAYS}日以上保管するか、空欄にしてください"))
         out[kind] = days
     return out
 
@@ -99,7 +103,9 @@ def apply(by: str, *, dry_run: bool = False, now: datetime | None = None) -> dic
         summary = ", ".join(f"{k} {n}" for k, n in deleted.items() if n)
         decisions.by_person("retention", "retention",
                             tr(f"records past their retention deleted: {summary}",
-                               f"보관 기간이 지난 기록 삭제: {summary}"),
+                               f"보관 기간이 지난 기록 삭제: {summary}",
+                               f"已删除超过保留期的记录：{summary}",
+                               f"保管期間を過ぎた記録を削除：{summary}"),
                             by, "applied", rationale=None,
                             consequences=[{"deleted": deleted}])
     return {"dry_run": False, "kinds": {k: {**found[k], "deleted": deleted.get(k, 0)}

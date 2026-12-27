@@ -34,6 +34,7 @@ def main(data_dir: str | None = None) -> int:
     print(tr(
         "MA-PMO hypothesis validation (H1–H5) — five-axis KPI measurement",
         "MA-PMO 가설 검증 (H1~H5) — 5축 KPI 실측",
+        "MA-PMO 假设检验（H1–H5）：五维 KPI 实测", "MA-PMO 仮説の検証（H1〜H5）：5軸KPIの実測",
     ))
     print(f"{scope}")
     print("=" * 60)
@@ -47,11 +48,15 @@ def main(data_dir: str | None = None) -> int:
 
     q = quality()
     print("\n" + tr("[Reports] narratives checked against the facts",
-                    "[보고서] 서술과 사실 대조"))
+                    "[보고서] 서술과 사실 대조",
+                    "[报告] 将叙述与事实核对",
+                    "[報告書] 文章と事実の照合"))
     for k, v in q.items():
         print(f"  - {k}: {json.dumps(v, ensure_ascii=False)}")
     print(tr("\n(full JSON: GET /eval · report: ma-pmo template report)",
-             "\n(전체 JSON: GET /eval · 보고서: ma-pmo template report)"))
+             "\n(전체 JSON: GET /eval · 보고서: ma-pmo template report)",
+             "\n（完整 JSON：GET /eval · 报告：ma-pmo template report）",
+             "\n（全JSON：GET /eval · 報告書：ma-pmo template report）"))
     return 0
 
 

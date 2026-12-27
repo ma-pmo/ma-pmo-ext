@@ -29,8 +29,8 @@ INSTRUCTIONS = (
     "MA-PMO is a multi-agent project management office. Use portfolio_status first to see "
     "projects, then schedule, risks and pending_approvals for details, and latest_report for "
     "the newest report. run_scenario runs a lifecycle scenario end to end (plan, execute, "
-    "complete, insight). Approvals are made by a person, never by a tool. Pass lang='ko' for "
-    "Korean output."
+    "complete, insight). Approvals are made by a person, never by a tool. Pass lang='ko', "
+    "'zh' or 'ja' for Korean, Simplified Chinese or Japanese output."
 )
 
 

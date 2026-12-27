@@ -45,10 +45,14 @@ def assign(kind: str, role: str, person: str, *, project: str | None = None,
     """Give `person` a role; assigning the same role twice is a no-op."""
     role, person, kind = role.upper(), person.strip(), (kind or "").strip()
     if role not in ROLES:
-        raise ValueError(tr("role must be R, A, C or I", "역할은 R, A, C, I 중 하나여야 합니다"))
+        raise ValueError(tr("role must be R, A, C or I", "역할은 R, A, C, I 중 하나여야 합니다",
+                            "角色必须是 R、A、C 或 I",
+                            "役割はR、A、C、Iのいずれかにしてください"))
     if not person or not kind:
         raise ValueError(tr("a role needs a kind and a person",
-                            "역할에는 종류와 사람이 필요합니다"))
+                            "역할에는 종류와 사람이 필요합니다",
+                            "角色需要指定类型和人员",
+                            "役割には種類と担当者が必要です"))
     with get_session() as s:
         same = s.scalars(select(RoleAssignment).where(
             RoleAssignment.kind == kind, RoleAssignment.project_id == (project or ""),
@@ -61,7 +65,8 @@ def assign(kind: str, role: str, person: str, *, project: str | None = None,
         try:
             s.flush()
         except IntegrityError:  # assigned at the same moment by someone else
-            raise ValueError(tr("already assigned", "이미 지정되어 있습니다")) from None
+            raise ValueError(tr("already assigned", "이미 지정되어 있습니다",
+                                "已经指派", "すでに割り当てられています")) from None
         return _row(row)
 
 
@@ -108,4 +113,8 @@ def check_accountable(kind: str, project: str | None, person: str) -> None:
             f"only {', '.join(accountable)} can decide this ({kind}"
             f"{', ' + project if project else ''})",
             f"이 결정({kind}{', ' + project if project else ''})은 "
-            f"{', '.join(accountable)}만 내릴 수 있습니다"))
+            f"{', '.join(accountable)}만 내릴 수 있습니다",
+            f"只有 {', '.join(accountable)} 可以做此决定（{kind}"
+            f"{(', ' + project if project else '')}）",
+            f"この決定（{kind}{(', ' + project if project else '')}）ができるのは"
+            f"{', '.join(accountable)}だけです"))

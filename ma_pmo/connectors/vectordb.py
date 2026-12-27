@@ -5,7 +5,8 @@
 
 Two retrievers share one interface, `similarity_search(query, k) -> list[hit]`:
 
-- `LocalLexicalStore` (default) — term-frequency cosine over whole words. No dependencies.
+- `LocalLexicalStore` (default) — term-frequency cosine over whole words (pairs of
+  characters in Chinese and Japanese). No dependencies.
 - `VectorStore` — cosine over embeddings, picked with `MA_PMO_RETRIEVER=vector`:
     - `MA_PMO_EMBEDDING_MODEL` empty → `HashingEmbedder`: character n-grams hashed into a fixed
       vector. Offline and deterministic; matches inflections and Korean words with particles
@@ -14,7 +15,7 @@ Two retrievers share one interface, `similarity_search(query, k) -> list[hit]`:
       `text-embedding-3-small`) → a real embedding model that also matches synonyms. If the
       model cannot be reached, the store falls back to lexical search (logged and traced).
 
-Documents are indexed in every language they have (English + Korean translations), and hits
+Documents are indexed in every language they have (English and its translations), and hits
 are shown in the active language. Document vectors are cached in memory per document version.
 For large corpora, swap `VectorStore` for pgvector/Qdrant behind the same interface.
 """
@@ -23,6 +24,7 @@ from __future__ import annotations
 import hashlib
 import math
 import re
+import unicodedata
 from collections import Counter
 from collections.abc import Sequence
 from typing import Any, Protocol
@@ -33,11 +35,28 @@ from ma_pmo.core.i18n import get_lang
 from ma_pmo.db.models import KnowledgeDoc
 from ma_pmo.db.session import get_session
 
-_TOKEN = re.compile(r"[0-9A-Za-z가-힣]+")
+# Chinese characters (々 repeats one), Hiragana and Katakana: written without spaces between words
+_CJ = "\u3005\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff"
+_WORD = re.compile(rf"[0-9A-Za-z가-힣]+|[{_CJ}]+")
+_IS_CJ = re.compile(rf"[{_CJ}]")
+
+
+def _words(text: str) -> list[str]:
+    """Words, and unbroken runs of Chinese or Japanese (NFKC: full-width letters and digits as
+    ASCII, half-width Katakana as full-width)."""
+    return _WORD.findall(unicodedata.normalize("NFKC", text).lower())
 
 
 def _tokens(text: str) -> list[str]:
-    return _TOKEN.findall(text.lower())
+    """Whole words; a Chinese or Japanese run as overlapping pairs of characters, since its
+    words cannot be told apart without a dictionary."""
+    out: list[str] = []
+    for word in _words(text):
+        if len(word) > 2 and _IS_CJ.match(word):
+            out += [word[i:i + 2] for i in range(len(word) - 1)]
+        else:
+            out.append(word)
+    return out
 
 
 def _tf_cosine(q_tokens: list[str], d_tokens: list[str]) -> float:
@@ -122,7 +141,7 @@ class HashingEmbedder:
 
     def _vector(self, text: str) -> list[float]:
         counts: Counter[int] = Counter()
-        for word in _tokens(text):
+        for word in _words(text):
             padded = f" {word} "
             for n in self.ngrams:
                 for i in range(len(padded) - n + 1):

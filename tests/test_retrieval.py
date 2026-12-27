@@ -73,3 +73,17 @@ def test_metrics_on_a_toy_retriever():
     r = evaluate_retriever(Fixed(), queries)
     assert (r["recall_at_1"], r["recall_at_3"], r["mrr"]) == (0.0, 0.5, 0.25)
     assert r["misses"] == ["y"] and r["by_kind"] == {"t": "1/2"}
+
+
+def test_chinese_and_japanese_queries_find_their_lesson():
+    from ma_pmo.eval.retrieval import FIXTURE
+
+    queries = load_queries(FIXTURE.with_name("retrieval_eval_zh_ja.json"))
+    for store in (LocalLexicalStore(), VectorStore(HashingEmbedder())):
+        assert evaluate_retriever(store, queries)["recall_at_3"] >= 0.85
+
+
+def test_chinese_and_japanese_are_split_into_pairs():
+    assert vectordb._tokens("进度延误 20%") == ["进度", "度延", "延误", "20"]
+    assert vectordb._tokens("ﾃﾞｰﾀ移行") == ["デー", "ータ", "タ移", "移行"]
+    assert vectordb._tokens("마이그레이션이 late") == ["마이그레이션이", "late"]

@@ -70,22 +70,32 @@ def problems(data: dict[str, Any], workflow_id: str | None = None,
     found: list[str] = []
     if workflow_id is not None and spec.id != workflow_id:
         found.append(tr(f"id '{spec.id}' does not match the workflow '{workflow_id}'",
-                        f"id '{spec.id}'가 워크플로 '{workflow_id}'와 다릅니다"))
+                        f"id '{spec.id}'가 워크플로 '{workflow_id}'와 다릅니다",
+                        f"id“{spec.id}”与工作流“{workflow_id}”不一致",
+                        f"id「{spec.id}」がワークフロー「{workflow_id}」と一致しません"))
     if spec.ablated:
         found.append(tr("an ablated workflow is an experiment and cannot be saved",
-                        "에이전트를 뺀 실험용 워크플로는 저장할 수 없습니다"))
+                        "에이전트를 뺀 실험용 워크플로는 저장할 수 없습니다",
+                        "去除智能体的工作流属于实验，不能保存",
+                        "エージェントを外した実験用ワークフローは保存できません"))
     if spec.category not in scenarios.CATEGORIES:
         allowed = ", ".join(scenarios.CATEGORIES)
         found.append(tr(f"unknown category '{spec.category}': use one of {allowed}",
-                        f"없는 분류입니다: '{spec.category}' (가능: {allowed})"))
+                        f"없는 분류입니다: '{spec.category}' (가능: {allowed})",
+                        f"未知的类别“{spec.category}”：可用 {allowed}",
+                        f"分類「{spec.category}」はありません（使用可能：{allowed}）"))
     unknown = sorted({s.agent for s in spec.steps} - set(registry.specs()))
     if unknown:
         found.append(tr(f"unknown agents: {', '.join(unknown)}",
-                        f"없는 에이전트입니다: {', '.join(unknown)}"))
+                        f"없는 에이전트입니다: {', '.join(unknown)}",
+                        f"未知的智能体：{', '.join(unknown)}",
+                        f"エージェント{', '.join(unknown)}はありません"))
     for step in spec.steps:
         if "gate" in step.params and not step.required:
             found.append(tr(f"step '{step.id}' is a gate and must be required",
-                            f"단계 '{step.id}'는 게이트이므로 필수여야 합니다"))
+                            f"단계 '{step.id}'는 게이트이므로 필수여야 합니다",
+                            f"步骤“{step.id}”是阶段门，必须设为必需",
+                            f"ステップ「{step.id}」はゲートなので必須にしてください"))
     try:
         in_use = scenarios.workflow(spec.id)
     except KeyError:
@@ -97,10 +107,14 @@ def problems(data: dict[str, Any], workflow_id: str | None = None,
         kept = new.get(step.id)
         if kept is None:
             found.append(tr(f"required step '{step.id}' ({step.agent}) cannot be removed",
-                            f"필수 단계 '{step.id}'({step.agent})는 뺄 수 없습니다"))
+                            f"필수 단계 '{step.id}'({step.agent})는 뺄 수 없습니다",
+                            f"必需步骤“{step.id}”（{step.agent}）不能删除",
+                            f"必須ステップ「{step.id}」（{step.agent}）は削除できません"))
         elif (kept.agent, kept.params, kept.required) != (step.agent, step.params, True):
             found.append(tr(f"required step '{step.id}' ({step.agent}) cannot be changed",
-                            f"필수 단계 '{step.id}'({step.agent})는 바꿀 수 없습니다"))
+                            f"필수 단계 '{step.id}'({step.agent})는 바꿀 수 없습니다",
+                            f"必需步骤“{step.id}”（{step.agent}）不能修改",
+                            f"必須ステップ「{step.id}」（{step.agent}）は変更できません"))
     return spec, found
 
 
@@ -133,7 +147,10 @@ def save_draft(data: dict[str, Any], author: str, note: str = "",
         except IntegrityError:  # someone saved the same version a moment ago
             raise Invalid([tr(
                 f"version {version} of '{spec.id}' was just saved: try again",
-                f"'{spec.id}'의 v{version} 버전이 방금 저장되었습니다. 다시 시도하세요")]) from None
+                f"'{spec.id}'의 v{version} 버전이 방금 저장되었습니다. 다시 시도하세요",
+                f"“{spec.id}”的 v{version} 刚刚已被保存，请重试",
+                f"「{spec.id}」のv{version}が保存されたばかりです。もう一度お試しく"
+                "ださい")]) from None
         return _row(row)
 
 
@@ -146,7 +163,9 @@ def publish(workflow_id: str, version: int, by: str) -> dict:
             raise KeyError(f"{workflow_id} v{version}")
         if row.status != DRAFT:
             raise Invalid([tr(f"version {version} is already {row.status}",
-                              f"v{version} 버전은 이미 {row.status} 상태입니다")])
+                              f"v{version} 버전은 이미 {row.status} 상태입니다",
+                              f"v{version} 已是 {row.status} 状态",
+                              f"v{version}はすでに{row.status}です")])
         spec = dict(row.spec)
     _, found = problems(spec, workflow_id)  # the version in use may have changed since
     if found:

@@ -2,20 +2,21 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
-// Language context: English by default, Korean optional.
+// Language context: English by default; Korean, Chinese (Simplified) and Japanese.
 // Priority: ?lang= in the URL > saved choice > browser language > English.
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { setApiLang } from "./api";
 import { MESSAGES, type Lang, type Messages } from "./messages";
 
 const STORAGE_KEY = "ma-pmo-lang";
+const LANGS: Lang[] = ["en", "ko", "zh", "ja"];
 
-type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: Messages };
+type Ctx = { lang: Lang; setLang: (code: string) => void; t: Messages };
 const I18nContext = createContext<Ctx>({ lang: "en", setLang: () => {}, t: MESSAGES.en });
 
 function asLang(v: string | null | undefined): Lang | null {
   const code = (v || "").toLowerCase().slice(0, 2);
-  return code === "ko" || code === "en" ? code : null;
+  return LANGS.find((l) => l === code) ?? null;  // from the list, never the text of the URL itself
 }
 
 function detect(): Lang {
@@ -42,11 +43,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    document.documentElement.lang = lang;
+    document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;  // picks the right glyphs
     document.title = MESSAGES[lang].appTitle;
   }, [lang]);
 
-  const setLang = (l: Lang) => {
+  const setLang = (code: string) => {
+    const l = asLang(code);
+    if (!l) return;
     setApiLang(l);
     setLangState(l);
     try {

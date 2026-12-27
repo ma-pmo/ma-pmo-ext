@@ -8,7 +8,7 @@
 
 <p align="center"><a href="https://huggingface.co/spaces/ma-pmo/demo"><b>▶ Try the live demo</b></a> · read-only, nothing to install</p>
 
-<p align="center"><b>English</b> | <a href="https://github.com/ma-pmo/ma-pmo-ext/blob/main/README.ko.md">한국어</a></p>
+<p align="center"><b>English</b> | <a href="https://github.com/ma-pmo/ma-pmo-ext/blob/main/README.ko.md">한국어</a> | <a href="https://github.com/ma-pmo/ma-pmo-ext/blob/main/README.zh.md">简体中文</a> | <a href="https://github.com/ma-pmo/ma-pmo-ext/blob/main/README.ja.md">日本語</a></p>
 
 [![CI](https://github.com/ma-pmo/ma-pmo-ext/actions/workflows/ci.yml/badge.svg)](https://github.com/ma-pmo/ma-pmo-ext/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/ma-pmo.svg)](https://pypi.org/project/ma-pmo/)
@@ -21,7 +21,7 @@ An LLM-backed **supervisor–worker multi-agent system** for portfolio and proje
 
 MA-PMO turns the proof-of-concept simulation of the *MA-PMO* paper into a real, measurable system: every action is instrumented on five efficiency axes so hypotheses **H1–H5** can be tested on real telemetry.
 
-> 🇰🇷 **한국어 요약** — LLM 기반 감독자–작업자 멀티 에이전트(A1~A7)로 PMO 업무(일정·자원·리스크·게이트·지식·보고)를 자동화하는 오픈소스입니다. 대시보드와 생성 결과는 **영어/한국어를 모두 지원**합니다(화면 우측 상단 `EN | 한국어`). 오픈소스(AGPL-3.0)로 무료 사용 가능하며, **상업적 사용(소스 비공개 SaaS·자사 제품 탑재 등)과 각종 문의는 [mjinttt@gmail.com](mailto:mjinttt@gmail.com)** 으로 연락주세요. 전체 한국어 문서: [README.ko.md](https://github.com/ma-pmo/ma-pmo-ext/blob/main/README.ko.md)
+> 🇰🇷 **한국어 요약** — LLM 기반 감독자–작업자 멀티 에이전트(A1~A7)로 PMO 업무(일정·자원·리스크·게이트·지식·보고)를 자동화하는 오픈소스입니다. 대시보드와 생성 결과는 **영어·한국어·중국어(간체)·일본어를 지원**합니다(화면 우측 상단 언어 메뉴). 오픈소스(AGPL-3.0)로 무료 사용 가능하며, **상업적 사용(소스 비공개 SaaS·자사 제품 탑재 등)과 각종 문의는 [mjinttt@gmail.com](mailto:mjinttt@gmail.com)** 으로 연락주세요. 전체 한국어 문서: [README.ko.md](https://github.com/ma-pmo/ma-pmo-ext/blob/main/README.ko.md)
 
 ![MA-PMO demo: today's decisions, one of them decided, the agents, a four-phase agent scenario, its run on the workflow graph, a report, costs and the language switch](https://raw.githubusercontent.com/ma-pmo/ma-pmo-ext/main/docs/assets/demo.gif)
 
@@ -37,7 +37,7 @@ MA-PMO turns the proof-of-concept simulation of the *MA-PMO* paper into a real, 
 - **Governance guardrails** — checks at each control point under a versioned policy (off, observe, enforce): tolerances that raise an exception before a breach (PRINCE2 manage by exception), segregation of duties with two approvers above a threshold, an allowlist for what leaves, input checks, a stop switch, and an evidence pack mapped to NIST AI RMF, ISO/IEC 42001 and the EU AI Act. Only guardrails that met criteria set before their evaluation are enforced by default ([docs/GUARDRAILS.md](https://github.com/ma-pmo/ma-pmo-ext/blob/main/docs/GUARDRAILS.md), [evaluation](https://github.com/ma-pmo/ma-pmo-ext/blob/main/docs/GUARDRAILS-EVAL.md)).
 - **Reports a PMO can send** — status, executive, exception, gate and closure reports; figures computed from the plan (time-based SPI, forecast finish, tolerances), what changed since the last report, and an LLM narrative checked against the figures. Read and download them (HTML, Markdown, CSV, JSON, PDF by printing) on the Reports page, the API or `ma-pmo report` ([docs/REPORTS.md](https://github.com/ma-pmo/ma-pmo-ext/blob/main/docs/REPORTS.md)).
 - **Measurable** — five-axis KPIs (time, resource, delivery, risk, cost), 20 lifecycle scenarios, an experiment harness that exports paper-ready Markdown, and a benchmark that replays 2,367 public Jira releases as they stood two weeks before shipping, with baselines and leak-tested features ([docs/BENCHMARK.md](https://github.com/ma-pmo/ma-pmo-ext/blob/main/docs/BENCHMARK.md)).
-- **Bilingual** — dashboard, API responses, reports and LLM output in English or Korean (`?lang=ko`, `Accept-Language`, or `MA_PMO_LANG`).
+- **Four languages** — dashboard, API responses, reports and LLM output in English, Korean, Simplified Chinese or Japanese (`?lang=ko`, `Accept-Language`, or `MA_PMO_LANG`). The Chinese and Japanese texts have not been reviewed by a native speaker yet; corrections are welcome.
 - **Pluggable integrations** — Slack and webhook notifications; Jira Cloud, GitHub or Linear as the data source; .ics resource calendars; and a plugin entry point for your own.
 - **Evaluate on your own data** — fill-in data templates with line-by-line validation, H1–H5 reports with verdicts (Markdown/HTML), and an experiment scaffold (`ma-pmo harness new`).
 - **MCP server** — `ma-pmo mcp` gives AI assistants nine tools over the Model Context Protocol; approvals stay human.
@@ -171,9 +171,11 @@ For sign-in at your identity provider set `MA_PMO_AUTH_MODE=oidc`; a proxy heade
 
 | Where | How |
 |---|---|
-| Dashboard | `EN \| 한국어` toggle (remembered), or `?lang=ko` in the URL |
-| API | `?lang=ko` query parameter or `Accept-Language: ko` header |
-| Default for CLI, reports and LLM output | `MA_PMO_LANG=en` (default) or `ko` |
+| Dashboard | language menu at the top right (remembered), or `?lang=ko` (`zh`, `ja`) in the URL |
+| API | `?lang=ko` (`zh`, `ja`) query parameter or `Accept-Language` header |
+| Default for CLI, reports and LLM output | `MA_PMO_LANG=en` (default), `ko`, `zh` or `ja` |
+
+Agents write in the language of the request, and what they wrote is stored in it: switching later does not translate earlier records. Course labs (`ma-pmo learn`) and paper experiments are in English and Korean only, and show English in the other two.
 
 ### End-to-end demo
 
@@ -230,7 +232,7 @@ Start here: [docs/learn/README.md](https://github.com/ma-pmo/ma-pmo-ext/blob/mai
 ## Architecture
 
 ```
-Presentation   Next.js dashboard · scenarios · HITL approval UI (English / Korean)
+Presentation   Next.js dashboard · scenarios · HITL approval UI (four languages)
 Orchestration  A1 Orchestrator · workflows run by one LangGraph executor
 Workers        A2 Planning · A3 Resources · A4 Risk · A5 Reporting · A6 Governance · A7 Knowledge
 Shared state   Blackboard (PortfolioState) · append-only message log
@@ -297,8 +299,8 @@ ma_pmo/            Python package (published to PyPI)
   db/              SQLAlchemy models and init
   eval/  harness/  hypothesis evaluation and experiment harness
   learn/           course labs: starters, solutions, automatic checks
-  fixtures/        demo portfolio, lessons learned (English + Korean), baselines
-apps/web/          Next.js dashboard (English / Korean)
+  fixtures/        demo portfolio, lessons learned (four languages), baselines
+apps/web/          Next.js dashboard (English, Korean, Chinese, Japanese)
 deploy/  infra/    Docker, Kubernetes, optional production infra
 docs/              paper validation guide, course (docs/learn), evidence, screenshots
 tests/             pytest suite

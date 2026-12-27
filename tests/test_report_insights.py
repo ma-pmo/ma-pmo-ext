@@ -117,6 +117,15 @@ def test_grounding_flags_made_up_figures_dates_and_projects():
     assert not grounding.check(narrative("Average progress is 35%."), f, SCOPE).ungrounded
 
 
+def test_grounding_reads_figures_next_to_chinese_japanese_and_korean_words():
+    f = at("2026-02-16", project(), project("B", "red", 20.0))
+    for text in ("项目完成37%，将于2026-07-01完成；另见PROJ-99。",
+                 "進捗は３７％で、完了は2026-07-01です。PROJ-99も同様です。",
+                 "진척37%이고 2026-07-01에 끝납니다. PROJ-99도 같습니다."):
+        assert set(grounding.check(narrative(text), f, SCOPE).ungrounded) == {
+            "37", "2026-07-01", "PROJ-99"}, text
+
+
 def _llm(report):
     return lambda system, user, schema, *, agent="?", model=None: report
 

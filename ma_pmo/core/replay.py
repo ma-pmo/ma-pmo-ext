@@ -127,14 +127,23 @@ def reason_text(reason: dict) -> str:
         return tr("no LLM output to compare: the step made no LLM call, or every call fell back "
                   "(is an API key set?)",
                   "비교할 LLM 출력이 없습니다. 이 단계가 LLM을 호출하지 않았거나 모든 호출이 "
-                  "대체 방식으로 처리되었습니다(API 키가 있나요?)")
+                  "대체 방식으로 처리되었습니다(API 키가 있나요?)",
+                  "没有可比较的 LLM 输出：该步骤没有调用 LLM，或所有调用都改用了备用方式（是否"
+                  "设置了 API 密钥？）",
+                  "比較できるLLM出力がありません。このステップがLLMを呼び出していないか、すべ"
+                  "ての呼び出しが代替処理になりました（APIキーは設定されていますか？）")
     if code == "quality_drop":
         return tr(f"{reason['metric']} may drop by more than {tol:.0%}",
-                  f"{reason['metric']}: {tol:.0%}보다 더 떨어질 수 있습니다")
+                  f"{reason['metric']}: {tol:.0%}보다 더 떨어질 수 있습니다",
+                  f"{reason['metric']} 的下降可能超过 {tol:.0%}",
+                  f"{reason['metric']}が{tol:.0%}より大きく下がる可能性があります")
     if code == "no_saving":
-        return tr("no saving that the data can show", "데이터로 확인되는 절감이 없습니다")
+        return tr("no saving that the data can show", "데이터로 확인되는 절감이 없습니다",
+                  "数据未显示出节省", "データから確認できる節約はありません")
     return tr(f"quality holds within {tol:.0%} and the step costs less",
-              f"품질이 {tol:.0%} 안에서 유지되고 이 단계의 비용이 줄어듭니다")
+              f"품질이 {tol:.0%} 안에서 유지되고 이 단계의 비용이 줄어듭니다",
+              f"质量保持在 {tol:.0%} 以内，且该步骤费用更低",
+              f"品質は{tol:.0%}以内に保たれ、このステップの費用が下がります")
 
 
 def replay(workflow_id: str, step_id: str, *, repeat: int = 3, tolerance: float = 0.05,
@@ -142,14 +151,18 @@ def replay(workflow_id: str, step_id: str, *, repeat: int = 3, tolerance: float 
     """Replay one step on the fast tier and store the recommendation. Raises KeyError/ValueError."""
     if not 2 <= repeat <= 50:
         raise ValueError(tr("repeat must be between 2 and 50",
-                            "반복 횟수는 2에서 50 사이여야 합니다"))
+                            "반복 횟수는 2에서 50 사이여야 합니다",
+                            "重复次数必须在 2 到 50 之间",
+                            "繰り返し回数は2から50の間にしてください"))
     spec = scenarios.workflow(workflow_id)
     step = next((s for s in spec.steps if s.id == step_id), None)
     if step is None:
         raise KeyError(f"{workflow_id}/{step_id}")
     if step.model_tier == "fast":
         raise ValueError(tr("this step already uses the fast model",
-                            "이 단계는 이미 빠른 모델을 씁니다"))
+                            "이 단계는 이미 빠른 모델을 씁니다",
+                            "该步骤已在使用快速模型",
+                            "このステップはすでに高速モデルを使っています"))
     candidate, labels = _with_tier(spec, step_id, "fast"), _labels()
     base_runs: list[dict] = []
     cand_runs: list[dict] = []
@@ -204,10 +217,14 @@ def decide(rec_id: int, decision: str, by: str) -> dict:
         if row is None:
             raise KeyError(rec_id)
         if row.status != PROPOSED:
-            raise ValueError(tr(f"already {row.status}", f"이미 {row.status} 상태입니다"))
+            raise ValueError(tr(f"already {row.status}", f"이미 {row.status} 상태입니다",
+                                f"已处于 {row.status} 状态", f"すでに{row.status}です"))
         if decision == APPROVED and row.verdict != RECOMMENDED:
             raise ValueError(tr("only a recommended change can be approved; reject this one",
-                                "추천된 변경만 승인할 수 있습니다. 이 항목은 거절하세요"))
+                                "추천된 변경만 승인할 수 있습니다. 이 항목은 거절하세요",
+                                "只能批准被推荐的变更，请拒绝此项",
+                                "承認できるのは推奨された変更だけです。この項目は却下してくだ"
+                                "さい"))
         workflow_id, step_id, base = row.workflow_id, row.step_id, row.base_version
     draft = None
     if decision == APPROVED:
@@ -216,7 +233,10 @@ def decide(rec_id: int, decision: str, by: str) -> dict:
             raise ValueError(tr(
                 f"the workflow changed since the replay (v{base} → v{spec.version}): "
                 "replay again",
-                f"재생 이후 워크플로가 바뀌었습니다(v{base} → v{spec.version}). 다시 재생하세요"))
+                f"재생 이후 워크플로가 바뀌었습니다(v{base} → v{spec.version}). 다시 재생하세요",
+                f"回放之后工作流已变更（v{base} → v{spec.version}），请重新回放",
+                f"リプレイ後にワークフローが変わりました（v{base} → v{spec.version}）。もう一"
+                "度リプレイしてください"))
         draft = workflow_store.save_draft(
             _with_tier(spec, step_id, "fast").model_dump(), by,
             note=f"replay #{rec_id}: {step_id} → fast", workflow_id=workflow_id)["version"]

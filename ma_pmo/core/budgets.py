@@ -76,13 +76,18 @@ def set_budget(kind: str, warn_usd: float | None, limit_usd: float | None, by: s
     """Set (or with both None, remove) a budget. Raises ValueError for a bad one."""
     if kind not in KINDS:
         raise ValueError(tr(f"kind must be {' or '.join(KINDS)}",
-                            f"종류는 {' 또는 '.join(KINDS)}여야 합니다"))
+                            f"종류는 {' 또는 '.join(KINDS)}여야 합니다",
+                            f"kind 必须是 {' 或 '.join(KINDS)}",
+                            f"kindは{'か'.join(KINDS)}にしてください"))
     for value in (warn_usd, limit_usd):
         if value is not None and value < 0:
-            raise ValueError(tr("amounts cannot be negative", "금액은 음수일 수 없습니다"))
+            raise ValueError(tr("amounts cannot be negative", "금액은 음수일 수 없습니다",
+                                "金额不能为负数", "金額に負の値は指定できません"))
     if warn_usd is not None and limit_usd is not None and warn_usd > limit_usd:
         raise ValueError(tr("the warning must not be above the limit",
-                            "경고 금액은 한도보다 클 수 없습니다"))
+                            "경고 금액은 한도보다 클 수 없습니다",
+                            "警告金额不能高于上限",
+                            "警告額は上限を超えられません"))
     with get_session() as s:
         row = s.scalar(select(Budget).where(Budget.kind == kind))
         if warn_usd is None and limit_usd is None:
@@ -189,10 +194,14 @@ def _notify(budget: Budget, spent: float, run_id: str | None) -> None:
     from ma_pmo.integrations.base import Event, EventType
     from ma_pmo.integrations.dispatch import emit_later
 
-    what = tr("this month", "이번 달") if budget.kind == MONTH else tr("one run", "실행 1회")
+    what = tr("this month", "이번 달",
+              "本月", "今月") if budget.kind == MONTH else tr("one run", "실행 1회",
+                                                                    "单次运行", "実行1回")
     emit_later([Event(type=EventType.BUDGET_WARNING, severity="warning",
                 title=tr(f"LLM spend passed the warning for {what}",
-                         f"LLM 비용이 {what} 경고 금액을 넘었습니다"),
+                         f"LLM 비용이 {what} 경고 금액을 넘었습니다",
+                         f"LLM 费用已超过{what}的警告金额",
+                         f"LLM費用が{what}の警告額を超えました"),
                 summary=f"${spent:.2f} / ${budget.warn_usd:.2f}"
                         + (f" · limit ${budget.limit_usd:.2f}" if budget.limit_usd else ""),
                 task_ref=run_id or "", data={"kind": budget.kind, "spent_usd": spent})])

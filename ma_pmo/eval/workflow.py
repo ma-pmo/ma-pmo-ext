@@ -55,8 +55,10 @@ def evaluate_demo() -> dict:
 
 
 def demo_source() -> str:
-    return tr("bundled demo portfolio (example values)", "기본 데모 포트폴리오(예시 값)")
+    return tr("bundled demo portfolio (example values)", "기본 데모 포트폴리오(예시 값)",
+              "内置演示项目组合（示例值）", "同梱のデモポートフォリオ（例の値）")
 
 
 def dataset_source(data_dir: str | Path) -> str:
-    return tr(f"organization data from {data_dir}", f"조직 데이터: {data_dir}")
+    return tr(f"organization data from {data_dir}", f"조직 데이터: {data_dir}",
+              f"来自 {data_dir} 的组织数据", f"{data_dir}の組織データ")

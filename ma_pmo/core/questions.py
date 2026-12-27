@@ -105,19 +105,25 @@ def check_answer(question: dict, value: Any) -> Any:
             return date.fromisoformat(str(value)).isoformat()
         except ValueError:
             raise ValueError(tr("give a date as YYYY-MM-DD",
-                                "날짜를 YYYY-MM-DD로 입력하세요")) from None
+                                "날짜를 YYYY-MM-DD로 입력하세요",
+                                "请按 YYYY-MM-DD 格式填写日期",
+                                "日付はYYYY-MM-DDの形式で入力してください")) from None
     if kind == "yes_no":
         if isinstance(value, bool):
             return value
-        if str(value).lower() in {"yes", "y", "true", "예", "네"}:
+        if str(value).lower() in {"yes", "y", "true", "예", "네", "是", "はい"}:
             return True
-        if str(value).lower() in {"no", "n", "false", "아니오", "아니요"}:
+        if str(value).lower() in {"no", "n", "false", "아니오", "아니요",
+                                  "否", "不是", "いいえ"}:
             return False
-        raise ValueError(tr("answer yes or no", "예 또는 아니오로 답하세요"))
+        raise ValueError(tr("answer yes or no", "예 또는 아니오로 답하세요",
+                            "请回答是或否", "「はい」か「いいえ」で答えてください"))
     if kind == "choice" and str(value) not in options:
-        raise ValueError(tr(f"choose one of {options}", f"{options} 중에서 고르세요"))
+        raise ValueError(tr(f"choose one of {options}", f"{options} 중에서 고르세요",
+                            f"请从 {options} 中选择", f"{options}から選んでください"))
     if value is None or str(value).strip() == "":
-        raise ValueError(tr("the answer is empty", "답이 비어 있습니다"))
+        raise ValueError(tr("the answer is empty", "답이 비어 있습니다",
+                            "答案为空", "回答が空です"))
     return value
 
 
@@ -142,7 +148,9 @@ def answer(question_id: str, value: Any, *, by: str) -> dict:
         raise ValueError(tr(f"this question is {question['state']}: its default was used"
                             if question["state"] == commitments.VIOLATED
                             else f"this question is {question['state']}",
-                            f"이미 {question['state']} 상태인 질문입니다"))
+                            f"이미 {question['state']} 상태인 질문입니다",
+                            f"该问题已处于 {question['state']} 状态",
+                            f"この質問はすでに{question['state']}です"))
     value = check_answer(question, value)
     commitments.apply(question_id, "discharge", by=by, note=f"answer: {value}",
                       evidence=[{"kind": "answer", "ref": by, "value": value}])

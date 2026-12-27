@@ -54,12 +54,12 @@ function Today() {
             {data.cases.map((c) => (
               <a key={c.project_id ?? "-"} className={`case-card${c.split ? " split-open" : ""}`} href={caseHref(c)}>
                 <span className="case-meta">
-                  <span>{c.project_id ?? w.portfolio}, {w.requests(c.waiting)}</span>
+                  <span>{c.project_id ?? w.portfolio}{t.common2.comma}{w.requests(c.waiting)}</span>
                   <b className={c.split ? "bad" : "good"}>{c.split ? w.split : w.agreed}</b>
                 </span>
                 <span className="case-title">{caseTitle(t, c)}</span>
                 <span className="case-line">{c.split ? splitLine(t, c)
-                  : [...new Set(c.questions.map((q) => agentName(t, (q as any).sender)))].join(", ")}</span>
+                  : [...new Set(c.questions.map((q) => agentName(t, (q as any).sender)))].join(t.common2.comma)}</span>
               </a>))}
             {data.clear.map((p) => <p key={p.project_id} className="calm">{w.clear(p.project_id, p.slack_days)}</p>)}
           </div>

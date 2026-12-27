@@ -74,7 +74,8 @@ class OrchestratorAgent(BaseAgent[RoutingV1]):
         if not outputs:
             return {
                 "synthesis": {
-                    "summary": tr("No worker outputs.", "작업자 산출물이 없습니다."),
+                    "summary": tr("No worker outputs.", "작업자 산출물이 없습니다.",
+                                  "没有执行智能体的输出。", "ワーカーの出力がありません。"),
                     "outputs": [],
                 }
             }

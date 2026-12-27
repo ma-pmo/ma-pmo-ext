@@ -42,19 +42,19 @@ export function caseTitle(t: Messages, c: Case): string {
   const signed = c.questions.length > 0 && c.questions.every((q) => q.signoffs.length > 0);
   const ask: Ask = signed ? "second" : gate ? "gate" : c.questions.some((q) => q.kind === "schedule") ? "schedule"
     : c.questions.some((q) => q.kind === "risk") ? "risk" : "other";
-  return `${k.lead[lead](x)} ${k.ask[ask](gate ? gateName(t, gate.payload.data.gate) : null)}`.trim();
+  return `${k.lead[lead](x)} ${k.ask[ask](gate ? gateName(t, gate.payload.data.gate) : null)}`.trim().replace(/([。？]) /g, "$1");
 }
 
 export function splitLine(t: Messages, c: Case): string {
   if (!c.split) return t.sc.case.noSplit;
-  const names = (v: Voice[]) => v.map((x) => agentName(t, x.agent)).join(", ");
+  const names = (v: Voice[]) => v.map((x) => agentName(t, x.agent)).join(t.common2.comma);
   return t.sc.case.line(names(c.split.for), names(c.split.against));
 }
 
 export function findingText(t: Messages, f: Finding): string {
   const w = t.sc.case.f;
   if (f.kind === "schedule") {
-    const waits = (f.waiting_tasks ?? []).slice(0, 2).map((x: any) => w.waits(x.task_id, x.for.join(", "))).join("");
+    const waits = (f.waiting_tasks ?? []).slice(0, 2).map((x: any) => w.waits(x.task_id, x.for.join(t.common2.comma))).join("");
     return w.schedule(f) + waits;
   }
   if (f.kind === "risk") return w.risk(f, t.ov.sev[f.severity] ?? f.severity);

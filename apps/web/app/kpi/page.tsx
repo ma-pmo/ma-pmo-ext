@@ -76,8 +76,8 @@ export default function Dashboard() {
     risks.reduce((acc: any, r) => { if (!acc[r.project_id]) acc[r.project_id] = r; return acc; }, {})
   ) as any[];
   const insights: { kind: string; text: string }[] = [];
-  if (reds.length) insights.push({ kind: "warn", text: d.insightRed(reds.length, reds.map((p: any) => p.project_id).join(", ")) });
-  if (highRiskProjects.length) insights.push({ kind: "warn", text: d.insightHighRisk(highRiskProjects.length, highRiskProjects.join(", "), highRisks.length) });
+  if (reds.length) insights.push({ kind: "warn", text: d.insightRed(reds.length, reds.map((p: any) => p.project_id).join(t.common2.comma)) });
+  if (highRiskProjects.length) insights.push({ kind: "warn", text: d.insightHighRisk(highRiskProjects.length, highRiskProjects.join(t.common2.comma), highRisks.length) });
   if (util != null && util < 80) insights.push({ kind: "", text: d.insightUtil(Math.round(util), Math.round(100 - util)) });
   if (worstSpi) insights.push({ kind: "", text: d.insightWorst(worstSpi.project_id, worstSpi.percent_complete) });
   if (!insights.length) insights.push({ kind: "ok", text: d.insightOk });

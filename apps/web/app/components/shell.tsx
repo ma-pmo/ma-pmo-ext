@@ -15,8 +15,10 @@ import { Select } from "./select";
 import { useAsk } from "./ask";
 
 const LANGS: { code: Lang; label: string }[] = [
-  { code: "en", label: "EN" },
+  { code: "en", label: "English" },
   { code: "ko", label: "한국어" },
+  { code: "zh", label: "简体中文" },
+  { code: "ja", label: "日本語" },
 ];
 
 // Five menu entries; every other page belongs to one of them and links back to it.
@@ -33,10 +35,11 @@ const MENU: { key: Section; href: string; pages: string[] }[] = [
 function Languages() {
   const { lang, setLang, t } = useI18n();
   return (
-    <div className="langs" role="group" aria-label={t.langLabel}>
-      {LANGS.map((l) => (
-        <button key={l.code} className={`sm ${lang === l.code ? "" : "ghost"}`}
-          aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>{l.label}</button>))}
+    <div className="langs">
+      <Select className="input place" aria-label={t.langLabel} value={lang}
+        onChange={(e) => setLang(e.target.value)}>
+        {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
+      </Select>
     </div>
   );
 }

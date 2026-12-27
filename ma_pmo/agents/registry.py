@@ -38,11 +38,11 @@ _log = get_logger("agents")
 @dataclass(frozen=True)
 class AgentSpec:
     id: str
-    name: tuple[str, str]  # (English, Korean), e.g. ("Planning", "계획")
+    name: tuple[str, ...]  # (English, Korean[, Chinese, Japanese])
     version: str
     capability: str  # one line for the orchestrator's prompt
-    keywords: tuple[str, ...]  # rule-based routing, English and Korean
-    default_task: tuple[str, str]  # (English, Korean) task when routed by keyword
+    keywords: tuple[str, ...]  # rule-based routing, in every language
+    default_task: tuple[str, ...]  # task when routed by keyword, languages as in `name`
     output_schema: str  # payload schema it publishes, e.g. "schedule.v1"
     factory: Callable[[], BaseAgent[Any]]
     payload: type[BaseModel] | None = None  # plugins: model that validates `output_schema`
@@ -65,62 +65,71 @@ def _lazy(module: str, cls: str) -> Callable[[], BaseAgent[Any]]:
 # order matters: keyword routing delegates in this order
 BUILTINS: tuple[AgentSpec, ...] = (
     AgentSpec(
-        id="A5", name=("Reporting", "보고"), version="1",
+        id="A5", name=("Reporting", "보고", "报告", "報告"), version="1",
         capability="Reporting (executive reports/Q&A): report, status, executive summary",
-        keywords=("보고", "현황", "리포트", "경영", "report", "status", "executive", "briefing"),
-        default_task=("Generate portfolio executive report", "포트폴리오 경영 보고 생성"),
+        keywords=("보고", "현황", "리포트", "경영", "report", "status", "executive", "briefing",
+                  "报告", "状态", "汇报", "管理层", "報告", "状況", "レポート", "経営"),
+        default_task=("Generate portfolio executive report", "포트폴리오 경영 보고 생성",
+                      "生成项目组合管理层报告", "ポートフォリオの経営報告を作成"),
         output_schema="report.v1",
         factory=_lazy("ma_pmo.agents.reporting", "ReportingAgent"),
     ),
     AgentSpec(
-        id="A4", name=("Risk", "리스크"), version="1",
+        id="A4", name=("Risk", "리스크", "风险", "リスク"), version="1",
         capability="Risk (early detection): risk, early warning, delay check",
-        keywords=("리스크", "위험", "조기경보", "지연", "risk", "delay", "warning", "escalat"),
-        default_task=("Early risk detection", "리스크 조기탐지"),
+        keywords=("리스크", "위험", "조기경보", "지연", "risk", "delay", "warning", "escalat",
+                  "风险", "延误", "延期", "预警", "リスク", "遅延", "遅れ", "警告"),
+        default_task=("Early risk detection", "리스크 조기탐지",
+                      "及早发现风险", "リスクの早期検出"),
         output_schema="risk_alert.v1",
         factory=_lazy("ma_pmo.agents.risk", "RiskAgent"),
     ),
     AgentSpec(
-        id="A2", name=("Planning", "계획"), version="1",
+        id="A2", name=("Planning", "계획", "计划", "計画"), version="1",
         capability="Planning (schedule/CPM): schedule, critical path, CPM",
         keywords=("일정", "스케줄", "임계경로", "cpm", "plan", "schedule", "critical path",
-                  "baseline"),
-        default_task=("Compute CPM schedule", "CPM 일정 산출"),
+                  "baseline", "进度", "计划", "关键路径", "日程", "計画", "スケジュール",
+                  "クリティカルパス"),
+        default_task=("Compute CPM schedule", "CPM 일정 산출", "计算 CPM 进度", "CPM日程の算出"),
         output_schema="schedule.v1",
         factory=_lazy("ma_pmo.agents.planning", "PlanningAgent"),
     ),
     AgentSpec(
-        id="A3", name=("Resources", "자원"), version="1",
+        id="A3", name=("Resources", "자원", "资源", "リソース"), version="1",
         capability="Resources (allocation/load): resource, allocation, staffing, load, idle",
         keywords=("자원", "배분", "인력", "부하", "유휴", "resource", "allocat", "capacity",
-                  "staff"),
-        default_task=("Allocate resources", "자원 배분"),
+                  "staff", "资源", "分配", "人力", "负荷", "リソース", "割り当て", "要員", "負荷"),
+        default_task=("Allocate resources", "자원 배분", "分配资源", "リソースの割り当て"),
         output_schema="allocation.v1",
         factory=_lazy("ma_pmo.agents.resource", "ResourceAgent"),
     ),
     AgentSpec(
-        id="A6", name=("Governance", "거버넌스"), version="1",
+        id="A6", name=("Governance", "거버넌스", "治理", "ガバナンス"), version="1",
         capability="Governance (gates/quality): gate, quality, governance, methodology compliance",
         keywords=("게이트", "품질", "거버넌스", "방법론", "준수", "gate", "quality", "governance",
-                  "compliance"),
-        default_task=("Gate review", "게이트 심사"),
+                  "compliance", "阶段门", "质量", "治理", "合规", "ゲート", "品質", "ガバナンス",
+                  "準拠"),
+        default_task=("Gate review", "게이트 심사", "阶段门评审", "ゲート審査"),
         output_schema="gate_review.v1",
         factory=_lazy("ma_pmo.agents.governance", "GovernanceAgent"),
     ),
     AgentSpec(
-        id="A7", name=("Knowledge", "지식"), version="1",
+        id="A7", name=("Knowledge", "지식", "知识", "ナレッジ"), version="1",
         capability="Knowledge (RAG): knowledge, lessons learned, similar cases, estimate evidence",
         keywords=("지식", "교훈", "유사", "사례", "견적", "knowledge", "lesson", "similar",
-                  "estimat"),
-        default_task=("Search knowledge and lessons learned", "지식·교훈 검색"),
+                  "estimat", "知识", "经验教训", "案例", "估算", "知識", "ナレッジ", "教訓", "事例",
+                  "見積"),
+        default_task=("Search knowledge and lessons learned", "지식·교훈 검색",
+                      "检索知识和经验教训", "知識と教訓の検索"),
         output_schema="knowledge.v1",
         factory=_lazy("ma_pmo.agents.knowledge", "KnowledgeAgent"),
     ),
     AgentSpec(
-        id="A8", name=("Auditor", "감사"), version="1",
+        id="A8", name=("Auditor", "감사", "审计", "監査"), version="1",
         capability="Auditor (dedicated review): checks other agents' decisions against the board",
         keywords=(),
-        default_task=("Review decisions against the board", "게시판 근거로 결정 검토"),
+        default_task=("Review decisions against the board", "게시판 근거로 결정 검토",
+                      "依据公告板复核决定", "掲示板の根拠に基づく決定のレビュー"),
         output_schema="review.v1",
         factory=_lazy("ma_pmo.agents.auditor", "AuditorAgent"),
         routable=False,
