@@ -6,13 +6,13 @@ MA-PMO is dual-licensed under the [GNU AGPL-3.0-or-later](LICENSE) and a separat
 
 ## Do I need a commercial license?
 
-You can use MA-PMO **for free under the AGPL**, including for commercial purposes, as long as you comply with its terms. In short, if you distribute MA-PMO or a modified version, **or let users interact with it over a network**, you must make the complete corresponding source code of your version available to those users under the AGPL. The [additional terms](ADDITIONAL_TERMS.md) also ask you to keep the copyright notices and the author attribution.
+You can use MA-PMO **for free under the AGPL**, including for commercial purposes, as long as you comply with its terms. In short, if you distribute MA-PMO or a modified version, **or let users interact with it over a network**, you must make the complete corresponding source code of your version available to those users under the AGPL. The [additional terms](ADDITIONAL_TERMS.md) also require anyone who distributes it to keep the copyright notices and the author attribution.
 
 You likely need a **commercial license** if you want to:
 
 - Offer MA-PMO (or a modified version) as a hosted / SaaS service **without publishing your source code**
 - Embed or bundle MA-PMO in a proprietary, closed-source product
-- Remove or replace the author attribution the software displays (white-label)
+- Distribute MA-PMO, on its own or inside your product, without the copyright notice and author attribution (white-label)
 - Keep your modifications, connectors or integrations private while serving external users
 - Obtain warranties, indemnification, or contractual support that the AGPL does not provide
 
@@ -49,13 +49,13 @@ MA-PMO는 [GNU AGPL-3.0-or-later](LICENSE)와 별도의 상업용 라이선스�
 
 ### 상업용 라이선스가 필요한가요?
 
-AGPL 조건을 지키면 **상업적 목적을 포함해 무료로** 사용할 수 있습니다. 요약하면, MA-PMO 또는 수정본을 배포하거나 **네트워크를 통해 사용자에게 서비스하는 경우**, 그 사용자에게 해당 버전의 전체 소스코드를 AGPL로 제공해야 합니다. [추가 조항](ADDITIONAL_TERMS.md)에 따라 저작권 고지와 저작자 표시도 보존해야 합니다.
+AGPL 조건을 지키면 **상업적 목적을 포함해 무료로** 사용할 수 있습니다. 요약하면, MA-PMO 또는 수정본을 배포하거나 **네트워크를 통해 사용자에게 서비스하는 경우**, 그 사용자에게 해당 버전의 전체 소스코드를 AGPL로 제공해야 합니다. [추가 조항](ADDITIONAL_TERMS.md)에 따라 배포할 때는 저작권 고지와 저작자 표시도 보존해야 합니다.
 
 다음과 같은 경우 **상업용 라이선스**가 필요할 가능성이 높습니다.
 
 - MA-PMO(또는 수정본)를 **소스 공개 없이** 호스팅/SaaS 형태로 제공
 - 소스 비공개 상용 제품에 MA-PMO를 탑재·번들링
-- 소프트웨어가 표시하는 저작자 표시를 지우거나 바꿔서 제공(화이트라벨)
+- 저작권 고지와 저작자 표시 없이 MA-PMO를 단독으로 또는 제품에 넣어 배포(화이트라벨)
 - 외부 사용자에게 서비스하면서 수정사항·커넥터·연동 코드를 비공개로 유지
 - AGPL이 제공하지 않는 보증·면책·계약 기반 기술지원이 필요한 경우
 

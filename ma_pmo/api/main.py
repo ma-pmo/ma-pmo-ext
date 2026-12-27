@@ -82,7 +82,8 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="MA-PMO API", version=__version__, lifespan=lifespan,
-              description="Based on MA-PMO, Copyright (C) 2026 myeongjin.ji. No warranty. "
+              description="MA-PMO, Copyright (C) 2026 myeongjin.ji. No warranty. You may share and "
+                          "change it under the license below. "
                           f"[Source code]({get_settings().source_url})",
               license_info={"name": "AGPL-3.0-or-later with additional terms (section 7)",
                             "url": "https://github.com/ma-pmo/ma-pmo-ext/blob/main/"

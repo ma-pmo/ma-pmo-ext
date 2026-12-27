@@ -8,17 +8,17 @@ MA-PMO is Copyright (C) 2026 myeongjin.ji and is licensed under the [GNU AGPL, v
 
 **1. Keep the notices and the attribution (section 7(b)).** When you convey MA-PMO or a work based on it, you must preserve:
 
-- the copyright and license notices in the source files;
-- the [NOTICE](NOTICE) file, including its acknowledgements, and this file;
-- in a work with an interactive user interface, the author attribution "Based on MA-PMO, Copyright (C) 2026 myeongjin.ji" (or the original notice that contains the same name and copyright) in the Appropriate Legal Notices the work displays. The MA-PMO dashboard shows it at the foot of the sidebar.
+- the copyright, license and additional-terms notices in the source files you convey;
+- the copyright and license statements and the acknowledgement of third-party work in the [NOTICE](NOTICE) file (its contact, commercial license and citation lines are information and may be removed);
+- if the work has an interactive user interface that displays Appropriate Legal Notices, the author attribution "Copyright (C) 2026 myeongjin.ji" in them.
 
-You may add your own notices next to these, move them to another place where legal notices are reasonably displayed, and translate them.
+You decide how and where these are shown. You may move them, for example to an "About" page, add your own notices, translate them, and word them so that nobody takes your changes for the author's work ("Portions Copyright (C) 2026 myeongjin.ji"). A notice about material that you removed may be removed with it. This term does not require you to keep the MA-PMO name, the logo, any link or any part of the interface design.
 
 **2. Do not misrepresent the origin (section 7(c)).** You must not present MA-PMO, or a part of it, as your own original work or as coming from someone else. A modified version must be marked in a reasonable way as different from the original, for example with a different name or version suffix and a line saying that it was changed.
 
 **3. Names of the author (section 7(d)).** You may not use the name of the copyright holder or of contributors to publicise or endorse a product or service without written permission. Attribution required by term 1, and accurate statements of fact such as "based on MA-PMO", are not affected.
 
-**4. No trademark rights (section 7(e)).** The license grants no right to use the "MA-PMO" name or logo as a trademark. [TRADEMARKS.md](TRADEMARKS.md) says which uses need permission.
+**4. No trademark rights (section 7(e)).** The license grants no right to use the "MA-PMO" name or logo as a trademark. [TRADEMARKS.md](TRADEMARKS.md) says which uses need permission. You may always use the name to state accurately where the software comes from, and you may always remove the name and the logo from your version.
 
 These terms add nothing beyond what section 7 allows. If one of them is found to be a "further restriction" or is unenforceable, that term does not apply and the rest stay in force.
 
@@ -42,17 +42,17 @@ MA-PMO의 저작권은 myeongjin.ji에게 있으며(Copyright (C) 2026 myeongjin
 
 **1. 고지와 저작자 표시 보존 (제7조 (b)).** MA-PMO 또는 이를 바탕으로 한 저작물을 전달할 때는 다음을 보존해야 합니다.
 
-- 소스 파일의 저작권 및 라이선스 고지
-- 감사의 글을 포함한 [NOTICE](NOTICE) 파일과 이 파일
-- 대화형 사용자 화면이 있는 저작물이라면, 그 저작물이 표시하는 법적 고지(Appropriate Legal Notices) 안의 저작자 표시 "Based on MA-PMO, Copyright (C) 2026 myeongjin.ji" (또는 같은 이름과 저작권이 담긴 원래 고지). MA-PMO 대시보드는 이를 사이드바 맨 아래에 표시합니다.
+- 전달하는 소스 파일의 저작권, 라이선스, 추가 조항 고지
+- [NOTICE](NOTICE) 파일의 저작권 및 라이선스 문구와 다른 사람의 저작물에 대한 감사 표시 (연락처, 상용 라이선스, 인용 안내는 정보일 뿐이므로 지워도 됩니다)
+- 법적 고지(Appropriate Legal Notices)를 표시하는 대화형 사용자 화면이 있다면, 그 고지 안의 저작자 표시 "Copyright (C) 2026 myeongjin.ji"
 
-이 고지 옆에 자신의 고지를 더하거나, 법적 고지를 합리적으로 표시하는 다른 위치로 옮기거나, 번역해도 됩니다.
+어디에 어떻게 표시할지는 직접 정합니다. "정보" 페이지로 옮기거나, 자신의 고지를 더하거나, 번역하거나, 바꾼 부분이 원저작자의 것으로 오해받지 않도록 "일부 Copyright (C) 2026 myeongjin.ji"처럼 고쳐 써도 됩니다. 삭제한 자료에 관한 고지는 함께 지워도 됩니다. 이 조항은 MA-PMO라는 이름, 로고, 링크, 화면 디자인을 남기라고 요구하지 않습니다.
 
 **2. 출처를 속이지 않기 (제7조 (c)).** MA-PMO나 그 일부를 자신의 독창적인 저작물이나 다른 사람의 것으로 내세워서는 안 됩니다. 수정한 버전은 다른 이름이나 버전 접미사, 변경했다는 안내처럼 합리적인 방법으로 원본과 다르다고 표시해야 합니다.
 
 **3. 저작자 이름 (제7조 (d)).** 서면 허락 없이 저작권자나 기여자의 이름을 제품이나 서비스의 홍보 또는 보증에 쓸 수 없습니다. 1항이 요구하는 저작자 표시와 "MA-PMO 기반"처럼 사실을 정확히 적는 것은 해당하지 않습니다.
 
-**4. 상표권은 부여하지 않음 (제7조 (e)).** 이 라이선스는 "MA-PMO" 명칭이나 로고를 상표로 쓸 권리를 주지 않습니다. 허락이 필요한 사용은 [TRADEMARKS.md](TRADEMARKS.md)에 있습니다.
+**4. 상표권은 부여하지 않음 (제7조 (e)).** 이 라이선스는 "MA-PMO" 명칭이나 로고를 상표로 쓸 권리를 주지 않습니다. 허락이 필요한 사용은 [TRADEMARKS.md](TRADEMARKS.md)에 있습니다. 소프트웨어의 출처를 사실대로 밝히는 데에는 언제나 이름을 쓸 수 있고, 자신의 버전에서 이름과 로고를 언제나 지울 수 있습니다.
 
 이 조항들은 제7조가 허용하는 범위를 넘지 않습니다. 어느 조항이 "추가 제한"에 해당하거나 집행할 수 없다고 판단되면 그 조항만 적용하지 않고 나머지는 유효합니다.
 

@@ -156,10 +156,12 @@ export function Shell({ children }: { children: ReactNode }) {
           <a href="https://github.com/ma-pmo/ma-pmo-ext" target="_blank" rel="noreferrer">{t.shell.github}</a>
           {" · "}
           <a href="https://pypi.org/project/ma-pmo/" target="_blank" rel="noreferrer">PyPI</a>
-          {/* Appropriate Legal Notices: keep them (ADDITIONAL_TERMS.md, term 1) */}
+          {/* Appropriate Legal Notices (AGPL section 5d; ADDITIONAL_TERMS.md, term 1) */}
           <p className="legal">
-            Based on MA-PMO, Copyright © 2026 myeongjin.ji. {t.shell.noWarranty}{" "}
-            <a href="https://github.com/ma-pmo/ma-pmo-ext/blob/main/ADDITIONAL_TERMS.md" target="_blank" rel="noreferrer">AGPL-3.0-or-later</a>
+            Copyright © 2026 myeongjin.ji. {t.shell.noWarranty}{" "}
+            <a href="https://github.com/ma-pmo/ma-pmo-ext/blob/main/LICENSE" target="_blank" rel="noreferrer">AGPL-3.0-or-later</a>
+            {" · "}
+            <a href="https://github.com/ma-pmo/ma-pmo-ext/blob/main/ADDITIONAL_TERMS.md" target="_blank" rel="noreferrer">{t.shell.terms}</a>
             {" · "}
             <a href={source} target="_blank" rel="noreferrer">{t.shell.source}</a>
           </p>
