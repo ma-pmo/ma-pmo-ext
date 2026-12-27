@@ -12,6 +12,7 @@
 
 [![CI](https://github.com/ma-pmo/ma-pmo-ext/actions/workflows/ci.yml/badge.svg)](https://github.com/ma-pmo/ma-pmo-ext/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/ma-pmo.svg)](https://pypi.org/project/ma-pmo/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25689774.svg)](https://doi.org/10.5281/zenodo.25689774)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://github.com/ma-pmo/ma-pmo-ext/blob/main/LICENSE)
 [![Commercial license available](https://img.shields.io/badge/Commercial_license-available-green.svg)](https://github.com/ma-pmo/ma-pmo-ext/blob/main/COMMERCIAL_LICENSE.md)
@@ -349,7 +350,10 @@ If you use MA-PMO in research, please cite it using [CITATION.cff](https://githu
   title   = {{MA-PMO: Multi-Agent Project Management Office}},
   year    = {2026},
   version = {1.0.1},
+  doi     = {10.5281/zenodo.25689774},
   url     = {https://github.com/ma-pmo/ma-pmo-ext},
   license = {AGPL-3.0-or-later}
 }
 ```
+
+The DOI [10.5281/zenodo.25689774](https://doi.org/10.5281/zenodo.25689774) always leads to the latest version. Each version also has its own DOI, listed on its Zenodo page: use that one to point to exactly what you ran (1.0.1: [10.5281/zenodo.25689775](https://doi.org/10.5281/zenodo.25689775)).

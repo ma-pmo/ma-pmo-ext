@@ -43,6 +43,7 @@ Documentation = "https://github.com/ma-pmo/ma-pmo-ext#readme"
 Repository = "https://github.com/ma-pmo/ma-pmo-ext"
 Issues = "https://github.com/ma-pmo/ma-pmo-ext/issues"
 Changelog = "https://github.com/ma-pmo/ma-pmo-ext/blob/main/CHANGELOG.md"
+DOI = "https://doi.org/10.5281/zenodo.25689774"
 "Commercial License" = "https://github.com/ma-pmo/ma-pmo-ext/blob/main/COMMERCIAL_LICENSE.md"
 
 [project.scripts]

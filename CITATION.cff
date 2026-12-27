@@ -12,6 +12,14 @@ authors:
     alias: "myeongjin.ji"
     email: mjinttt@gmail.com
 version: 1.0.1
+doi: 10.5281/zenodo.25689774
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25689774
+    description: "All versions (leads to the latest)"
+  - type: doi
+    value: 10.5281/zenodo.25689775
+    description: "Version 1.0.1"
 date-released: 2026-12-27
 license: AGPL-3.0-or-later
 repository-code: "https://github.com/ma-pmo/ma-pmo-ext"
