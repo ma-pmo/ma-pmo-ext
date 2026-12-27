@@ -15,7 +15,7 @@
 //
 // Needs the API with demo data and the dashboard running, and Google Chrome:
 //   node tests/layout.mjs [--base http://localhost:3000] [--api http://localhost:8000]
-//                         [--out report.json] [--quick] [--only kpi,case] [--stretch 0.03]
+//                         [--out report.json] [--quick] [--only kpi,case] [--stretch 0.03] [--font Verdana]
 // Exits 1 when it finds anything. --quick checks one language and the light theme only.
 import { writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
@@ -32,6 +32,8 @@ const QUICK = process.argv.includes("--quick");
 // fonts differ between systems (Linux renders wider than macOS): --stretch 0.03 adds that much
 // letter spacing (em) to try a layout with wider text than this machine has
 const STRETCH = Number(arg("--stretch", "0"));
+// --font Verdana comes closest to CI: it is about as wide as DejaVu Sans, the default on Linux
+const FONT = arg("--font", "");
 
 const SIZES = [
   { name: "phone", width: 375, height: 812, touch: true },
@@ -272,6 +274,7 @@ async function check(size, theme) {
       await page.goto(`${BASE}${p.path}${p.path.includes("?") ? "&" : "?"}lang=${lang}`);
       await page.waitForLoadState("networkidle");
       if (STRETCH) await page.addStyleTag({ content: `body { letter-spacing: ${STRETCH}em; }` });
+      if (FONT) await page.addStyleTag({ content: `*:not(code, pre) { font-family: "${FONT}", sans-serif !important; }` });
       await page.waitForTimeout(500);
       if (!(await open(page, p.open, lang))) { await page.close(); continue; }
       const found = await page.evaluate(inspect, { touch: size.touch });
@@ -295,6 +298,13 @@ const problems = [...grouped.values()].map((g) => ({ ...g, seen: [...g.seen].sor
 if (OUT) writeFileSync(OUT, JSON.stringify(problems, null, 1));
 for (const p of problems) {
   console.log(`${p.kind.padEnd(13)} ${p.page.padEnd(16)} ${p.where}  ${p.text ? `"${p.text}" ` : ""}(${p.detail}) on ${p.seen.length}: ${p.seen.slice(0, 3).join(", ")}${p.seen.length > 3 ? ", …" : ""}`);
+}
+// on GitHub the problems also show on the pull request, without opening the log
+if (process.env.GITHUB_ACTIONS) {
+  const line = (s) => String(s ?? "").replace(/%/g, "%25").replace(/\r?\n/g, " ");
+  for (const p of problems.slice(0, 10)) {
+    console.log(`::error title=Layout::${line(`${p.kind} on ${p.page}: ${p.where} (${p.detail}) at ${p.seen.join(", ")}`)}`);
+  }
 }
 console.log(`${problems.length} layout problems`);
 process.exit(problems.length ? 1 : 0);
