@@ -248,7 +248,7 @@ export const api = {
 
 // direct links (downloads, reports opened in a new tab)
 export const links = {
-  reportHtml: () => `${base()}/eval/report?format=html&lang=${LANG}`,
-  reportMd: () => `${base()}/eval/report?format=md&lang=${LANG}`,
+  reportHtml: () => `${base()}/eval/report?format=html&lang=${encodeURIComponent(LANG)}`,
+  reportMd: () => `${base()}/eval/report?format=md&lang=${encodeURIComponent(LANG)}`,
   dataTemplate: (empty = false) => `${base()}/templates/data.zip${empty ? "?empty=true" : ""}`,
 };

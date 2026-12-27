@@ -37,7 +37,7 @@ function Languages() {
   return (
     <div className="langs">
       <Select className="input place" aria-label={t.langLabel} value={lang}
-        onChange={(e) => setLang(e.target.value as Lang)}>
+        onChange={(e) => setLang(e.target.value)}>
         {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
       </Select>
     </div>
