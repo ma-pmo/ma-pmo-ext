@@ -7,6 +7,8 @@ import { useEffect, useState } from "react";
 import { api, problemsOf } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Card } from "../components/shell";
+import { Select } from "../components/select";
+import { useAsk } from "../components/ask";
 
 type UsageMonth = { month: string; runs: number; calls: number; tokens: number; usd: number; unpriced: number; usd_outside_runs: number };
 type Usage = {
@@ -35,9 +37,9 @@ export function UsageCard() {
   return (
     <Card title={o.usage} desc={o.usageDesc(usd(data.total_usd))} flush
       actions={<div className="row" style={{ gap: 6 }}>
-        <select className="input" value={months} aria-label={o.months} onChange={(e) => setMonths(Number(e.target.value))}>
+        <Select className="input" value={months} aria-label={o.months} onChange={(e) => setMonths(Number(e.target.value))}>
           {[3, 6, 12].map((m) => <option key={m} value={m}>{o.lastMonths(m)}</option>)}
-        </select>
+        </Select>
         <button className="sm ghost" onClick={download}>CSV</button>
       </div>}>
       <div className="table-wrap">
@@ -76,6 +78,7 @@ type Retention = {
 export function RetentionCard({ ws }: { ws: string }) {
   const { lang, t } = useI18n();
   const o = t.orgp;
+  const ask = useAsk();
   const [data, setData] = useState<Retention | null>(null);
   const [form, setForm] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState("");
@@ -97,8 +100,8 @@ export function RetentionCard({ ws }: { ws: string }) {
     await api.setRetention(ws, periods);
     return o.saved;
   });
-  const purge = () => {
-    if (!window.confirm(o.confirmDelete(ws, due))) return;
+  const purge = async () => {
+    if (!(await ask({ title: o.deleteNow(due), body: o.confirmDelete(ws, due), yes: o.deleteNow(due) }))) return;
     act(async () => {
       const r = await api.applyRetention(ws, false);
       const kinds = r.kinds as Record<string, { deleted: number }>;

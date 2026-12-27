@@ -5,11 +5,15 @@
 // The policy (roadmap 10): the stop switch, each guardrail's mode, the workspace tolerances,
 // the version history, and the evidence pack. GET/PUT /policy, /tolerances, /stop; GET /evidence.
 import { useEffect, useState } from "react";
-import { api, errorText } from "../lib/api";
+import { api, errorText, onStopChange } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { when } from "../lib/time";
 import { Card, PageHeader, ErrorCard } from "../components/shell";
 import { Icon } from "../components/icons";
+import { Select } from "../components/select";
+import { DateInput } from "../components/date-input";
+import { useAsk } from "../components/ask";
+import { Refresh } from "../components/menu";
 
 type Guard = { name: string; point: string; mode: string; description: string };
 type Policy = { version: number; guardrails: Guard[]; tolerances: Record<string, any>;
@@ -24,6 +28,7 @@ const MODE_TONE: Record<string, string> = { off: "", observe: "amber", enforce: 
 export default function PolicyPage() {
   const { lang, t } = useI18n();
   const p = t.pol;
+  const ask = useAsk();
   const [pol, setPol] = useState<Policy | null>(null);
   const [versions, setVersions] = useState<Version[]>([]);
   const [limits, setLimits] = useState<Record<string, string>>({});
@@ -42,6 +47,8 @@ export default function PolicyPage() {
     } catch (e) { setErr(errorText(e)); }
   };
   useEffect(() => { load(); }, [lang]);  // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => onStopChange((all) => setPol((p) => p && { ...p, stop: { ...p.stop, all } })), []);
 
   const run = async (f: () => Promise<unknown>) => {
     setBusy(true); setErr("");
@@ -75,15 +82,15 @@ export default function PolicyPage() {
   return (
     <div className="stack">
       <PageHeader title={t.nav.policy} desc={t.pages.policy}
-        actions={<button className="ghost" onClick={load}><Icon.refresh />{t.common2.refresh}</button>} />
+        actions={<Refresh onClick={load} />} />
       {err && <ErrorCard label={t.common.error}>{err}</ErrorCard>}
 
       <Card title={p.stopTitle} desc={pol ? `${p.version(pol.version)} · ${p.adminOnly}` : p.adminOnly}>
         <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
           <span className={`badge ${stop.all ? "red" : "green"}`}>{stop.all ? p.stopOn : p.stopOff}</span>
           {stop.agents?.length ? <span className="muted">{p.stoppedAgents(stop.agents.join(", "))}</span> : null}
-          <button className={stop.all ? "" : "ghost"} disabled={busy} onClick={() => {
-            if (!stop.all && !window.confirm(p.confirmStop)) return;
+          <button className={stop.all ? "" : "ghost"} disabled={busy} onClick={async () => {
+            if (!stop.all && !(await ask({ title: p.stopTitle, body: p.confirmStop, yes: p.stopAll }))) return;
             run(() => api.setStop({ all: !stop.all, agents: stop.agents ?? [], notifiers: stop.notifiers ?? [] }));
           }}>{stop.all ? p.resume : p.stopAll}</button>
         </div>
@@ -100,10 +107,10 @@ export default function PolicyPage() {
                   <td>{g.point}</td>
                   <td>
                     <label className="sr-only" htmlFor={`mode-${g.name}`}>{p.mode} {g.name}</label>
-                    <select id={`mode-${g.name}`} className={`input mode-${MODE_TONE[g.mode] || "off"}`} value={g.mode}
+                    <Select id={`mode-${g.name}`} className={`input mode-${MODE_TONE[g.mode] || "off"}`} value={g.mode}
                       disabled={busy} onChange={(e) => run(() => api.changePolicy({ [g.name]: { mode: e.target.value } }))}>
                       {MODES.map((m) => <option key={m} value={m}>{p.modes[m]}</option>)}
-                    </select>
+                    </Select>
                   </td>
                   <td className="muted wrap">{p.desc[g.name] ?? g.description}</td>
                 </tr>
@@ -119,10 +126,10 @@ export default function PolicyPage() {
             <label key={k} className="row" style={{ gap: 6 }}>
               <span className="muted">{p.limits[k]}</span>
               {k === "max_severity" ? (
-                <select className="input" value={limits[k] ?? ""} onChange={(e) => setLimits({ ...limits, [k]: e.target.value })}>
+                <Select className="input" value={limits[k] ?? ""} onChange={(e) => setLimits({ ...limits, [k]: e.target.value })}>
                   <option value="">{p.none}</option>
                   {SEVERITY.map((s) => <option key={s} value={s}>{s}</option>)}
-                </select>
+                </Select>
               ) : (
                 <input className="input" style={{ width: 90 }} inputMode="decimal" value={limits[k] ?? ""}
                   placeholder={p.none} onChange={(e) => setLimits({ ...limits, [k]: e.target.value })} />
@@ -144,10 +151,10 @@ export default function PolicyPage() {
       <Card title={p.evidence} desc={p.evidenceHint}>
         <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
           <label className="row" style={{ gap: 6 }}><span className="muted">{p.from}</span>
-            <input className="input" type="date" value={span.since} onChange={(e) => setSpan({ ...span, since: e.target.value })} />
+            <DateInput value={span.since} onChange={(v) => setSpan({ ...span, since: v })} />
           </label>
           <label className="row" style={{ gap: 6 }}><span className="muted">{p.to}</span>
-            <input className="input" type="date" value={span.until} onChange={(e) => setSpan({ ...span, until: e.target.value })} />
+            <DateInput value={span.until} onChange={(v) => setSpan({ ...span, until: v })} />
           </label>
           <button className="ghost" onClick={() => download("md")}><Icon.download /> Markdown</button>
           <button className="ghost" onClick={() => download("json")}><Icon.download /> JSON</button>

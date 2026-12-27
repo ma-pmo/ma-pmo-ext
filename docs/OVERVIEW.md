@@ -1,39 +1,67 @@
-# Overview: what needs a PMO first
+# The dashboard: what needs a PMO first
 
 **English | [한국어](OVERVIEW.ko.md)**
 
-The dashboard opens on **Overview** (`/`, `GET /overview?scope=`). It answers a PMO's first
-questions: which projects need attention, what is waiting on people, and why each project looks
-the way it does. The KPI and agent console that used to open first is under **Insights → KPI
-& agents** (`/kpi`).
+The dashboard has five screens. It opens on **Today**, which answers a PMO's first question:
+what has to be decided now?
 
-## First screens by role
+| screen | what it is for | pages behind it |
+|---|---|---|
+| **Today** (`/`) | the decisions waiting for you, and what you wait for from others | Inbox, Approvals one by one, health scores and views by role |
+| **Projects** (`/projects`) | every project's schedule, risks and people | RAID log, Resource load |
+| **Agents** (`/agents`) | what each agent said last, giving them a job, stopping them | Scenarios, KPI & agents |
+| **Records** (`/records`) | decisions and reports, newest first | Decision log, Reports |
+| **Settings** (`/settings`) | roles, policy, costs, connections | Organisation, Roles, Policy, Guardrail log, Costs, Integrations, Workflows, Evaluation |
 
-Above the counts, four buttons pick whose first screen the overview shows. The choice is kept
-in the browser, and `/?view=executive|pmo|pm|admin` links to one. Every view reads endpoints
-that already exist; none adds data of its own.
+Every page of earlier versions keeps its address.
+
+## Today
+
+Agents run again and again, so the queue fills with the same few questions. Today groups what is
+waiting **by project** (`GET /cases?scope=`, `ma_pmo/core/cases.py`): one card per project, the
+least healthy first, with the question in plain words and whether the agents disagree. In the demo
+data 113 requests become 2 decisions. Next to them are the commitments other people owe, with a
+**Remind** button that tells the person through the notifiers you have set up
+(`commitment.reminder`, [INTEGRATIONS.md](INTEGRATIONS.md#events)).
+
+## One decision
+
+A card opens the case (`/case?project=PROJ-31`):
+
+- **what the agents found**: schedule, staffing, risk and missed commitments, each with the agent
+  it comes from and its source. These are recorded facts, not a model's judgement;
+- **where they disagree**: the agents for and against letting a gate through, with conditions and
+  objections;
+- **your decision**: go ahead or stop and replan, which answers every question of the case at
+  once, or decide them one by one. You can add a follow-up with an owner and a due date.
+
+The approval rules are the same as in the queue ([REVIEW.md](REVIEW.md), [GUARDRAILS.md](GUARDRAILS.md)):
+only the Accountable person decides, a reason is needed to reject or to approve what a reviewer
+challenged, nobody approves their own request, agents never approve, and where two people must
+approve, the first approval is kept and the question stays until someone else approves.
+
+You answer the **newest** request of each question. The earlier ones that asked the same are closed
+with it and recorded as `superseded`, with the number of the approval that settled them
+(`close_repeats` in `POST /approvals/{id}`). An earlier request stays open when there was more at
+stake in it than in the one you decided (a tolerance exception, a reopened decision, a critical
+risk, or a challenge you gave no reason for), or when a paused run is waiting for its own answer.
+
+## Views by role
+
+**Health scores and role views** on Today opens the overview (`GET /overview?scope=`). Four
+buttons pick whose view it shows, and `/?view=executive|pmo|pm|admin` links to one. Every view reads
+endpoints that already exist; none adds data of its own.
 
 | view | shows |
 |---|---|
 | Executive | decisions waiting (approvals, high risks, missed commitments), projects forecast past their deadline, AI cost this month against the budget |
-| PMO (default) | the full overview below: what needs attention and every project's health |
+| PMO | the full overview below: what needs attention and every project's health |
 | Project manager | one project (picked and remembered): health, milestones, its open RAID items and their actions |
 | Administrator | version, sign-in mode, the stop switch, tracing and calendar; guardrail checks that took effect and those only observed; AI cost; integrations active; approvals waiting |
 
-## The menu
-
-| group | pages |
-|---|---|
-| Work | Overview, Projects, RAID log, Resource load, Approvals, Inbox, Decision log, Reports |
-| Insights | KPI & agents, Evaluation |
-| Admin | Scenarios, Workflows, Costs, Policy, Guardrail log, Roles, Integrations |
-
-Agent and platform settings are under Admin, so the daily pages come first. Every page keeps its
-address.
-
 ## Needs your attention
 
-Each item links to the page where it is handled:
+The PMO view lists these. Each item links to the page where it is handled:
 
 | item | from |
 |---|---|
@@ -130,7 +158,7 @@ load by week over A3's 12-week horizon. A cell adds up:
 and divides by the person's weekly capacity. Bands: over (> 100%), full (90-100%), busy
 (50-89%), light (1-49%), free (0%). Pick a cell to see which projects fill it. A3 fills only
 free hours, so this portfolio alone never passes 100%; over 100% means another portfolio or
-the calendar took hours after A3 last planned. **Run A3 again** (`POST /allocate`) moves this
+the calendar took hours after A3 last planned. **Plan the staffing again** (`POST /allocate`) moves this
 portfolio's work around them. Work A3 could not give to anyone is listed apart, with the
 reason (nobody has the skill, or not enough hours in 12 weeks).
 

@@ -10,7 +10,9 @@ import { api, errorText } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { when } from "../lib/time";
 import { Card, PageHeader, ErrorCard } from "../components/shell";
-import { Icon } from "../components/icons";
+import { Select } from "../components/select";
+import { DateInput } from "../components/date-input";
+import { Refresh } from "../components/menu";
 
 type Com = {
   id: string; kind: string; debtor: string; creditor: string; consequent: string; due: string | null;
@@ -63,14 +65,14 @@ export default function Inbox() {
   const answerField = (c: Com) => {
     const id = `ans-${c.id}`, value = draft[c.id] ?? "", set = (v: string) => setDraft((d) => ({ ...d, [c.id]: v }));
     const kind = c.check?.answer_type;
-    if (kind === "date") return <input id={id} className="input" type="date" value={value} onChange={(e) => set(e.target.value)} />;
+    if (kind === "date") return <DateInput id={id} value={value} onChange={(v) => set(v)} />;
     if (kind === "yes_no" || kind === "choice") {
       const opts = kind === "yes_no" ? [["yes", x.yes], ["no", x.no]] : (c.check?.options ?? []).map((o) => [o, o]);
       return (
-        <select id={id} className="input" value={value} onChange={(e) => set(e.target.value)}>
+        <Select id={id} className="input" value={value} onChange={(e) => set(e.target.value)}>
           <option value="">{x.pick}</option>
           {opts.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
-        </select>
+        </Select>
       );
     }
     return <input id={id} className="input" value={value} onChange={(e) => set(e.target.value)} />;
@@ -79,7 +81,7 @@ export default function Inbox() {
   return (
     <div className="stack">
       <PageHeader title={t.nav.inbox} desc={t.pages.inbox}
-        actions={<button className="ghost" onClick={load}><Icon.refresh />{t.common2.refresh}</button>} />
+        actions={<Refresh onClick={load} />} />
       {err && <ErrorCard label={t.common.error}>{err}</ErrorCard>}
       <Card>
         <div className="row" style={{ gap: 12, flexWrap: "wrap" }}>
@@ -115,7 +117,7 @@ export default function Inbox() {
                   }}>
                     <label htmlFor={`ans-${c.id}`} className="sr-only">{x.answer}</label>
                     {answerField(c)}
-                    <button className="sm" disabled={busy === c.id || !(draft[c.id] ?? "").trim()}>{x.answer}</button>
+                    <button disabled={busy === c.id || !(draft[c.id] ?? "").trim()}>{x.answer}</button>
                   </form>
                 )}
               </li>
@@ -148,18 +150,28 @@ export default function Inbox() {
                       <label htmlFor={`ref-${c.id}`} className="sr-only">{x.reference}</label>
                       <input id={`ref-${c.id}`} className="input" placeholder={x.reference} value={draft[c.id] ?? ""}
                         onChange={(e) => setDraft((d) => ({ ...d, [c.id]: e.target.value }))} />
-                      <button className="sm" disabled={busy === c.id}
+                      <button disabled={busy === c.id}
                         onClick={() => act(c.id, () => api.commitmentOp(c.id, "discharge",
                           { by: actor, reference: (draft[c.id] ?? "").trim() || undefined }))}>{x.done}</button>
+                    </>}
+                    {c.state === "violated" ? (
+                    <button className="ghost" disabled={busy === c.id}
+                      onClick={() => act(c.id, () => api.commitmentOp(c.id, "release", { by: actor }))}>{x.release}</button>
+                    ) : (
+                      <details className="more">
+                        <summary>{x.other}</summary>
+                        <div className="row">
                       <label htmlFor={`to-${c.id}`} className="sr-only">{x.handTo}</label>
                       <input id={`to-${c.id}`} className="input" placeholder={x.handTo} value={draft[`${c.id}:to`] ?? ""}
                         onChange={(e) => setDraft((d) => ({ ...d, [`${c.id}:to`]: e.target.value }))} />
-                      <button className="sm ghost" disabled={busy === c.id || !(draft[`${c.id}:to`] ?? "").trim()}
+                      <button className="ghost" disabled={busy === c.id || !(draft[`${c.id}:to`] ?? "").trim()}
                         onClick={() => act(c.id, () => api.commitmentOp(c.id, "delegate",
                           { by: actor, to: draft[`${c.id}:to`] }))}>{x.delegate}</button>
-                    </>}
-                    <button className="sm ghost" disabled={busy === c.id}
+                    <button className="ghost" disabled={busy === c.id}
                       onClick={() => act(c.id, () => api.commitmentOp(c.id, "release", { by: actor }))}>{x.release}</button>
+                        </div>
+                      </details>
+                    )}
                   </div>
                 )}
                 <div className="muted small"><code>{c.id}</code>{c.due ? ` · ${when(c.due, lang)}` : ""}</div>

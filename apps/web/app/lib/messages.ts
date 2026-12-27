@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 // UI strings for the dashboard. English is the source; Korean must have the same keys.
+import { enScreens, koScreens } from "./screens";
+
 export type Lang = "en" | "ko";
 
 const en = {
+  sc: enScreens,
   appTitle: "MA-PMO Admin",
   nav: {
     overview: "Overview", projects: "Projects", raid: "RAID log", resources: "Resource load", dashboard: "KPI & agents", scenarios: "Scenarios", workflows: "Workflows", approvals: "Approvals", inbox: "Inbox", decisions: "Decision log", roles: "Roles",
@@ -53,7 +56,7 @@ const en = {
     changes: (n: number) => `${n} changes since the last report`,
     projects: (ids: string[]) => ids.join(", "),
   },
-  common2: { refresh: "Refresh", all: "All", yes: "Yes", no: "No", loading: "Loading…", none: "–" },
+  common2: { refresh: "Refresh", more: (n: number) => `Show more (${n} left)`, all: "All", yes: "Yes", no: "No", loading: "Loading…", none: "–" },
   evalp: {
     verdicts: "Hypothesis verdicts",
     verdictsDesc: "Demo portfolio unless you evaluate your own data with the CLI.",
@@ -147,7 +150,7 @@ const en = {
     noUnstaffed: "A3 staffed all the remaining work.",
     reason: { no_skill: "nobody has the skill", capacity: "not enough hours in 12 weeks" } as Record<string, string>,
     planned: (at: string | null) => at ? `A3 planned this at ${at.slice(0, 16).replace("T", " ")}.` : "A3 has not planned this portfolio yet.",
-    rerun: "Run A3 again", running: "Running…", noCalendar: "No calendar is configured (MA_PMO_CALENDAR_DIR), so calendar time counts as 0.",
+    rerun: "Plan the staffing again", running: "Running…", noCalendar: "No calendar is configured (MA_PMO_CALENDAR_DIR), so calendar time counts as 0.",
     peak: (pct: number, over: number) => `peak ${pct}%${over ? ` · ${over} weeks over` : ""}`,
   },
   rk: {
@@ -526,8 +529,8 @@ const en = {
     owes: (d: string, c: string) => `${d} owes ${c}`,
     due: "Due", overdue: "Overdue", escalation: (n: number) => `escalation step ${n}`,
     done: "Mark done", reference: "Reference (ticket, link)", handTo: "Hand over to", delegate: "Delegate",
-    release: "Release", by: "Acting as", saved: "Saved",
-    kinds: { gate_condition: "Gate condition", approval_condition: "Approval condition", alternative: "Adopted alternative",
+    release: "No longer needed", other: "Hand over or drop", by: "Acting as", saved: "Saved",
+    kinds: { gate_condition: "Gate condition", approval_condition: "Approval condition", alternative: "Adopted alternative", action: "Action",
       question: "Question" } as Record<string, string>,
     states: { conditional: "Conditional", active: "Open", satisfied: "Done", violated: "Missed", expired: "Expired",
       cancelled: "Cancelled", released: "Released" } as Record<string, string>,
@@ -578,7 +581,7 @@ const en = {
     title: "Obligations and escalation", none: "This decision created no commitments.",
     ops: { create: "created", detach: "became active", discharge: "done", cancel: "cancelled", release: "released",
       delegate: "handed over", assign: "creditor changed", violate: "missed", expire: "expired",
-      escalate: "escalated" } as Record<string, string>,
+      escalate: "escalated", remind: "reminded" } as Record<string, string>,
   },
   dlog: {
     kind: "Kind", status: "Status", project: "Project or subject", all: "All",
@@ -666,6 +669,7 @@ const en = {
 export type Messages = typeof en;
 
 const ko: Messages = {
+  sc: koScreens,
   appTitle: "MA-PMO 관리자",
   nav: {
     overview: "개요", projects: "프로젝트", raid: "RAID 로그", resources: "인력 부하", dashboard: "KPI·에이전트", scenarios: "시나리오", workflows: "워크플로", approvals: "승인 큐", inbox: "받은편지함", decisions: "결정 기록", roles: "역할",
@@ -714,7 +718,7 @@ const ko: Messages = {
     changes: (n: number) => `직전 보고 이후 변화 ${n}건`,
     projects: (ids: string[]) => ids.join(", "),
   },
-  common2: { refresh: "새로고침", all: "전체", yes: "예", no: "아니오", loading: "불러오는 중…", none: "–" },
+  common2: { refresh: "새로고침", more: (n: number) => `더 보기 (${n}건 남음)`, all: "전체", yes: "예", no: "아니오", loading: "불러오는 중…", none: "–" },
   evalp: {
     verdicts: "가설 판정",
     verdictsDesc: "CLI로 조직 데이터를 평가하기 전까지는 데모 포트폴리오 기준입니다.",
@@ -808,7 +812,7 @@ const ko: Messages = {
     noUnstaffed: "A3가 남은 일을 모두 배정했습니다.",
     reason: { no_skill: "그 기술을 가진 사람이 없음", capacity: "12주 안에 시간이 모자람" } as Record<string, string>,
     planned: (at: string | null) => at ? `A3가 ${at.slice(0, 16).replace("T", " ")}에 계획했습니다.` : "A3가 아직 이 포트폴리오를 계획하지 않았습니다.",
-    rerun: "A3 다시 돌리기", running: "도는 중…", noCalendar: "일정표(MA_PMO_CALENDAR_DIR)가 설정되지 않아 일정표 시간은 0으로 셉니다.",
+    rerun: "인력 다시 배정하기", running: "도는 중…", noCalendar: "일정표(MA_PMO_CALENDAR_DIR)가 설정되지 않아 일정표 시간은 0으로 셉니다.",
     peak: (pct: number, over: number) => `최고 ${pct}%${over ? ` · ${over}주 초과` : ""}`,
   },
   rk: {
@@ -1193,11 +1197,11 @@ const ko: Messages = {
     owes: (d: string, c: string) => `${d} → ${c}`,
     due: "기한", overdue: "기한 지남", escalation: (n: number) => `보고 ${n}단계`,
     done: "완료 처리", reference: "근거(티켓, 링크)", handTo: "넘겨받을 사람", delegate: "넘기기",
-    release: "놓아주기", by: "처리자", saved: "저장했습니다",
-    kinds: { gate_condition: "게이트 조건", approval_condition: "승인 조건", alternative: "채택한 대안",
+    release: "더는 필요 없음", other: "넘기거나 그만두기", by: "처리자", saved: "저장했습니다",
+    kinds: { gate_condition: "게이트 조건", approval_condition: "승인 조건", alternative: "채택한 대안", action: "조치",
       question: "질문" } as Record<string, string>,
     states: { conditional: "조건부", active: "진행", satisfied: "완료", violated: "미이행", expired: "만료",
-      cancelled: "취소", released: "놓아줌" } as Record<string, string>,
+      cancelled: "취소", released: "필요 없어짐" } as Record<string, string>,
     showClosed: "닫힌 것도 보기",
   },
   orgp: {
@@ -1245,7 +1249,7 @@ const ko: Messages = {
     title: "의무와 보고 단계", none: "이 결정이 만든 약속이 없습니다.",
     ops: { create: "생성", detach: "진행 시작", discharge: "완료", cancel: "취소", release: "놓아줌",
       delegate: "넘김", assign: "받는 사람 변경", violate: "미이행", expire: "만료",
-      escalate: "보고" } as Record<string, string>,
+      escalate: "보고", remind: "재촉" } as Record<string, string>,
   },
   dlog: {
     kind: "종류", status: "상태", project: "프로젝트 또는 대상", all: "전체",

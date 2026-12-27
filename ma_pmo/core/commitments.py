@@ -143,6 +143,7 @@ _OPS: dict[str, tuple[set[str], str | None]] = {
     "release": (OPEN | {VIOLATED}, RELEASED),
     "delegate": (OPEN, None),
     "assign": (OPEN, None),
+    "remind": (OPEN | {VIOLATED}, None),
 }
 
 
@@ -178,7 +179,9 @@ def apply(commitment_id: str, op: str, *, by: str, note: str = "", to: str | Non
                        {"op": op, "by": by, "at": iso(row.updated_at), "note": note,
                         **({"to": to} if to else {})}]
         done = as_dict(row)
-    _post(done, op, by, note)
+    message_id = _post(done, op, by, note)
+    if op == "remind":
+        _notify(done, "remind", done["debtor"], message_id)
     return done
 
 
@@ -432,8 +435,8 @@ def _reopen(c: dict[str, Any]) -> None:
     from ma_pmo.core import decisions
     from ma_pmo.db.models import Approval
 
-    why = tr(f"missed: {c['consequent']} (due {c['due'][:10]})",
-             f"미이행: {c['consequent']} (기한 {c['due'][:10]})")
+    why = tr(f"missed: {c['consequent']} (due {(c['due'] or '–')[:10]})",
+             f"미이행: {c['consequent']} (기한 {(c['due'] or '–')[:10]})")
     if c["source_decision"]:
         decisions.reopen(c["source_decision"], why)
     if c["source_message"]:
@@ -448,18 +451,23 @@ def _notify(c: dict[str, Any], step: str, who: str | None, message_id: str) -> N
     from ma_pmo.integrations.dispatch import emit_later
 
     kind = {"debtor": EventType.COMMITMENT_VIOLATED, "accountable": EventType.COMMITMENT_ESCALATED,
-            "reopen": EventType.DECISION_REOPENED}[step]
+            "reopen": EventType.DECISION_REOPENED,
+            "remind": EventType.COMMITMENT_REMINDER}[step]
     title = {
         "debtor": tr(f"Missed: {c['consequent']}", f"미이행: {c['consequent']}"),
         "accountable": tr(f"Still missed, escalated to {who}: {c['consequent']}",
                           f"계속 미이행, {who}에게 보고: {c['consequent']}"),
         "reopen": tr(f"Decision reopened: {c['consequent']} was not met",
                      f"결정 재검토: {c['consequent']} 미이행"),
+        "remind": tr(f"Reminder for {who}: {c['consequent']}",
+                     f"{who}에게 알림: {c['consequent']}"),
     }[step]
+    due = (c["due"] or "–")[:10]
     emit_later([Event(type=kind, title=title,
-                      severity="critical" if step == "reopen" else "warning",
-                      summary=tr(f"owed by {c['debtor']} to {c['creditor']}, due {c['due'][:10]}",
-                                 f"{c['debtor']} → {c['creditor']}, 기한 {c['due'][:10]}"),
+                      severity=("critical" if step == "reopen" else
+                                "info" if step == "remind" else "warning"),
+                      summary=tr(f"owed by {c['debtor']} to {c['creditor']}, due {due}",
+                                 f"{c['debtor']} → {c['creditor']}, 기한 {due}"),
                       task_ref=c["project_id"] or "", data={
                           "message_id": message_id, "commitment_id": c["id"], "to": who or "",
                           "decision_record": c["source_decision"], "step": step})])

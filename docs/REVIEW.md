@@ -277,6 +277,8 @@ controls are committed without asking anyone.
 
 ## In the dashboard
 
+- **Today:** a held decision is part of its project's case, with the agents for and against it
+  ([OVERVIEW.md](OVERVIEW.md#one-decision)).
 - **Approvals:** a held decision shows **Review pending**, and under it the challenges (constraint,
   reviewer, rationale and the posts they cite), the alternatives offered, and what was not
   checked.

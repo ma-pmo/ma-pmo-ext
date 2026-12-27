@@ -11,6 +11,7 @@ import { api, problemsOf, errorText } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Card } from "../components/shell";
 import { Graph, params as paramsText, type Step } from "./graph";
+import { Select } from "../components/select";
 
 type Row = {
   key: number; id: string; agent: string; needs: string[]; params: string; required: boolean;
@@ -164,30 +165,30 @@ export function Editor({ spec, steps, models, onSaved, onClose }: {
                     onChange={(ev) => update(r.key, { id: ev.target.value.trim() })} />
                 </label>
                 <label><span>{w.agent}</span>
-                  <select className="input" value={r.agent} disabled={lock} onChange={(ev) => update(r.key, { agent: ev.target.value })}>
+                  <Select className="input" value={r.agent} disabled={lock} onChange={(ev) => update(r.key, { agent: ev.target.value })}>
                     {!agents.some((a) => a.id === r.agent) && <option value={r.agent}>{r.agent}</option>}
                     {agents.map((a) => <option key={a.id} value={a.id}>{a.id} · {a.name}</option>)}
-                  </select>
+                  </Select>
                 </label>
                 <label className="grow"><span>{w.params}</span>
                   <input className="input" value={r.params} disabled={lock} placeholder={e.paramsHint}
                     onChange={(ev) => update(r.key, { params: ev.target.value })} />
                 </label>
                 <label><span>{w.tier}</span>
-                  <select className="input" value={r.tier} aria-label={`${w.tier} ${r.id}`}
+                  <Select className="input" value={r.tier} aria-label={`${w.tier} ${r.id}`}
                     onChange={(ev) => update(r.key, { tier: ev.target.value as Row["tier"] })}>
                     {(["standard", "fast"] as const).map((t) => (
                       <option key={t} value={t}>{w.tierNames[t]}{models[t] ? ` · ${models[t]}` : ""}</option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
                 <label><span className="tip" data-tip={t.rv.readsTip}>{t.rv.reads}</span>
-                  <select className="input" value={r.reads} aria-label={`${t.rv.reads} ${r.id}`}
+                  <Select className="input" value={r.reads} aria-label={`${t.rv.reads} ${r.id}`}
                     onChange={(ev) => update(r.key, { reads: ev.target.value as Row["reads"] })}>
                     {(["isolated", "upstream", "board"] as const).map((m) => (
                       <option key={m} value={m}>{t.rv.readsNames[m]}</option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
                 <label className="check"><input type="checkbox" checked={r.required} disabled={lock}
                   onChange={(ev) => update(r.key, { required: ev.target.checked })} /> {w.required}</label>

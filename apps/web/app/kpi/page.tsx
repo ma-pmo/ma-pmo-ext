@@ -9,6 +9,8 @@ import { usePlace } from "../lib/place";
 import { BarRow, Gauge, StackBar } from "../components/charts";
 import { Card, PageHeader, Stat, ErrorCard } from "../components/shell";
 import { Icon } from "../components/icons";
+import { Select } from "../components/select";
+import { Refresh } from "../components/menu";
 
 const GATES = ["G1-initiation", "G2-planning", "G3-execution", "G4-closure"];
 const STATUS_COLOR: Record<string, string> = { green: "var(--green)", amber: "var(--amber)", red: "var(--red)" };
@@ -85,7 +87,7 @@ export default function Dashboard() {
       <PageHeader
         title={portfolio?.name ?? scope}
         desc={t.pages.dashboard}
-        actions={<button className="ghost" onClick={load}><Icon.refresh />{t.common2.refresh}</button>}
+        actions={<Refresh onClick={load} />}
       />
       {err && <ErrorCard label={t.common.apiError}>{err} — <span className="muted">{t.common.checkApi}</span></ErrorCard>}
 
@@ -109,9 +111,9 @@ export default function Dashboard() {
       <div className="grid cols-3 top">
         <Card className="span-2" title={d.orchestrateTitle} desc={d.orchestrateDesc}>
           <div className="row">
-            <select className="input" style={{ flex: 1 }} value={goalIdx} onChange={(e) => setGoalIdx(Number(e.target.value))}>
+            <Select className="input" style={{ flex: 1 }} value={goalIdx} onChange={(e) => setGoalIdx(Number(e.target.value))}>
               {d.goals.map((g, i) => <option key={i} value={i}>{g}</option>)}
-            </select>
+            </Select>
             <button onClick={runOrchestrate} disabled={running}>{running ? t.common.running : t.common.run}</button>
           </div>
           {result && (
@@ -229,9 +231,9 @@ export default function Dashboard() {
         </Card>
         <Card flush title={d.gateTitle} actions={
           <div className="row">
-            <select className="input" value={gate} onChange={(e) => setGate(e.target.value)}>
+            <Select className="input" value={gate} onChange={(e) => setGate(e.target.value)}>
               {GATES.map((g) => <option key={g} value={g}>{d.gateLabels[g] ?? g}</option>)}
-            </select>
+            </Select>
             <button className="sm" onClick={runGateReview}>{d.review}</button>
           </div>}>
           {gates.length > 0 ? (
@@ -251,9 +253,9 @@ export default function Dashboard() {
         </Card>
         <Card title={d.knowledgeTitle}>
           <div className="row">
-            <select className="input" style={{ flex: 1 }} value={queryIdx} onChange={(e) => setQueryIdx(Number(e.target.value))}>
+            <Select className="input" style={{ flex: 1 }} value={queryIdx} onChange={(e) => setQueryIdx(Number(e.target.value))}>
               {d.queries.map((q, i) => <option key={i} value={i}>{q}</option>)}
-            </select>
+            </Select>
             <button className="sm" onClick={runKnowledge}>{d.search}</button>
           </div>
           <div className="scroll-y" style={{ marginTop: 8 }}>

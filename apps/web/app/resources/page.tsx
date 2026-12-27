@@ -10,7 +10,7 @@ import { api, errorText } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { usePlace } from "../lib/place";
 import { Card, PageHeader, ErrorCard } from "../components/shell";
-import { Icon } from "../components/icons";
+import { Refresh } from "../components/menu";
 
 type Cell = { week: string; projects: Record<string, number>; other: number; other_projects: Record<string, number>; calendar: number; hours: number; pct: number; band: string };
 type Person = { id: string; skill: string; capacity: number; cells: Cell[]; hours_here: number; peak_pct: number; weeks_over: number };
@@ -47,7 +47,7 @@ export default function ResourcesPage() {
       <PageHeader title={t.nav.resources} desc={t.pages.resources}
         actions={<>
           <button className="ghost" onClick={rerun} disabled={busy}>{busy ? r.running : r.rerun}</button>
-          <button className="ghost" onClick={load}><Icon.refresh />{t.common2.refresh}</button>
+          <Refresh onClick={load} />
         </>} />
       {err && <ErrorCard label={t.common.apiError}>{err}</ErrorCard>}
 

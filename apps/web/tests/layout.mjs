@@ -15,7 +15,7 @@
 //
 // Needs the API with demo data and the dashboard running, and Google Chrome:
 //   node tests/layout.mjs [--base http://localhost:3000] [--api http://localhost:8000]
-//                         [--out report.json] [--quick] [--stretch 0.03]
+//                         [--out report.json] [--quick] [--only kpi,case] [--stretch 0.03]
 // Exits 1 when it finds anything. --quick checks one language and the light theme only.
 import { writeFileSync } from "node:fs";
 import { chromium } from "playwright-core";
@@ -27,6 +27,7 @@ const arg = (name, fallback) => {
 const BASE = arg("--base", "http://localhost:3000");
 const API = arg("--api", "http://localhost:8000");
 const OUT = arg("--out", "");
+const ONLY = arg("--only", "");  // page names, comma separated
 const QUICK = process.argv.includes("--quick");
 // fonts differ between systems (Linux renders wider than macOS): --stretch 0.03 adds that much
 // letter spacing (em) to try a layout with wider text than this machine has
@@ -45,13 +46,21 @@ async function pages() {
   const runs = await (await fetch(`${API}/runs?workflow=risk_escalation&limit=1`)).json();
   const run = runs[0]?.run_id;
   return [
-    { name: "overview", path: "/" },
+    { name: "today", path: "/" },
+    { name: "case", path: "/case?project=PROJ-31" },
+    { name: "case-each", path: "/case?project=PROJ-31", open: "each" },
+    { name: "overview-pmo", path: "/?view=pmo" },
     { name: "overview-executive", path: "/?view=executive" },
     { name: "overview-pm", path: "/?view=pm" },
     { name: "overview-admin", path: "/?view=admin" },
     { name: "kpi", path: "/kpi" },
     { name: "projects", path: "/projects" },
     { name: "project", path: "/projects?id=PROJ-31" },
+    { name: "project-risk", path: "/projects?id=PROJ-31&tab=risk" },
+    { name: "project-people", path: "/projects?id=PROJ-31&tab=people" },
+    { name: "agents", path: "/agents" },
+    { name: "records", path: "/records" },
+    { name: "settings", path: "/settings" },
     { name: "raid", path: "/raid" },
     { name: "resources", path: "/resources" },
     { name: "scenarios", path: "/scenarios" },
@@ -70,7 +79,9 @@ async function pages() {
     { name: "evaluation", path: "/evaluation" },
     { name: "costs", path: "/costs" },
     { name: "integrations", path: "/integrations" },
-    { name: "menu", path: "/", open: "menu" },
+    { name: "dropdown", path: "/agents", open: "dropdown" },
+    { name: "calendar", path: "/policy", open: "calendar" },
+    { name: "raid-form", path: "/raid", open: "raid-form" },
   ];
 }
 
@@ -88,15 +99,11 @@ function inspect({ touch }) {
   };
   const text = (el) => (el.innerText || el.getAttribute("aria-label") || el.value || "").trim().slice(0, 50);
   const shown = (el) => {
+    if (!el.checkVisibility()) return false;  // inside a closed <details>
     const s = getComputedStyle(el);
     if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0) return false;
     const r = el.getBoundingClientRect();
     return r.width > 1 && r.height > 1;  // 1 px boxes are screen-reader-only text
-  };
-  // the closed phone menu sits off screen on purpose
-  const hiddenMenu = (el) => {
-    const side = el.closest(".sidebar");
-    return side && !side.classList.contains("open") && W <= 960;
   };
   const scroller = (el) => {
     for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
@@ -105,7 +112,7 @@ function inspect({ touch }) {
     }
     return null;
   };
-  const all = [...document.body.querySelectorAll("*")].filter((el) => shown(el) && !hiddenMenu(el));
+  const all = [...document.body.querySelectorAll("*")].filter((el) => shown(el));
   // the part of an element its clipping boxes let through
   const visible = (el) => {
     let r = el.getBoundingClientRect();
@@ -125,9 +132,9 @@ function inspect({ touch }) {
     }
     return false;
   };
-  // an open phone menu covers the page on purpose, and the page scrolls under a sticky header
+  // an open list or calendar covers the page on purpose, and the page scrolls under a sticky header
   const layer = (el) => {
-    if (el.closest(".sidebar.open, .backdrop")) return "overlay";
+    if (el.closest(".pop, dialog")) return "overlay";
     for (let e = el; e && e !== document.body; e = e.parentElement) {
       const pos = getComputedStyle(e).position;
       if (pos === "fixed" || pos === "sticky") return "pinned";
@@ -149,7 +156,7 @@ function inspect({ touch }) {
   }
   // content that leaves its card
   for (const card of document.querySelectorAll(".card")) {
-    if (!shown(card) || hiddenMenu(card)) continue;
+    if (!shown(card)) continue;
     const c = card.getBoundingClientRect();
     for (const el of card.querySelectorAll("*")) {
       if (!shown(el) || scroller(el) && scroller(el) !== card && card.contains(scroller(el))) continue;
@@ -183,7 +190,7 @@ function inspect({ touch }) {
     }
   }
   // controls on top of each other
-  const controls = all.filter((el) => el.matches("a[href], button, input:not([type=hidden]), select, textarea, [role=button], [role=option], [role=tab]"));
+  const controls = all.filter((el) => el.matches("a[href], button, input:not([type=hidden]), textarea, [role=button], [role=option], [role=tab]"));
   for (let i = 0; i < controls.length; i++) {
     const a = visible(controls[i]);
     for (let j = i + 1; j < controls.length; j++) {
@@ -228,14 +235,11 @@ async function open(page, how, lang) {
     }
     return false;  // phones: editing needs a wider screen
   }
-  if (how === "menu") {
-    const menu = page.locator(".menu-btn");
-    if (await menu.isVisible()) {
-      await menu.click();
-      await page.waitForTimeout(400);
-      return true;
-    }
-    return false;
+  const opens = { dropdown: "main [role=combobox]", calendar: ".date button", each: ".link-btn", "raid-form": ".page-header button:not(.icon-btn)" };
+  if (opens[how]) {
+    await page.locator(opens[how]).first().click();
+    await page.waitForTimeout(300);
+    return true;
   }
   if (how === "trace") {
     const title = lang === "ko" ? "분기 포트폴리오 통합 리뷰" : "Quarterly portfolio review";
@@ -249,33 +253,35 @@ async function open(page, how, lang) {
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const report = [];
-for (const size of SIZES) {
-  for (const theme of THEMES) {
-    const ctx = await browser.newContext({
-      viewport: { width: size.width, height: size.height }, colorScheme: theme,
-      hasTouch: size.touch, isMobile: size.width < 768,
-    });
-    for (const lang of LANGS) {
-      for (const p of await pages()) {
-        const page = await ctx.newPage();
-        const errors = [];
-        page.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 160)); });
-        page.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
-        await page.goto(`${BASE}${p.path}${p.path.includes("?") ? "&" : "?"}lang=${lang}`);
-        await page.waitForLoadState("networkidle");
-        if (STRETCH) await page.addStyleTag({ content: `body { letter-spacing: ${STRETCH}em; }` });
-        await page.waitForTimeout(500);
-        if (!(await open(page, p.open, lang))) { await page.close(); continue; }
-        const found = await page.evaluate(inspect, { touch: size.touch });
-        for (const e of errors) found.push({ kind: "console", where: "console", detail: e });
-        for (const f of found) report.push({ page: p.name, size: size.name, lang, theme, ...f });
-        await page.close();
-      }
-    }
-    await ctx.close();
-  }
-}
+// the sizes run side by side, each in its own browser window: more at once and one API with
+// demo data answers too slowly
+await Promise.all(SIZES.map(async (size) => { for (const theme of THEMES) await check(size, theme); }));
 await browser.close();
+
+async function check(size, theme) {
+  const ctx = await browser.newContext({
+    viewport: { width: size.width, height: size.height }, colorScheme: theme,
+    hasTouch: size.touch, isMobile: size.width < 768,
+  });
+  for (const lang of LANGS) {
+    for (const p of (await pages()).filter((x) => !ONLY || ONLY.split(",").includes(x.name))) {
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 160)); });
+      page.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
+      await page.goto(`${BASE}${p.path}${p.path.includes("?") ? "&" : "?"}lang=${lang}`);
+      await page.waitForLoadState("networkidle");
+      if (STRETCH) await page.addStyleTag({ content: `body { letter-spacing: ${STRETCH}em; }` });
+      await page.waitForTimeout(500);
+      if (!(await open(page, p.open, lang))) { await page.close(); continue; }
+      const found = await page.evaluate(inspect, { touch: size.touch });
+      for (const e of errors) found.push({ kind: "console", where: "console", detail: e });
+      for (const f of found) report.push({ page: p.name, size: size.name, lang, theme, ...f });
+      await page.close();
+    }
+  }
+  await ctx.close();
+}
 
 // the same problem on several sizes, languages or themes is reported once, with where it shows
 const grouped = new Map();

@@ -34,6 +34,7 @@ class EventType(str, Enum):
     BUDGET_WARNING = "budget.warning"
     COMMITMENT_VIOLATED = "commitment.violated"
     COMMITMENT_ESCALATED = "commitment.escalated"
+    COMMITMENT_REMINDER = "commitment.reminder"  # a person asked for it (POST .../remind)
     DECISION_REOPENED = "decision.reopened"
     TEST = "integration.test"
 

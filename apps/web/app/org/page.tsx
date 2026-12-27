@@ -10,8 +10,9 @@ import { api, errorText } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { usePlace } from "../lib/place";
 import { Card, PageHeader, ErrorCard } from "../components/shell";
-import { Icon } from "../components/icons";
 import { RetentionCard, UsageCard } from "./parts";
+import { Select } from "../components/select";
+import { Refresh } from "../components/menu";
 
 type Ws = {
   id: string; name: string; members: number; admins: string[]; stopped: boolean;
@@ -66,7 +67,7 @@ export default function Org() {
   return (
     <div className="stack">
       <PageHeader title={t.nav.org} desc={t.pages.org}
-        actions={<button className="ghost" onClick={() => { load(); loadMembers(ws); }}><Icon.refresh />{t.common2.refresh}</button>} />
+        actions={<Refresh onClick={() => { load(); loadMembers(ws); }} />} />
       {err && <ErrorCard label={t.common.error}>{err}</ErrorCard>}
 
       <Card title={o.workspaces} desc={orgErr ? o.orgOnly : o.workspacesDesc} flush>
@@ -149,9 +150,9 @@ export default function Org() {
                   onChange={(e) => setGrant({ ...grant, principal: e.target.value })} />
               </label>
               <label className="row" style={{ gap: 6 }}><span className="muted">{o.role}</span>
-                <select className="input" value={grant.role} onChange={(e) => setGrant({ ...grant, role: e.target.value })}>
+                <Select className="input" value={grant.role} onChange={(e) => setGrant({ ...grant, role: e.target.value })}>
                   {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
-                </select>
+                </Select>
               </label>
               <button disabled={busy || !grant.principal.trim()}>{o.grant}</button>
             </form>

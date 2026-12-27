@@ -7,6 +7,7 @@ import { api, links } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Card, PageHeader, ErrorCard } from "../components/shell";
 import { Icon } from "../components/icons";
+import { Refresh } from "../components/menu";
 
 const VERDICT_CLASS: Record<string, string> = {
   supported: "green", partial: "amber", not_supported: "red", insufficient: "",
@@ -56,8 +57,7 @@ export default function Evaluation() {
         title={t.nav.evaluation}
         desc={t.pages.evaluation}
         actions={<>
-          <button className="ghost" onClick={load} disabled={loading}><Icon.refresh />{t.common2.refresh}</button>
-          <a className="btn" href={links.reportHtml()} target="_blank" rel="noreferrer"><Icon.external />{e.openHtml}</a>
+          <Refresh onClick={load} disabled={loading} />
         </>}
       />
       {err && <ErrorCard label={t.common.apiError}>{err}</ErrorCard>}
@@ -150,8 +150,8 @@ export default function Evaluation() {
 
         <Card title={e.template} desc={e.templateDesc}>
           <div className="row">
-            <a className="btn" href={links.dataTemplate()}><Icon.download />{e.downloadTemplate}</a>
-            <a className="btn ghost sm" href={links.dataTemplate(true)}>{e.downloadEmpty}</a>
+            <a className="btn ghost" href={links.dataTemplate()}><Icon.download />{e.downloadTemplate}</a>
+            <a className="btn ghost" href={links.dataTemplate(true)}>{e.downloadEmpty}</a>
           </div>
           <label className="muted" style={{ display: "block", margin: "14px 0 6px" }}>{e.validate}</label>
           <input className="input" type="file" accept=".zip,application/zip" style={{ width: "100%" }}

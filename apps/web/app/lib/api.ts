@@ -72,6 +72,13 @@ const json = (body: unknown): RequestInit => ({
   method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
 });
 
+const STOP_CHANGED = "ma-pmo-stop";
+export function onStopChange(f: (stopped: boolean) => void): () => void {
+  const heard = (e: Event) => f((e as CustomEvent<boolean>).detail);
+  window.addEventListener(STOP_CHANGED, heard);
+  return () => window.removeEventListener(STOP_CHANGED, heard);
+}
+
 export const api = {
   portfolio: (id: string) => req(`/portfolio/${encodeURIComponent(id)}`),
   overview: (scope?: string) => req(scoped(`/overview`, scope)),
@@ -129,6 +136,12 @@ export const api = {
     req(scoped(`/gate-review?gate=${encodeURIComponent(gate)}`, scope), { method: "POST" }),
   knowledgeSearch: (q: string) => req(`/knowledge/search?q=${encodeURIComponent(q)}`),
   approvals: () => req(`/approvals`),
+  cases: (scope?: string) => req(scoped(`/cases`, scope)),
+  // answer one question of a case; the earlier requests that asked the same go with it
+  answerCase: (id: number, body: { approver: string; decision: "approve" | "reject"; rationale?: string;
+    conditions?: { text: string; due?: string; debtor?: string }[] }) =>
+    req(`/approvals/${id}`, json({ ...body, close_repeats: true })),
+  messagesFrom: (sender: string, limit = 30) => req(`/messages?sender=${encodeURIComponent(sender)}&limit=${limit}`),
   resolveApproval: (id: number, approver: string, decision: "approve" | "reject",
     rationale?: string) =>
     req(`/approvals/${id}`, {
@@ -174,7 +187,10 @@ export const api = {
   },
   stop: () => req(`/stop`),
   setStop: (body: { all: boolean; agents?: string[]; notifiers?: string[]; note?: string }) =>
-    req(`/stop`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
+    req(`/stop`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((s) => {
+      window.dispatchEvent(new CustomEvent(STOP_CHANGED, { detail: !!s.all }));  // every stop button on the page follows
+      return s;
+    }),
   evidence: (format: "md" | "json", since?: string, until?: string) => {
     const q = new URLSearchParams(Object.entries({ format, since, until }).filter(([, v]) => v) as [string, string][]);
     return raw(`/evidence?${q}`);

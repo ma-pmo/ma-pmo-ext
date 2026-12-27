@@ -11,9 +11,9 @@ import { Card, PageHeader, Stat, ErrorCard } from "../components/shell";
 import { Icon } from "../components/icons";
 import { ReviewDetail } from "../components/review";
 import { AssessmentPanel } from "../components/assessment";
+import { Refresh } from "../components/menu";
 
 const APPROVER = "demo-approver@example.com";
-const PAGE = 50;
 
 // readable summary of a payload, per schema
 function summarize(payload: any, m: Messages["appr"]["sum"]): { title: string; lines: string[] } {
@@ -36,6 +36,7 @@ export default function Approvals() {
   const reason = (it: any) => (it.confidence < 0.6 ? a.lowConfidence(it.confidence) : a.highRisk);
   const [items, setItems] = useState<any[]>([]);
   const [messages, setMessages] = useState<any[]>([]);
+  const [shown, setShown] = useState(5);
   const [raw, setRaw] = useState<Record<number, boolean>>({});
   const [panel, setPanel] = useState<Record<number, boolean>>({});
   const [err, setErr] = useState("");
@@ -83,7 +84,7 @@ export default function Approvals() {
       <PageHeader
         title={a.title}
         desc={t.pages.approvals}
-        actions={<button className="ghost" onClick={load}><Icon.refresh />{t.common2.refresh}</button>}
+        actions={<Refresh onClick={load} />}
       />
       {err && <ErrorCard label={t.common.apiError}>{err}</ErrorCard>}
 
@@ -99,12 +100,12 @@ export default function Approvals() {
           <div className="empty">{a.empty1} <code>POST /demo/gated-message</code></div>
         ) : (
           <div className="table-wrap">
-            <table>
+            <table className="queue">
               <thead>
-                <tr><th>#</th><th>{t.common.senderReceiver}</th><th>{t.evalp.claim}</th><th>{a.reason}</th><th className="num">conf.</th><th /></tr>
+                <tr><th>#</th><th>{t.common.senderReceiver}</th><th>{t.evalp.claim}</th><th>{a.reason}</th><th className="num">conf.</th></tr>
               </thead>
               <tbody>
-                {items.slice(0, PAGE).map((it) => {
+                {items.slice(0, shown).map((it) => {
                   const s = summarize(it.payload, a.sum);
                   return (
                     <Fragment key={it.approval_id}>
@@ -114,12 +115,12 @@ export default function Approvals() {
                         <td>
                           <b>{s.title}</b>
                           <div className="muted">{s.lines.filter(Boolean).join(" · ")}</div>
-                          <button className="ghost sm" style={{ marginTop: 6 }}
+                          <button className="link-btn"
                             onClick={() => setRaw((r) => ({ ...r, [it.approval_id]: !r[it.approval_id] }))}>
                             {raw[it.approval_id] ? a.hideRaw : a.showRaw}
                           </button>
                           {it.decision_id && (
-                            <button className="ghost sm" style={{ marginTop: 6, marginLeft: 6 }} aria-expanded={!!panel[it.approval_id]}
+                            <button className="link-btn" style={{ marginLeft: 14 }} aria-expanded={!!panel[it.approval_id]}
                               onClick={() => setPanel((r) => ({ ...r, [it.approval_id]: !r[it.approval_id] }))}>
                               {panel[it.approval_id] ? t.panel.close : t.panel.open}
                             </button>
@@ -139,35 +140,33 @@ export default function Approvals() {
                           <div className="muted">{it.task_ref}</div>
                         </td>
                         <td className="num">{it.confidence}</td>
-                        <td>
-                          <div className="row" style={{ flexWrap: "nowrap" }}>
-                            <button className="sm" onClick={() => decide(it, "approve")}
-                              disabled={busy === it.approval_id || (challenged(it) && !why[it.approval_id]?.trim())}>{a.approve}</button>
-                            <button className="sm ghost" onClick={() => decide(it, "reject")}
-                              disabled={busy === it.approval_id || !why[it.approval_id]?.trim()}>{a.reject}</button>
-                          </div>
-                        </td>
                       </tr>
                       <tr className="reason-row">
                         <td />
-                        <td colSpan={5}>
+                        <td colSpan={4}>
                           <label htmlFor={`why-${it.approval_id}`} className="muted">
                             {a.reasonLabel}{challenged(it) ? ` · ${a.whyOverride}` : ""}
                           </label>
                           <textarea id={`why-${it.approval_id}`} className="input" placeholder={a.reasonPlaceholder}
                             value={why[it.approval_id] ?? ""} aria-describedby={`why-help-${it.approval_id}`}
                             onChange={(e) => setWhy((w) => ({ ...w, [it.approval_id]: e.target.value }))} />
-                          <div id={`why-help-${it.approval_id}`} className="muted small">{a.reasonNeeded}</div>
+                          <div className="decide-row">
+                            <span id={`why-help-${it.approval_id}`} className="muted small">{a.reasonNeeded}</span>
+                            <button className="ghost" onClick={() => decide(it, "reject")}
+                              disabled={busy === it.approval_id || !why[it.approval_id]?.trim()}>{a.reject}</button>
+                            <button onClick={() => decide(it, "approve")}
+                              disabled={busy === it.approval_id || (challenged(it) && !why[it.approval_id]?.trim())}>{a.approve}</button>
+                          </div>
                         </td>
                       </tr>
                       {it.review && (
-                        <tr className="rv-row"><td /><td colSpan={5}><ReviewDetail review={it.review} /></td></tr>
+                        <tr className="rv-row"><td /><td colSpan={4}><ReviewDetail review={it.review} /></td></tr>
                       )}
                       {panel[it.approval_id] && it.decision_id && (
-                        <tr className="rv-row"><td /><td colSpan={5}><AssessmentPanel id={it.decision_id} /></td></tr>
+                        <tr className="rv-row"><td /><td colSpan={4}><AssessmentPanel id={it.decision_id} /></td></tr>
                       )}
                       {raw[it.approval_id] && (
-                        <tr><td colSpan={6}><pre className="code">{JSON.stringify(it.payload, null, 2)}</pre></td></tr>
+                        <tr><td colSpan={5}><pre className="code">{JSON.stringify(it.payload, null, 2)}</pre></td></tr>
                       )}
                     </Fragment>
                   );
@@ -176,7 +175,8 @@ export default function Approvals() {
             </table>
           </div>
         )}
-        {items.length > PAGE && <div className="muted" style={{ padding: "8px 16px" }}>{a.showingLatest(items.length, PAGE)}</div>}
+        {items.length > shown && (
+          <div className="list-more"><button className="ghost" onClick={() => setShown(shown + 10)}>{t.common2.more(items.length - shown)}</button></div>)}
       </Card>
 
       <Card flush title={a.recentTitle} desc={<>{a.recentDesc} <code>GET /messages</code></>}>

@@ -32,6 +32,7 @@ from ma_pmo.api.auth import (  # noqa: E402
 from ma_pmo.api.routers import (  # noqa: E402
     approvals,
     budgets,
+    cases,
     commitments,
     costs,
     decisions,
@@ -140,6 +141,7 @@ app.include_router(questions.router)
 app.include_router(roles.router)
 app.include_router(policy.router)
 app.include_router(overview.router)
+app.include_router(cases.router)
 app.include_router(projects.router)
 app.include_router(raid.router)
 app.include_router(resources.router)

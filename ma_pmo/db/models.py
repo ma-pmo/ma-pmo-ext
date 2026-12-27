@@ -317,7 +317,8 @@ class Approval(Scoped, Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     message_id: Mapped[str] = mapped_column(ForeignKey("agent_message.message_id"))
     approver: Mapped[str | None] = mapped_column(String, nullable=True)
-    # pending | approve | reject | cancelled (its run ended first)
+    # pending | approve | reject | cancelled (its run ended first) | superseded (a later request
+    # that asked the same question was decided)
     decision: Mapped[str] = mapped_column(String, default="pending")
     decided_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     run_id: Mapped[str | None] = mapped_column(

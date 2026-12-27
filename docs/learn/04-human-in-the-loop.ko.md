@@ -24,7 +24,7 @@
   `human_gate_required`를 켰거나 `confidence`가 `HITL_CONFIDENCE_THRESHOLD`(기본 0.6)보다 낮으면 참.
 - `protocol.publish()`가 메시지를 저장하고, 게이트 대상이면 `pending` 승인을 추가합니다.
 - `ma_pmo/core/hitl.py` — `list_pending()`, `resolve(approval_id, approver, decision)`.
-- API: `GET /approvals`, `POST /approvals/{id}`. 대시보드: 사이드바 **승인 큐**, 대기 건수 배지.
+- API: `GET /approvals`, `POST /approvals/{id}`. 대시보드: **오늘**(문제별로 묶음)과 `/approvals`(하나씩), 대기 건수 배지.
 - 연동이 `approval.requested`, `approval.resolved`를 알려(7강) 사람들이 이미 쓰는 도구까지 게이트가
   닿습니다.
 

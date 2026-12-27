@@ -9,7 +9,8 @@ import { api, errorText } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { clock } from "../lib/time";
 import { Card, PageHeader, ErrorCard } from "../components/shell";
-import { Icon } from "../components/icons";
+import { Select } from "../components/select";
+import { Refresh } from "../components/menu";
 
 type Entry = { id: number; name: string; point: string; mode: string; decision: string; outcome: string;
   reason: string; run_id: string | null; created_at: string };
@@ -23,6 +24,7 @@ export default function GuardrailLog() {
   const [names, setNames] = useState<string[]>([]);
   const [name, setName] = useState("");
   const [found, setFound] = useState(false);
+  const [shown, setShown] = useState(50);
   const [err, setErr] = useState("");
 
   const load = async () => {
@@ -40,16 +42,16 @@ export default function GuardrailLog() {
   return (
     <div className="stack">
       <PageHeader title={t.nav.guardrails} desc={t.pages.guardrails}
-        actions={<button className="ghost" onClick={load}><Icon.refresh />{t.common2.refresh}</button>} />
+        actions={<Refresh onClick={load} />} />
       {err && <ErrorCard label={t.common.error}>{err}</ErrorCard>}
       <Card>
         <div className="row" style={{ gap: 12, flexWrap: "wrap" }}>
           <label className="row" style={{ gap: 6 }}>
             <span className="muted">{t.pol.name}</span>
-            <select className="input" value={name} onChange={(e) => setName(e.target.value)}>
+            <Select className="input" value={name} onChange={(e) => setName(e.target.value)}>
               <option value="">{g.all}</option>
               {names.map((n) => <option key={n} value={n}>{n}</option>)}
-            </select>
+            </Select>
           </label>
           <label className="row check-target" style={{ gap: 6 }}>
             <input type="checkbox" checked={found} onChange={(e) => setFound(e.target.checked)} />
@@ -64,7 +66,7 @@ export default function GuardrailLog() {
               <thead><tr><th>{g.time}</th><th>{t.pol.name}</th><th>{t.pol.point}</th><th>{t.pol.mode}</th>
                 <th>{g.found}</th><th>{g.effect}</th><th>{g.reason}</th><th>{g.run}</th></tr></thead>
               <tbody>
-                {(rows ?? []).map((r) => (
+                {(rows ?? []).slice(0, shown).map((r) => (
                   <tr key={r.id}>
                     <td className="muted" style={{ whiteSpace: "nowrap" }}>{clock(r.created_at, lang)}</td>
                     <td><code>{r.name}</code></td>
@@ -80,6 +82,8 @@ export default function GuardrailLog() {
             </table>
           </div>
         )}
+        {rows && rows.length > shown && (
+          <div className="list-more"><button className="ghost" onClick={() => setShown(shown + 50)}>{t.common2.more(rows.length - shown)}</button></div>)}
       </Card>
     </div>
   );

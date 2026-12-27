@@ -8,6 +8,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 - **DOI** [10.5281/zenodo.25689774](https://doi.org/10.5281/zenodo.25689774) in the README, CITATION.cff and the package links. Releases from 1.0.1 are archived on Zenodo.
+- **Today** ([docs/OVERVIEW.md](docs/OVERVIEW.md)): approval requests about the same problem are shown as one decision per project, with what the agents found, where they disagree and one place to answer. `GET /cases` returns the same.
+- **`close_repeats` on `POST /approvals/{id}`**: deciding the newest request closes the earlier ones that asked the same question, recorded as `superseded`. Requests with more at stake, or that a paused run waits on, stay open.
+- **Remind**: `POST /commitments/{id}/remind` tells the person who owes a commitment through the notifiers (`commitment.reminder`).
+
+### Changed
+- **The dashboard has five screens instead of 18 menu entries**: Today, Projects, Agents, Records and Settings, in a bar at the top. Agents are named by what they do. Every page keeps its address, and the previous first page is at `/?view=pmo`.
+- **Dropdowns, date fields and confirmations are the dashboard's own**, so they look and work the same in every browser and with the keyboard. Buttons follow one layout on every page: one main action per card, downloads and rare actions in a menu, long lists a page at a time.
+
+### Fixed
+- The stop button in the header now follows a stop or restart made on another part of the page.
 
 ## [1.0.1] - 2026-12-27
 
@@ -392,6 +402,12 @@ First public release.
 ### [Unreleased]
 
 - 추가: README, CITATION.cff, 패키지 링크에 **DOI** [10.5281/zenodo.25689774](https://doi.org/10.5281/zenodo.25689774)를 넣었습니다. 1.0.1부터 릴리스가 Zenodo에 보관됩니다.
+- 추가: **오늘 화면**([docs/OVERVIEW.ko.md](docs/OVERVIEW.ko.md)). 같은 문제에 대한 승인 요청을 프로젝트마다 결정 하나로 묶고, 에이전트가 확인한 것, 의견이 갈린 곳, 답하는 곳을 한 화면에 둡니다. `GET /cases`로도 받을 수 있습니다.
+- 추가: **`POST /approvals/{id}`의 `close_repeats`**. 가장 최근 요청을 결정하면 같은 것을 물은 앞선 요청이 `superseded`로 함께 닫힙니다. 더 무거운 사유가 있거나 멈춘 실행이 기다리는 요청은 남습니다.
+- 추가: **재촉**. `POST /commitments/{id}/remind`로 약속을 지켜야 할 사람에게 알림 채널로 알립니다(`commitment.reminder`).
+- 변경: **대시보드 메뉴 18개를 화면 5개로 줄였습니다.** 오늘, 프로젝트, 에이전트, 기록, 설정이고 위쪽 막대에 있습니다. 에이전트는 하는 일로 부릅니다. 모든 화면의 주소는 그대로이고, 전 첫 화면은 `/?view=pmo`에 있습니다.
+- 변경: **드롭다운, 날짜 입력, 확인 창을 직접 만들었습니다.** 어느 브라우저에서나 같게 보이고 키보드로도 쓸 수 있습니다. 버튼 배치는 모든 화면에서 같은 규칙을 따릅니다. 카드마다 주 버튼 하나, 내려받기와 드문 동작은 메뉴로, 긴 목록은 나눠서 보여 줍니다.
+- 수정: 화면의 다른 곳에서 정지하거나 다시 시작해도 위쪽 정지 버튼이 바뀌지 않던 문제.
 
 ### [1.0.1] - 2026-12-27
 
