@@ -9,13 +9,14 @@ import { setApiLang } from "./api";
 import { MESSAGES, type Lang, type Messages } from "./messages";
 
 const STORAGE_KEY = "ma-pmo-lang";
+const LANGS: Lang[] = ["en", "ko", "zh", "ja"];
 
 type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: Messages };
 const I18nContext = createContext<Ctx>({ lang: "en", setLang: () => {}, t: MESSAGES.en });
 
 function asLang(v: string | null | undefined): Lang | null {
   const code = (v || "").toLowerCase().slice(0, 2);
-  return code in MESSAGES ? (code as Lang) : null;
+  return LANGS.find((l) => l === code) ?? null;  // from the list, never the text of the URL itself
 }
 
 function detect(): Lang {
