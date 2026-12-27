@@ -35,7 +35,9 @@ def dry_run(data: dict[str, Any]) -> dict:
             # details go to the log; the failed step's own error is in `steps`, as in a run
             _log.exception("dry_run_failed", workflow=spec.id)
             error = tr("the dry run stopped at a failing step",
-                       "시험 실행이 실패한 단계에서 멈췄습니다")
+                       "시험 실행이 실패한 단계에서 멈췄습니다",
+                       "试运行在失败的步骤处停止",
+                       "試行は失敗したステップで停止しました")
             trace, run_id = {}, runs.list_runs(limit=1)[0]["run_id"]
         states = runs.step_states(run_id)
         return {

@@ -47,18 +47,19 @@ def _invalid(e: workflow_store.Invalid) -> HTTPException:
 def _unknown(workflow_id: str, version: int | None = None) -> HTTPException:
     what = workflow_id if version is None else f"{workflow_id} v{version}"
     return HTTPException(status_code=404, detail=tr(
-        f"unknown workflow '{what}'", f"없는 워크플로입니다: '{what}'"))
+        f"unknown workflow '{what}'", f"없는 워크플로입니다: '{what}'",
+        f"未知的工作流“{what}”", f"ワークフロー「{what}」はありません"))
 
 
 def _summary(spec: WorkflowSpec, builtin: set[str]) -> dict:
     return {
         "id": spec.id,
         "version": spec.version,
-        "title": tr(*spec.title.pair),
+        "title": tr(*spec.title.texts),
         "category_id": spec.category,
-        "category": tr(*scenarios.CATEGORIES.get(spec.category, (spec.category, spec.category))),
-        "goal": tr(*spec.goal.pair),
-        "description": tr(*spec.description.pair),
+        "category": tr(*scenarios.CATEGORIES.get(spec.category, (spec.category,) * 4)),
+        "goal": tr(*spec.goal.texts),
+        "description": tr(*spec.description.texts),
         "hypotheses": spec.hypotheses,
         "source": "builtin" if spec.id in builtin else "custom",
         "agents": [s.agent for s in spec.steps],
@@ -149,7 +150,9 @@ def _saved_spec(run_id: str) -> tuple[dict, WorkflowSpec]:
     if run is None or not saved:
         raise HTTPException(status_code=404, detail=tr(
             f"no workflow saved for run '{run_id}'",
-            f"이 실행에 저장된 워크플로가 없습니다: '{run_id}'"))
+            f"이 실행에 저장된 워크플로가 없습니다: '{run_id}'",
+            f"运行“{run_id}”没有保存的工作流",
+            f"実行「{run_id}」に保存されたワークフローはありません"))
     return run, WorkflowSpec.model_validate(saved)
 
 

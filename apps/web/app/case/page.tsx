@@ -99,7 +99,7 @@ function QuestionRow({ q, choice, onChoose, locked }: {
     <li className="q">
       <b>{questionText(t, q)}</b>
       {q.repeats > 0 && <span className="muted">{k.repeats(q.repeats)}</span>}
-      {q.signoffs.length > 0 ? <span className="warn small">{k.signed(q.signoffs.map((s) => s.who).join(", "))}</span>
+      {q.signoffs.length > 0 ? <span className="warn small">{k.signed(q.signoffs.map((s) => s.who).join(t.common2.comma))}</span>
         : two && <span className="muted">{k.two}</span>}
       {q.paused_run && <span className="warn small">{k.paused}</span>}
       <div className="q-foot">
@@ -200,12 +200,12 @@ function Decide({ c, onDone }: { c: Case; onDone: (o: Outcome[]) => void }) {
             const v = pick[q.approval_id];
             return (
               <li key={q.approval_id} className="q-line"><span>{questionText(t, q)}
-                {q.signoffs.length > 0 && <span className="warn small block">{k.signed(q.signoffs.map((s) => s.who).join(", "))}</span>}</span>
+                {q.signoffs.length > 0 && <span className="warn small block">{k.signed(q.signoffs.map((s) => s.who).join(t.common2.comma))}</span>}</span>
                 <b className={v === "approve" ? "good" : v === "reject" ? "bad" : "muted"}>{v ? k[v] : "–"}</b></li>);
           })}
         </ul>)}
-      {approving.some(firstOfTwo) && <p className="muted">{approving.filter(firstOfTwo).map((q) => questionText(t, q)).join(", ")}: {k.two}</p>}
-      {people.length > 0 && <p className="muted wrap-any">{k.accountable(people.join(", "))}</p>}
+      {approving.some(firstOfTwo) && <p className="muted">{approving.filter(firstOfTwo).map((q) => questionText(t, q)).join(t.common2.comma)}: {k.two}</p>}
+      {people.length > 0 && <p className="muted wrap-any">{k.accountable(people.join(t.common2.comma))}</p>}
       {conditions > 0 && <p className="muted">{k.auto(conditions)}</p>}
       <label htmlFor="todo">{k.todo}</label>
       <input id="todo" className="input" placeholder={k.todoHint} value={todo.text} disabled={approving.length === 0}

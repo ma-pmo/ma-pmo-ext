@@ -88,6 +88,10 @@ def allocate(projects: list[dict], resources: list[dict],
                     f"{proj['project_id']}: no resource with skill '{skill}' "
                     f"({remaining:.0f}h remaining)",
                     f"{proj['project_id']}: '{skill}' 스킬 자원 없음 (잔여 {remaining:.0f}h)",
+                    f"{proj['project_id']}：没有具备“{skill}”技能的资源（剩余 {remaining:.0f} "
+                    "小时）",
+                    f"{proj['project_id']}：「{skill}」スキルのリソースがありません（残り"
+                    f"{remaining:.0f}時間）",
                 )
             )
             continue
@@ -119,6 +123,10 @@ def allocate(projects: list[dict], resources: list[dict],
                     f"{HORIZON_WEEKS} weeks ({remaining:.0f}h remaining)",
                     f"{proj['project_id']}: {HORIZON_WEEKS}주 내 '{skill}' 용량 초과 "
                     f"(잔여 {remaining:.0f}h)",
+                    f"{proj['project_id']}：{HORIZON_WEEKS} 周内“{skill}”容量不足（剩余 "
+                    f"{remaining:.0f} 小时）",
+                    f"{proj['project_id']}：{HORIZON_WEEKS}週以内の「{skill}」の稼働枠が不足（"
+                    f"残り{remaining:.0f}時間）",
                 )
             )
 

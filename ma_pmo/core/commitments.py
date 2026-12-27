@@ -163,11 +163,15 @@ def apply(commitment_id: str, op: str, *, by: str, note: str = "", to: str | Non
             raise ValueError(f"unknown operation: {op}")
         if row.state not in allowed:
             raise ValueError(tr(f"cannot {op} a {row.state} commitment",
-                                f"{row.state} 상태의 약속에는 {op}을(를) 할 수 없습니다"))
+                                f"{row.state} 상태의 약속에는 {op}을(를) 할 수 없습니다",
+                                f"{row.state} 状态的承诺不能执行 {op}",
+                                f"{row.state}のコミットメントに{op}は実行できません"))
         if op in {"delegate", "assign"}:
             if not (to or "").strip():
                 raise ValueError(tr(f"{op} needs someone to hand it to",
-                                    f"{op}에는 넘겨받을 사람이 필요합니다"))
+                                    f"{op}에는 넘겨받을 사람이 필요합니다",
+                                    f"{op} 需要指定接手的人",
+                                    f"{op}には引き継ぐ相手の指定が必要です"))
             if op == "delegate":
                 row.debtor = to.strip()  # type: ignore[union-attr]
             else:
@@ -286,7 +290,9 @@ def adoptable(message_id: str, adopt: list[str] | None) -> list[dict]:
             data = ((alt.payload or {}).get("data") or {}) if alt is not None else {}
             if data.get("verdict") != "ALTERNATIVE" or data.get("target") != message_id:
                 raise ValueError(tr(f"{alt_id} is not an alternative offered for this decision",
-                                    f"{alt_id}은(는) 이 결정에 제시된 대안이 아닙니다"))
+                                    f"{alt_id}은(는) 이 결정에 제시된 대안이 아닙니다",
+                                    f"{alt_id} 不是该决策提供的备选方案",
+                                    f"{alt_id}はこの決定に示された代替案ではありません"))
             offers.append({**(data.get("alternative") or {}), "rationale": data.get("rationale")})
     return offers
 
@@ -375,13 +381,17 @@ def sweep(now: datetime | None = None) -> dict[str, list[str]]:
     out: dict[str, list[str]] = {"violated": [], "expired": [], "escalated": [], "reopened": []}
     for cid in lapsed:
         _transition(cid, EXPIRED, "expire", tr("antecedent did not hold in time",
-                                               "전제 조건이 기한 안에 충족되지 않음"))
+                                               "전제 조건이 기한 안에 충족되지 않음",
+                                               "前提条件未在期限内满足",
+                                               "前提条件が期限内に満たされなかった"))
         out["expired"].append(cid)
     for cid in overdue:
         question = kinds[cid] == "question"
         _transition(cid, VIOLATED, "violate",
-                    tr("no answer in time: the default is used", "기한 내 답 없음: 기본값 사용")
-                    if question else tr("due date passed", "기한이 지남"), when=now)
+                    tr("no answer in time: the default is used", "기한 내 답 없음: 기본값 사용",
+                       "未按时答复：使用默认值", "期限内に回答なし：既定値を使用")
+                    if question else tr("due date passed", "기한이 지남",
+                                        "已过期限", "期限切れ"), when=now)
         out["violated"].append(cid)
         steps[cid] = (0, now, kinds[cid])
         if question:
@@ -417,9 +427,11 @@ def _escalate(cid: str, step: str) -> str:
         row.escalation += 1
         level = row.escalation
         who = {"debtor": row.debtor, "accountable": _accountable(row)}.get(step)
-        note = (tr(f"step {level}: reopened the decision", f"{level}단계: 결정 재검토")
+        note = (tr(f"step {level}: reopened the decision", f"{level}단계: 결정 재검토",
+                   f"第 {level} 步：重新打开决策", f"ステップ{level}：決定を再検討")
                 if step == "reopen"
-                else tr(f"step {level}: told {who}", f"{level}단계: {who}에게 알림"))
+                else tr(f"step {level}: told {who}", f"{level}단계: {who}에게 알림",
+                        f"第 {level} 步：已通知 {who}", f"ステップ{level}：{who}に通知"))
         row.history = [*(row.history or []), {"op": "escalate", "by": ENGINE, "at": iso(_now()),
                                                "note": note, "step": step}]
         c = as_dict(row)
@@ -436,7 +448,9 @@ def _reopen(c: dict[str, Any]) -> None:
     from ma_pmo.db.models import Approval
 
     why = tr(f"missed: {c['consequent']} (due {(c['due'] or '–')[:10]})",
-             f"미이행: {c['consequent']} (기한 {(c['due'] or '–')[:10]})")
+             f"미이행: {c['consequent']} (기한 {(c['due'] or '–')[:10]})",
+             f"未履行：{c['consequent']}（期限 {(c['due'] or '–')[:10]}）",
+             f"未履行：{c['consequent']}（期限 {(c['due'] or '–')[:10]}）")
     if c["source_decision"]:
         decisions.reopen(c["source_decision"], why)
     if c["source_message"]:
@@ -454,20 +468,29 @@ def _notify(c: dict[str, Any], step: str, who: str | None, message_id: str) -> N
             "reopen": EventType.DECISION_REOPENED,
             "remind": EventType.COMMITMENT_REMINDER}[step]
     title = {
-        "debtor": tr(f"Missed: {c['consequent']}", f"미이행: {c['consequent']}"),
+        "debtor": tr(f"Missed: {c['consequent']}", f"미이행: {c['consequent']}",
+                     f"未履行：{c['consequent']}", f"未履行：{c['consequent']}"),
         "accountable": tr(f"Still missed, escalated to {who}: {c['consequent']}",
-                          f"계속 미이행, {who}에게 보고: {c['consequent']}"),
+                          f"계속 미이행, {who}에게 보고: {c['consequent']}",
+                          f"仍未履行，已上报给 {who}：{c['consequent']}",
+                          f"未履行が続いているため{who}に報告：{c['consequent']}"),
         "reopen": tr(f"Decision reopened: {c['consequent']} was not met",
-                     f"결정 재검토: {c['consequent']} 미이행"),
+                     f"결정 재검토: {c['consequent']} 미이행",
+                     f"决策已重新打开：{c['consequent']} 未履行",
+                     f"決定を再検討：{c['consequent']}が未履行"),
         "remind": tr(f"Reminder for {who}: {c['consequent']}",
-                     f"{who}에게 알림: {c['consequent']}"),
+                     f"{who}에게 알림: {c['consequent']}",
+                     f"提醒 {who}：{c['consequent']}",
+                     f"{who}へのリマインド：{c['consequent']}"),
     }[step]
     due = (c["due"] or "–")[:10]
     emit_later([Event(type=kind, title=title,
                       severity=("critical" if step == "reopen" else
                                 "info" if step == "remind" else "warning"),
                       summary=tr(f"owed by {c['debtor']} to {c['creditor']}, due {due}",
-                                 f"{c['debtor']} → {c['creditor']}, 기한 {due}"),
+                                 f"{c['debtor']} → {c['creditor']}, 기한 {due}",
+                                 f"{c['debtor']} 对 {c['creditor']} 的承诺，期限 {due}",
+                                 f"{c['debtor']}から{c['creditor']}へ、期限 {due}"),
                       task_ref=c["project_id"] or "", data={
                           "message_id": message_id, "commitment_id": c["id"], "to": who or "",
                           "decision_record": c["source_decision"], "step": step})])

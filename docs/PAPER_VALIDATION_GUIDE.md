@@ -26,7 +26,7 @@ make web                 # http://localhost:3000  (dashboard)
 
 > To capture the LLM path too (A4/A5/A7 synthesis, A1 routing), set `ANTHROPIC_API_KEY` in `.env` (or use `make api-ollama`) and restart the API.
 > Without a key, the deterministic fallbacks run: **only the cost axis (tokens) is not measured**; everything else reproduces as-is (RCT is measured on the fallback report).
-> For Korean output, choose `한국어` in the dashboard or add `?lang=ko` to API calls (`MA_PMO_LANG=ko` changes the default).
+> For Korean output, choose `한국어` in the language menu of the dashboard or add `?lang=ko` to API calls (`MA_PMO_LANG=ko` changes the default).
 
 ---
 

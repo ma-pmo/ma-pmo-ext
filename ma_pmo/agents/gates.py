@@ -68,12 +68,17 @@ def _criteria(project: dict, gate: str) -> list[Criterion]:
     if gate == "G1-initiation":
         return [
             Criterion(
-                tr("Start date set", "착수일 설정"), bool(project.get("planned_start")), True,
+                tr("Start date set", "착수일 설정",
+                   "已设定开始日期",
+                   "開始日が設定されている"), bool(project.get("planned_start")), True,
                 fields=("planned_start",)
             ),
-            Criterion(tr("Deadline set", "마감일 설정"), bool(project.get("deadline")), True,
+            Criterion(tr("Deadline set", "마감일 설정",
+                         "已设定截止日期",
+                         "期限が設定されている"), bool(project.get("deadline")), True,
                       fields=("deadline",)),
-            Criterion(tr("Tasks defined", "태스크 정의됨"), len(tasks) > 0, True,
+            Criterion(tr("Tasks defined", "태스크 정의됨",
+                         "已定义任务", "タスクが定義されている"), len(tasks) > 0, True,
                       fields=("tasks",)),
         ]
     if gate == "G2-planning":
@@ -91,26 +96,31 @@ def _criteria(project: dict, gate: str) -> list[Criterion]:
             except ValueError:
                 slack = None
         return [
-            Criterion(tr("WBS assigned to all tasks", "모든 태스크 WBS 부여"), all_wbs, True,
+            Criterion(tr("WBS assigned to all tasks", "모든 태스크 WBS 부여",
+                         "所有任务都已分配 WBS",
+                         "すべてのタスクにWBSが割り当てられている"), all_wbs, True,
                       fields=("tasks",)),
             Criterion(
-                tr("No dependency cycles (DAG)", "의존성 순환 없음(DAG)"),
+                tr("No dependency cycles (DAG)", "의존성 순환 없음(DAG)",
+                   "没有循环依赖（DAG）", "依存関係に循環がない（DAG）"),
                 not _has_cycle(tasks),
                 True,
                 fields=("tasks",),
             ),
             Criterion(
-                tr("Critical path computable", "임계경로 산출 가능"), len(tasks) > 0, True,
+                tr("Critical path computable", "임계경로 산출 가능",
+                   "可以计算关键路径", "クリティカルパスを算出できる"), len(tasks) > 0, True,
                 fields=("tasks",)
             ),
             Criterion(
-                tr("Schedule slack ≥ 0", "일정 여유 ≥ 0"),
+                tr("Schedule slack ≥ 0", "일정 여유 ≥ 0",
+                   "进度浮动时间 ≥ 0", "スケジュールの余裕 ≥ 0"),
                 slack is not None and slack >= 0,
                 False,
                 note=(
-                    tr(f"slack {slack}d", f"여유 {slack}일")
+                    tr(f"slack {slack}d", f"여유 {slack}일", f"浮动 {slack} 天", f"余裕{slack}日")
                     if slack is not None
-                    else tr("not computed", "미산정")
+                    else tr("not computed", "미산정", "未计算", "未算出")
                 ),
                 fields=("planned_finish", "deadline"),
             ),
@@ -124,11 +134,13 @@ def _criteria(project: dict, gate: str) -> list[Criterion]:
                 fields=("planned_start", "planned_finish", "tasks"),
             ),
             Criterion(
-                tr("No blocked tasks", "차단 태스크 없음"),
+                tr("No blocked tasks", "차단 태스크 없음",
+                   "没有受阻任务", "ブロックされたタスクがない"),
                 not sig.blocked_tasks,
                 False,
                 note=(
-                    tr(f"blocked {sig.blocked_tasks}", f"차단 {sig.blocked_tasks}")
+                    tr(f"blocked {sig.blocked_tasks}", f"차단 {sig.blocked_tasks}",
+                       f"受阻 {sig.blocked_tasks}", f"ブロック {sig.blocked_tasks}")
                     if sig.blocked_tasks
                     else ""
                 ),
@@ -138,7 +150,7 @@ def _criteria(project: dict, gate: str) -> list[Criterion]:
     if gate == "G4-closure":
         return [
             Criterion(
-                tr("Overall progress 100%", "전체 진척 100%"),
+                tr("Overall progress 100%", "전체 진척 100%", "总体进度 100%", "全体の進捗100%"),
                 project.get("percent_complete", 0.0) >= 100.0,
                 True,
                 note=f"{project.get('percent_complete', 0.0)}%",
@@ -162,7 +174,8 @@ def evaluate_gate(project: dict, gate: str) -> tuple[str, list[Criterion], list[
         decision = "pass"
 
     conditions = [
-        tr(f"{c.name} required ({c.note})", f"{c.name} 충족 필요 ({c.note})").strip()
+        tr(f"{c.name} required ({c.note})", f"{c.name} 충족 필요 ({c.note})",
+           f"需要满足：{c.name}（{c.note}）", f"{c.name}を満たすこと（{c.note}）").strip()
         for c in minor_fail
     ]
     return decision, criteria, conditions

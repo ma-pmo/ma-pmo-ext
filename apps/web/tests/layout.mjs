@@ -1,7 +1,7 @@
 // Copyright (C) 2026 myeongjin.ji
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
-// Layout check: opens every dashboard page at several screen sizes, in both languages and both
+// Layout check: opens every dashboard page at several screen sizes, in every language and both
 // themes, and reports what a person would trip over, to the pixel:
 //   page-overflow  the page scrolls sideways
 //   offscreen      an element sticks out of the screen (outside a sideways-scrolling box)
@@ -39,7 +39,7 @@ const SIZES = [
   { name: "laptop", width: 1280, height: 800, touch: false },
   { name: "desktop", width: 1440, height: 900, touch: false },
 ];
-const LANGS = QUICK ? ["ko"] : ["en", "ko"];
+const LANGS = QUICK ? ["ko"] : ["en", "ko", "zh", "ja"];
 const THEMES = QUICK ? ["light"] : ["light", "dark"];
 
 async function pages() {
@@ -227,7 +227,7 @@ function inspect({ touch }) {
 
 async function open(page, how, lang) {
   if (how === "editor") {
-    const edit = page.locator(".wf-edit-btn", { hasText: lang === "ko" ? "편집" : "Edit" }).first();
+    const edit = page.locator(".page-header .wf-edit-btn, .card .wf-edit-btn.ghost").first();
     if (await edit.isVisible()) {
       await edit.click();
       await page.waitForTimeout(600);
@@ -242,9 +242,10 @@ async function open(page, how, lang) {
     return true;
   }
   if (how === "trace") {
-    const title = lang === "ko" ? "분기 포트폴리오 통합 리뷰" : "Quarterly portfolio review";
+    const all = await (await fetch(`${API}/scenarios?lang=${lang}`)).json();
+    const { title } = (all.scenarios ?? all).find((s) => s.id === "quarterly_review");
     await page.locator(".card", { hasText: title }).locator("button").first().click();
-    await page.waitForSelector(lang === "ko" ? "text=인사이트 —" : "text=Insight —", { timeout: 20000 });
+    await page.waitForSelector("text=/(Insight —|인사이트 —|洞察：|分析：)/", { timeout: 20000 });
     await page.waitForTimeout(500);
     return true;
   }

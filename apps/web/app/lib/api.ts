@@ -3,7 +3,7 @@
 // Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 import { authConfig, idToken, refresh } from "./oidc";
 
-// FastAPI backend client. Every request carries the UI language (?lang=en|ko) and, once one
+// FastAPI backend client. Every request carries the UI language (?lang=en|ko|zh|ja) and, once one
 // is picked, the workspace (X-Workspace).
 // The address and key can be set when the container runs (app/runtime-config.js), else the
 // values inlined at build time are used.

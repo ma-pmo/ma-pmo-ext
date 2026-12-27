@@ -34,7 +34,7 @@ policy:
 | `budget` | spend | enforce | stops LLM calls past a hard budget ([COSTS.md](COSTS.md#budgets)); agents fall back to their rules |
 | `tolerance` | decision | enforce | raises an exception when an output forecasts a tolerance breach (below) |
 | `injection_check` | input | observe | blocks LLM calls, goals and webhooks whose text carries instructions to the model |
-| `pii_mask` | input | enforce | masks e-mail addresses, phone numbers, Korean resident and card numbers before LLM calls |
+| `pii_mask` | input | enforce | masks e-mail addresses, phone numbers, Korean, Chinese and Japanese personal id numbers and card numbers before LLM calls |
 | `execution_allowlist` | execution | enforce | sends notifications only through allowed notifiers and hosts; records what leaves |
 | `segregation` | decision | enforce | no self-approval, agents never approve, two approvers above a threshold |
 
@@ -70,7 +70,8 @@ under (`policy_version` in its state).
   log is a signal for a person, not a defence.
 - **Personal data.** `pii_mask` (enforced by default) replaces e-mail addresses, phone numbers
   (international form too), Korean resident registration numbers (with a hyphen, a space or
-  none; the birth date is checked) and card numbers (Luhn-checked, so order numbers stay) with `[email]`,
+  none; the birth date is checked), Chinese resident identity numbers and Japanese My Number
+  (`[cn_id]`, `[jp_number]`; the check digit is checked), and card numbers (Luhn-checked, so order numbers stay) with `[email]`,
   `[phone]`, `[rrn]` and `[card]` before an LLM call. The log keeps how many of each kind, never
   the values.
 - **What leaves.** MA-PMO's connectors only read trackers today, so the writes are

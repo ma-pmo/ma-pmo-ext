@@ -123,7 +123,7 @@ function Detail({ id, tab }: { id: string; tab: Tab }) {
             <h3 className="dlog-sub">{p.gates}</h3>
             {d.gates.length === 0 ? <p className="muted">{p.noGates}</p> : (
               <ul className="ms-list">{d.gates.map((g: any) => (
-                <li key={g.gate}><span>{g.gate}</span>
+                <li key={g.gate}><span>{t.sc.gate[g.gate] ?? g.gate}</span>
                   <span className={`badge ${TONE[g.decision] ?? ""}`}>{p.decision[g.decision] ?? g.decision}</span>
                   {g.conditions.length > 0 && <span className="muted wrap">{g.conditions.join("; ")}</span>}</li>))}
               </ul>)}

@@ -122,7 +122,8 @@ def calibration_report(scope: str, labels: dict[str, str]) -> dict:
     pairs = collect_pairs(scope, labels)
     by_source = {src: [p for p in pairs if p.source == src] for src in ("risk_alert", "approval")}
     return {
-        "hypothesis": tr("Confidence calibration (HITL threshold)", "확신도 보정 (HITL 기준값)"),
+        "hypothesis": tr("Confidence calibration (HITL threshold)", "확신도 보정 (HITL 기준값)",
+                         "置信度校准（HITL 阈值）", "確信度の較正（HITLのしきい値）"),
         "overall": calibration(pairs),
         "by_source": {src: calibration(ps) for src, ps in by_source.items()},
         "thresholds": threshold_table(pairs),
@@ -131,5 +132,10 @@ def calibration_report(scope: str, labels: dict[str, str]) -> dict:
             "biased; risk alerts need A4 runs (scenarios) and risk labels.",
             "승인 데이터는 게이트에 걸린 메시지(확신도 낮음 또는 승인 필수)만 포함하므로 표본이 "
             "치우쳐 있습니다. 리스크 경보는 A4 실행(시나리오)과 리스크 레이블이 있어야 집계됩니다.",
+            "审批数据只包含被拦下的消息（置信度低或被标记），因此样本有偏；风险预警需要 A4 运"
+            "行（场景）和风险标签。",
+            "承認データにはゲートで止まったメッセージ（確信度が低い、または要承認）しか含まれ"
+            "ないため、標本に偏りがあります。リスク警告の集計にはA4の実行（シナリオ）とリスク"
+            "ラベルが必要です。",
         ),
     }

@@ -28,7 +28,8 @@ class Replay(BaseModel):
 
 
 def _unknown(what: object) -> HTTPException:
-    return HTTPException(status_code=404, detail=tr(f"not found: {what}", f"없습니다: {what}"))
+    return HTTPException(status_code=404, detail=tr(f"not found: {what}", f"없습니다: {what}",
+                                                    f"未找到：{what}", f"見つかりません：{what}"))
 
 
 @router.post("/recommendations/replay", status_code=201)

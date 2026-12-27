@@ -49,9 +49,12 @@ def _ask_start(project: dict) -> questions.Question:
     pid = project["project_id"]
     return questions.Question(
         key=f"{pid}.planned_start", project_id=pid, answer_type="date",
-        ask=tr(f"When does {pid} start?", f"{pid}은(는) 언제 시작합니까?"),
+        ask=tr(f"When does {pid} start?", f"{pid}은(는) 언제 시작합니까?",
+               f"{pid} 什么时候开始？", f"{pid}はいつ始まりますか？"),
         why=tr(f"{pid} has no start date, and the critical path is dated from it",
-               f"{pid}에 시작일이 없는데, 임계 경로는 시작일부터 날짜를 매깁니다"),
+               f"{pid}에 시작일이 없는데, 임계 경로는 시작일부터 날짜를 매깁니다",
+               f"{pid} 没有开始日期，而关键路径要从开始日期推算",
+               f"{pid}に開始日がありません。クリティカルパスの日付は開始日から計算します"),
         default=evm.as_of_date().isoformat())
 
 

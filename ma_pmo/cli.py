@@ -60,11 +60,15 @@ def _cmd_template(ns: argparse.Namespace) -> int:
             print(f"✗ {e}")
             return 1
         print(tr(f"✓ evaluation data template written to {ns.dir}:",
-                 f"✓ 평가 데이터 양식을 {ns.dir}에 만들었습니다:"))
+                 f"✓ 평가 데이터 양식을 {ns.dir}에 만들었습니다:",
+                 f"✓ 已将评估数据模板写入 {ns.dir}：",
+                 f"✓ 評価データのテンプレートを{ns.dir}に作成しました："))
         for p in paths:
             print(f"  - {p.name}")
         print(tr(f"\nNext: fill them in, then `ma-pmo template validate {ns.dir}`",
-                 f"\n다음: 내용을 채운 뒤 `ma-pmo template validate {ns.dir}` 실행"))
+                 f"\n다음: 내용을 채운 뒤 `ma-pmo template validate {ns.dir}` 실행",
+                 f"\n下一步：填写内容后运行 `ma-pmo template validate {ns.dir}`",
+                 f"\n次の手順：内容を入力してから `ma-pmo template validate {ns.dir}` を実行"))
         return 0
 
     if ns.kind == "validate":
@@ -75,7 +79,9 @@ def _cmd_template(ns: argparse.Namespace) -> int:
         _print_issues(issues)
         if errors:
             print(tr(f"✗ {len(errors)} error(s) — fix them and run again",
-                     f"✗ 오류 {len(errors)}건 — 고친 뒤 다시 실행하세요"))
+                     f"✗ 오류 {len(errors)}건 — 고친 뒤 다시 실행하세요",
+                     f"✗ {len(errors)} 个错误：请修正后重新运行",
+                     f"✗ エラー{len(errors)}件：修正してからもう一度実行してください"))
             return 1
         n_tasks = sum(len(p["tasks"]) for p in ds.projects)
         print(tr(
@@ -83,6 +89,10 @@ def _cmd_template(ns: argparse.Namespace) -> int:
             f"resources, {len(ds.labels)} risk labels ({len(issues)} warning(s))",
             f"✓ 정상: 프로젝트 {len(ds.projects)}개, 태스크 {n_tasks}개, 자원 "
             f"{len(ds.resources)}개, 리스크 레이블 {len(ds.labels)}개 (경고 {len(issues)}건)",
+            f"✓ 有效：{len(ds.projects)} 个项目，{n_tasks} 个任务，{len(ds.resources)} 个资源，"
+            f"{len(ds.labels)} 个风险标签（{len(issues)} 个警告）",
+            f"✓ 正常：プロジェクト{len(ds.projects)}件、タスク{n_tasks}件、リソース"
+            f"{len(ds.resources)}件、リスクラベル{len(ds.labels)}件（警告{len(issues)}件）",
         ))
         return 0
 
@@ -110,7 +120,8 @@ def _cmd_template(ns: argparse.Namespace) -> int:
                   ns.format)
     if ns.out:
         Path(ns.out).write_text(text, encoding="utf-8")
-        print(tr(f"✓ report written to {ns.out}", f"✓ 보고서를 {ns.out}에 저장했습니다"))
+        print(tr(f"✓ report written to {ns.out}", f"✓ 보고서를 {ns.out}에 저장했습니다",
+                 f"✓ 报告已写入 {ns.out}", f"✓ 報告書を{ns.out}に保存しました"))
     else:
         print(text)
     return 0
@@ -121,11 +132,15 @@ def _cmd_db(action: str) -> int:
     from ma_pmo.db import migrate
 
     if action == "upgrade":
-        print(tr(f"✓ schema at {migrate.upgrade()}", f"✓ 스키마 버전: {migrate.upgrade()}"))
+        print(tr(f"✓ schema at {migrate.upgrade()}", f"✓ 스키마 버전: {migrate.upgrade()}",
+                 f"✓ 数据库结构版本：{migrate.upgrade()}",
+                 f"✓ スキーマのバージョン：{migrate.upgrade()}"))
         return 0
     now, latest = migrate.current(), migrate.head()
     print(tr(f"current: {now or 'none'} · latest: {latest}",
-             f"현재: {now or '없음'} · 최신: {latest}"))
+             f"현재: {now or '없음'} · 최신: {latest}",
+             f"当前：{now or '无'} · 最新：{latest}",
+             f"現在：{now or 'なし'} · 最新：{latest}"))
     return 0 if now == latest else 1
 
 
@@ -136,7 +151,8 @@ def _cmd_workspace(ns: argparse.Namespace) -> int:
     try:
         if ns.action == "create":
             workspaces.create(ns.id, ns.name)
-            print(tr(f"✓ workspace '{ns.id}' created", f"✓ 워크스페이스 '{ns.id}' 생성"))
+            print(tr(f"✓ workspace '{ns.id}' created", f"✓ 워크스페이스 '{ns.id}' 생성",
+                     f"✓ 已创建工作区“{ns.id}”", f"✓ ワークスペース「{ns.id}」を作成しました"))
         elif ns.action == "list":
             for w in workspaces.list_all():
                 print(f"{w['id']:<24}{w['name']}")
@@ -145,15 +161,20 @@ def _cmd_workspace(ns: argparse.Namespace) -> int:
                 print(f"{m['principal']:<24}{m['role']}")
         elif ns.action == "grant":
             added = workspaces.grant(ns.id, ns.principal, ns.role)
-            note = "" if added else tr(" (already)", " (이미 있음)")
+            note = "" if added else tr(" (already)", " (이미 있음)", "（已存在）", "（設定済み）")
             print(tr(f"✓ {ns.principal} is {ns.role} in '{ns.id}'{note}",
-                     f"✓ {ns.principal}: '{ns.id}'에서 {ns.role}{note}"))
+                     f"✓ {ns.principal}: '{ns.id}'에서 {ns.role}{note}",
+                     f"✓ {ns.principal} 在“{ns.id}”中的角色为 {ns.role}{note}",
+                     f"✓ {ns.principal}：「{ns.id}」で{ns.role}{note}"))
         elif ns.action == "revoke":
             if not workspaces.revoke(ns.id, ns.principal, ns.role):
-                print(tr("nothing to revoke", "회수할 권한이 없습니다"))
+                print(tr("nothing to revoke", "회수할 권한이 없습니다",
+                         "没有可撤销的角色", "取り消すロールがありません"))
                 return 1
             print(tr(f"✓ revoked {ns.role} from {ns.principal} in '{ns.id}'",
-                     f"✓ {ns.principal}: '{ns.id}'의 {ns.role} 회수"))
+                     f"✓ {ns.principal}: '{ns.id}'의 {ns.role} 회수",
+                     f"✓ 已撤销 {ns.principal} 在“{ns.id}”中的 {ns.role} 角色",
+                     f"✓ {ns.principal}：「{ns.id}」の{ns.role}を取り消しました"))
     except ValueError as e:
         print(f"✗ {e}")
         return 1
@@ -164,12 +185,15 @@ def _cmd_agents() -> int:
     from ma_pmo.agents import registry
     from ma_pmo.core.i18n import tr
 
-    print(f"{'id':<16}{tr('name', '이름'):<14}{tr('version', '버전'):<9}{tr('source', '출처')}")
+    name, version = tr("name", "이름", "名称", "名前"), tr("version", "버전", "版本", "バージョン")
+    source = tr("source", "출처", "来源", "出所")
+    print(f"{'id':<16}{name:<14}{version:<9}{source}")
     for spec in registry.specs().values():
         print(f"{spec.id:<16}{spec.title:<14}{spec.version:<9}{spec.source}")
     problems = registry.problems()
     for problem in problems:
-        print(tr(f"✗ not loaded: {problem}", f"✗ 불러오지 못함: {problem}"))
+        print(tr(f"✗ not loaded: {problem}", f"✗ 불러오지 못함: {problem}",
+                 f"✗ 未加载：{problem}", f"✗ 読み込めません：{problem}"))
     return 1 if problems else 0
 
 
@@ -189,7 +213,8 @@ def _cmd_commitments(ns: argparse.Namespace) -> int:
         print(f"{r['id']}  {r['state']:<11} due {(r['due'] or '')[:10]}  {r['debtor']} -> "
               f"{r['creditor']}  {r['consequent']}")
     if not rows:
-        print(tr("no commitments", "약속이 없습니다"))
+        print(tr("no commitments", "약속이 없습니다",
+                 "没有承诺事项", "コミットメントはありません"))
     return 0
 
 
@@ -206,18 +231,23 @@ def _cmd_retrieval() -> int:
             LiteLLMEmbedder(model, get_settings().embedding_api_base))
     results = compare(extra=extra)
     print(tr("A7 retrieval on the labeled query set (ma_pmo/fixtures/retrieval_eval.json)",
-             "라벨링된 질의 세트로 본 A7 검색 품질 (ma_pmo/fixtures/retrieval_eval.json)"))
+             "라벨링된 질의 세트로 본 A7 검색 품질 (ma_pmo/fixtures/retrieval_eval.json)",
+             "A7 在标注查询集上的检索质量（ma_pmo/fixtures/retrieval_eval.json）",
+             "ラベル付きクエリでのA7の検索品質（ma_pmo/fixtures/retrieval_eval.json）"))
     print(f"{'':26}{'recall@1':>10}{'recall@3':>10}{'MRR':>8}   by kind")
     for name, r in results.items():
         kinds = ", ".join(f"{k} {v}" for k, v in r["by_kind"].items())
         if r["fallbacks"]:
             print(f"{name:26}  " + tr(
                 f"model unreachable — {r['fallbacks']}/{r['n']} searches fell back to lexical",
-                f"모델 연결 안 됨 — {r['n']}건 중 {r['fallbacks']}건이 어휘 검색으로 대체됨"))
+                f"모델 연결 안 됨 — {r['n']}건 중 {r['fallbacks']}건이 어휘 검색으로 대체됨",
+                f"无法连接模型：{r['n']} 次检索中有 {r['fallbacks']} 次改用词汇检索",
+                f"モデルに接続できません：検索{r['n']}件のうち{r['fallbacks']}件は語彙検索で代"
+                "替しました"))
             continue
         print(f"{name:26}{r['recall_at_1']:>10}{r['recall_at_3']:>10}{r['mrr']:>8}   {kinds}")
         for miss in r["misses"]:
-            print(f"{'':28}{tr('missed', '놓침')}: {miss}")
+            print(f"{'':28}{tr('missed', '놓침', '未命中', '見逃し')}: {miss}")
     return 0
 
 
@@ -237,11 +267,13 @@ def _cmd_workflow(ns: argparse.Namespace) -> int:
                 for problem in found:
                     print(f"✗ {problem}")
                 if not found:
-                    print(tr("✓ valid", "✓ 문제 없음"))
+                    print(tr("✓ valid", "✓ 문제 없음", "✓ 有效", "✓ 問題ありません"))
                 return 1 if found else 0
             saved = workflow_store.save_draft(data, "cli", ns.note)
             print(tr(f"✓ draft v{saved['version']} of '{data.get('id')}' saved",
-                     f"✓ '{data.get('id')}' 초안(v{saved['version']}) 저장"))
+                     f"✓ '{data.get('id')}' 초안(v{saved['version']}) 저장",
+                     f"✓ 已保存“{data.get('id')}”的草稿 v{saved['version']}",
+                     f"✓ 「{data.get('id')}」の下書きv{saved['version']}を保存しました"))
         elif ns.action == "versions":
             for v in workflow_store.versions(ns.id):
                 mark = "*" if v["in_use"] else " "
@@ -250,7 +282,9 @@ def _cmd_workflow(ns: argparse.Namespace) -> int:
         elif ns.action == "publish":
             workflow_store.publish(ns.id, ns.version, "cli")
             print(tr(f"✓ '{ns.id}' v{ns.version} is now in use",
-                     f"✓ 이제 '{ns.id}'의 v{ns.version} 버전을 사용합니다"))
+                     f"✓ 이제 '{ns.id}'의 v{ns.version} 버전을 사용합니다",
+                     f"✓ “{ns.id}”现在使用 v{ns.version}",
+                     f"✓ 「{ns.id}」はv{ns.version}を使用します"))
     except workflow_store.Invalid as e:
         for problem in e.problems:
             print(f"✗ {problem}")
@@ -274,7 +308,9 @@ def _cmd_budget(ns: argparse.Namespace) -> int:
         if ns.action == "set":
             if ns.warn is None and ns.limit is None:
                 print(tr("✗ give --warn, --limit or both",
-                         "✗ --warn, --limit 중 하나 이상을 주세요"))
+                         "✗ --warn, --limit 중 하나 이상을 주세요",
+                         "✗ 请至少提供 --warn 或 --limit",
+                         "✗ --warnと--limitの少なくとも一方を指定してください"))
                 return 1
             budgets.set_budget(ns.kind, ns.warn, ns.limit, "cli")
         elif ns.action == "clear":
@@ -287,9 +323,15 @@ def _cmd_budget(ns: argparse.Namespace) -> int:
     print(tr(f"month {now['period']}: spent {money(month['spent_usd'])} · "
              f"warn {money(month['warn_usd'])} · limit {money(month['limit_usd'])}",
              f"{now['period']} 월: 사용 {money(month['spent_usd'])} · "
-             f"경고 {money(month['warn_usd'])} · 한도 {money(month['limit_usd'])}"))
+             f"경고 {money(month['warn_usd'])} · 한도 {money(month['limit_usd'])}",
+             f"{now['period']} 月度：已用 {money(month['spent_usd'])} · 警告 "
+             f"{money(month['warn_usd'])} · 上限 {money(month['limit_usd'])}",
+             f"{now['period']}月次：使用 {money(month['spent_usd'])} · 警告 "
+             f"{money(month['warn_usd'])} · 上限 {money(month['limit_usd'])}"))
     print(tr(f"per run: warn {money(run['warn_usd'])} · limit {money(run['limit_usd'])}",
-             f"실행 1회: 경고 {money(run['warn_usd'])} · 한도 {money(run['limit_usd'])}"))
+             f"실행 1회: 경고 {money(run['warn_usd'])} · 한도 {money(run['limit_usd'])}",
+             f"每次运行：警告 {money(run['warn_usd'])} · 上限 {money(run['limit_usd'])}",
+             f"実行1回：警告 {money(run['warn_usd'])} · 上限 {money(run['limit_usd'])}"))
     return 0
 
 
@@ -318,7 +360,9 @@ def _cmd_replay(ns: argparse.Namespace) -> int:
         print(f"  · {replay.reason_text(reason)}")
     if rec["verdict"] == replay.RECOMMENDED:
         print(tr(f"  approve: ma-pmo recommendation approve {rec['id']}",
-                 f"  승인: ma-pmo recommendation approve {rec['id']}"))
+                 f"  승인: ma-pmo recommendation approve {rec['id']}",
+                 f"  批准：ma-pmo recommendation approve {rec['id']}",
+                 f"  承認：ma-pmo recommendation approve {rec['id']}"))
     return 0
 
 

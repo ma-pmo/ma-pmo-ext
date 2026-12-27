@@ -74,6 +74,8 @@ def _sum_schedule(items):
     return tr(
         f"Schedule and critical path computed for {len(items)} projects; projected finish measured",
         f"{len(items)}개 프로젝트 일정·임계경로 산출, 예상완료 계측",
+        f"已计算 {len(items)} 个项目的进度和关键路径，并测得预计完成日期",
+        f"{len(items)}件のプロジェクトの日程とクリティカルパスを算出し、完了予測を計測",
     )
 
 
@@ -82,6 +84,8 @@ def _sum_risk(items):
     return tr(
         f"{len(items)} risks detected ({len(highs)} high) — early warning secured",
         f"리스크 {len(items)}건 탐지(고위험 {len(highs)}건) — 선행경보 확보",
+        f"发现 {len(items)} 项风险（{len(highs)} 项高风险），已提前预警",
+        f"リスク{len(items)}件を検出（高リスク{len(highs)}件）。早めに警告",
     )
 
 
@@ -93,17 +97,21 @@ def _sum_alloc(items):
     return tr(
         f"Resources allocated · utilization {util}% (idle {idle}%) · {over} overloads",
         f"자원 배분 완료 · 활용률 {util}% (유휴 {idle}%) · 과부하 {over}건",
+        f"资源已分配 · 利用率 {util}%（空闲 {idle}%）· {over} 处过载",
+        f"リソースを割り当て · 稼働率{util}%（空き{idle}%）· 過負荷{over}件",
     )
 
 
 def _sum_report(items):
     summary = items[0].get("executive_summary", "")[:60]
-    return tr(f"Executive report auto-generated — {summary}", f"경영 보고 자동 생성 — {summary}")
+    return tr(f"Executive report auto-generated — {summary}", f"경영 보고 자동 생성 — {summary}",
+              f"已自动生成管理层报告：{summary}", f"経営報告を自動生成：{summary}")
 
 
 def _sum_gate(items):
     decisions = [g.get("decision") for g in items]
-    return tr(f"Gate review: {decisions}", f"게이트 심사: {decisions}")
+    return tr(f"Gate review: {decisions}", f"게이트 심사: {decisions}",
+              f"阶段门评审：{decisions}", f"ゲート審査：{decisions}")
 
 
 def _sum_knowledge(items):
@@ -111,6 +119,8 @@ def _sum_knowledge(items):
     return tr(
         f"{n} lessons learned cited -> evidence for decisions and estimates",
         f"과거 교훈 {n}건 인용 → 판단·견적 근거 확보",
+        f"引用 {n} 条经验教训，作为决策和估算的依据",
+        f"教訓{n}件を引用し、判断と見積もりの根拠に使用",
     )
 
 
@@ -139,7 +149,9 @@ def _insight_generic(outputs: list[dict], delta: dict, hypotheses: list[str]) ->
         findings.append(
             {"axis": "time", "hypothesis": "H1",
              "finding": tr(f"Report cycle time (RCT) measured: avg {avg}s",
-                           f"보고 주기 시간(RCT) 계측: 평균 {avg}s")}
+                           f"보고 주기 시간(RCT) 계측: 평균 {avg}s",
+                           f"已测量报告周期（RCT）：平均 {avg} 秒",
+                           f"報告サイクル時間（RCT）を計測：平均{avg}秒")}
         )
     return findings
 
@@ -147,12 +159,12 @@ def _insight_generic(outputs: list[dict], delta: dict, hypotheses: list[str]) ->
 # ─── scenario definitions: data in fixtures/workflows.json, see core/workflow.py ──
 def _as_scenario(spec: WorkflowSpec) -> dict:
     return {
-        "title": spec.title.pair,
+        "title": spec.title.texts,
         "category": spec.category,
-        "goal": spec.goal.pair,
+        "goal": spec.goal.texts,
         "hypotheses": spec.hypotheses,
         "steps": [(step.agent, step.params) for step in spec.steps],
-        "description": spec.description.pair,
+        "description": spec.description.texts,
     }
 
 
@@ -176,14 +188,14 @@ def reload_workflows(directory: str | None = None) -> list[str]:
 
 reload_workflows()
 
-# category id -> (English, Korean) label, in display order
-CATEGORIES: dict[str, tuple[str, str]] = {
-    "initiation": ("Initiation", "착수"),
-    "execution": ("Execution", "실행"),
-    "governance": ("Governance", "거버넌스"),
-    "closure": ("Knowledge & closure", "지식·종료"),
-    "portfolio": ("Portfolio", "포트폴리오"),
-    "custom": ("Custom", "사용자 정의"),
+# category id -> label (English, Korean, Chinese, Japanese), in display order
+CATEGORIES: dict[str, tuple[str, str, str, str]] = {
+    "initiation": ("Initiation", "착수", "启动", "立ち上げ"),
+    "execution": ("Execution", "실행", "执行", "実行"),
+    "governance": ("Governance", "거버넌스", "治理", "ガバナンス"),
+    "closure": ("Knowledge & closure", "지식·종료", "知识与收尾", "知識・終結"),
+    "portfolio": ("Portfolio", "포트폴리오", "项目组合", "ポートフォリオ"),
+    "custom": ("Custom", "사용자 정의", "自定义", "カスタム"),
 }
 
 # agent ID -> PMO function label (display)
@@ -217,10 +229,10 @@ def list_scenarios() -> list[dict]:
     return [
         {
             "id": spec.id,
-            "title": tr(*spec.title.pair),
+            "title": tr(*spec.title.texts),
             "category_id": spec.category,
             "category": tr(*CATEGORIES[spec.category]),
-            "description": tr(*spec.description.pair),
+            "description": tr(*spec.description.texts),
             "hypotheses": spec.hypotheses,
             "agents": [step.agent for step in spec.steps],
         }
@@ -271,7 +283,7 @@ def finish_scenario(run_id: str, scope: str) -> dict:
     """
     saved = runs.get_state(run_id)
     spec = WorkflowSpec.model_validate(saved["spec"])
-    title, goal = tr(*spec.title.pair), tr(*spec.goal.pair)
+    title, goal = tr(*spec.title.texts), tr(*spec.goal.texts)
     before = saved.get("kpi_before") or runs.update_state(
         run_id, kpi_before=_kpi_snapshot())["kpi_before"]
     agents = [step.agent for step in spec.steps]
@@ -282,10 +294,12 @@ def finish_scenario(run_id: str, scope: str) -> dict:
     plan = {
         "phase": "plan",
         "agent": "A1",
-        "title": tr("Plan — orchestrator delegation", "계획 — 오케스트레이터 위임"),
+        "title": tr("Plan — orchestrator delegation", "계획 — 오케스트레이터 위임",
+                    "计划：协调者分派任务", "計画：オーケストレーターが割り当て"),
         "detail": tr(
             f"Goal '{goal}' -> delegated to workers {agents}",
             f"목표 '{goal}' → 작업자 {agents} 위임",
+            f"目标“{goal}” → 分派给 {agents}", f"目標「{goal}」→ {agents}に割り当て",
         ),
         "delegations": planned,
     }
@@ -322,7 +336,7 @@ def finish_scenario(run_id: str, scope: str) -> dict:
         {
             "phase": "complete",
             "agent": "A1",
-            "title": tr("Complete — synthesis", "완료 — 종합"),
+            "title": tr("Complete — synthesis", "완료 — 종합", "完成：汇总", "完了：まとめ"),
             "summary": deterministic_synthesis(goal, outcome.outputs),
         }
     )
@@ -333,7 +347,9 @@ def finish_scenario(run_id: str, scope: str) -> dict:
         {
             "phase": "insight",
             "title": tr(
-                "Insight — five-axis KPIs · hypothesis check", "인사이트 — 5축 KPI · 가설 검증"
+                "Insight — five-axis KPIs · hypothesis check", "인사이트 — 5축 KPI · 가설 검증",
+                "洞察：五维 KPI · 假设检验",
+                "分析：5軸KPI · 仮説の検証"
             ),
             "kpi_delta": delta,
             "findings": _insight_generic(outcome.outputs, delta, spec.hypotheses),
@@ -348,12 +364,15 @@ def finish_scenario(run_id: str, scope: str) -> dict:
     return final
 
 
-_HYPO_LABEL: dict[str, tuple[str, str]] = {
-    "H1": ("shorter reporting time", "보고시간 단축"),
-    "H2": ("lower resource idle rate", "자원 유휴율 개선"),
-    "H3": ("risk/schedule accuracy", "리스크/일정 정확도"),
-    "H4": ("knowledge-driven success rate", "지식 기반 성공률"),
-    "H5": ("complexity moderation", "복잡성 조절효과"),
+_HYPO_LABEL: dict[str, tuple[str, str, str, str]] = {
+    "H1": ("shorter reporting time", "보고시간 단축", "缩短报告时间", "報告時間の短縮"),
+    "H2": ("lower resource idle rate", "자원 유휴율 개선", "降低资源空闲率",
+           "リソースの空き率の改善"),
+    "H3": ("risk/schedule accuracy", "리스크/일정 정확도", "风险/进度准确度",
+           "リスク・日程の正確さ"),
+    "H4": ("knowledge-driven success rate", "지식 기반 성공률", "基于知识的成功率",
+           "知識に基づく成功率"),
+    "H5": ("complexity moderation", "복잡성 조절효과", "复杂度的调节作用", "複雑さの調整効果"),
 }
 
 
@@ -366,29 +385,38 @@ def to_paper_markdown(trace: dict) -> str:
     """Render a scenario run as Markdown that can be pasted into the paper."""
     lines: list[str] = []
     hyps = ", ".join(f"{h}({_hypo(h)})" for h in trace["hypotheses"])
-    lines.append(tr(f"## Scenario validation: {trace['title']}", f"## 시나리오 검증: {trace['title']}"))
+    lines.append(tr(f"## Scenario validation: {trace['title']}", f"## 시나리오 검증: {trace['title']}",
+                    f"## 场景验证：{trace['title']}", f"## シナリオの検証：{trace['title']}"))
     lines.append("")
-    lines.append(tr(f"- **Scope**: `{trace['scope']}`", f"- **대상 범위**: `{trace['scope']}`"))
-    lines.append(tr(f"- **Hypotheses**: {hyps}", f"- **검증 가설**: {hyps}"))
+    lines.append(tr(f"- **Scope**: `{trace['scope']}`", f"- **대상 범위**: `{trace['scope']}`",
+                    f"- **范围**：`{trace['scope']}`", f"- **対象範囲**：`{trace['scope']}`"))
+    lines.append(tr(f"- **Hypotheses**: {hyps}", f"- **검증 가설**: {hyps}",
+                    f"- **假设**：{hyps}", f"- **仮説**：{hyps}"))
     lines.append("")
 
     # collaboration phases (execute)
     lines.append(tr(
         "### 1) Agent collaboration (plan → execute → complete)",
         "### 1) 에이전트 협업 (계획 → 수행 → 완료)",
+        "### 1) 智能体协作（计划 → 执行 → 完成）",
+        "### 1) エージェントの協調（計画 → 実行 → 完了）",
     ))
     lines.append("")
-    lines.append(tr("| Phase | Agent | Time (ms) | Outputs |", "| 단계 | 에이전트 | 소요(ms) | 산출물 |"))
+    lines.append(tr("| Phase | Agent | Time (ms) | Outputs |", "| 단계 | 에이전트 | 소요(ms) | 산출물 |",
+                    "| 阶段 | 智能体 | 耗时（ms） | 输出 |",
+                    "| 段階 | エージェント | 時間（ms） | 出力 |"))
     lines.append("|---|---|---|---|")
     plan = next(p for p in trace["phases"] if p["phase"] == "plan")
     delegated = ", ".join(d["agent"] for d in plan["delegations"])
     lines.append(tr(
-        f"| Plan | A1 | – | delegated: {delegated} |", f"| 계획 | A1 | – | 위임: {delegated} |"
+        f"| Plan | A1 | – | delegated: {delegated} |", f"| 계획 | A1 | – | 위임: {delegated} |",
+        f"| 计划 | A1 | – | 分派：{delegated} |",
+        f"| 計画 | A1 | – | 割り当て：{delegated} |"
     ))
     for p in trace["phases"]:
         if p["phase"] == "execute":
             outs = ", ".join(r["schema"] for r in p["results"])
-            phase = tr("Execute", "수행")
+            phase = tr("Execute", "수행", "执行", "実行")
             lines.append(
                 f"| {phase} | {p['agent']} {p['function']} | {p['elapsed_ms']} | {outs} |"
             )
@@ -400,16 +428,19 @@ def to_paper_markdown(trace: dict) -> str:
         lines.append(tr(
             "### 2) Five-axis KPIs measured (this run's contribution)",
             "### 2) 5축 KPI 실측 (이번 실행 기여분)",
+            "### 2) 五维 KPI 实测（本次运行的贡献）", "### 2) 5軸KPIの実測（今回の実行分）",
         ))
         lines.append("")
-        lines.append(tr("| Metric | New events | Avg |", "| 지표 | 신규 이벤트 | 평균 |"))
+        lines.append(tr("| Metric | New events | Avg |", "| 지표 | 신규 이벤트 | 평균 |",
+                        "| 指标 | 新事件 | 平均 |", "| 指標 | 新規イベント | 平均 |"))
         lines.append("|---|---|---|")
         for m, v in insight["kpi_delta"].items():
             lines.append(f"| `{m}` | {v['new_events']} | {v['avg']} |")
         lines.append("")
 
     # hypothesis check
-    lines.append(tr("### 3) Hypothesis results", "### 3) 가설 검증 결과"))
+    lines.append(tr("### 3) Hypothesis results", "### 3) 가설 검증 결과",
+                    "### 3) 假设检验结果", "### 3) 仮説の検証結果"))
     lines.append("")
     for f in insight["findings"]:
         lines.append(f"- **{f['hypothesis']}** [{f['axis']}] — {f['finding']}")
@@ -421,15 +452,20 @@ def to_paper_markdown(trace: dict) -> str:
         lines.append(tr(
             "### 4) Structured messages between agents (audit trail, paper §4)",
             "### 4) 에이전트 간 구조화 메시지 (감사 추적, 논문 §4)",
+            "### 4) 智能体之间的结构化消息（审计轨迹，论文 §4）",
+            "### 4) エージェント間の構造化メッセージ（監査証跡、論文§4）",
         ))
         lines.append("")
         lines.append(tr(
             "| Sender→Receiver | intent | schema | confidence | HITL |",
             "| 발신→수신 | intent | schema | confidence | HITL |",
+            "| 发送方→接收方 | intent | schema | confidence | HITL |",
+            "| 送信→受信 | intent | schema | confidence | HITL |",
         ))
         lines.append("|---|---|---|---|---|")
         for c in comms:
-            gate = tr("approval needed", "승인필요") if c["human_gate_required"] else "—"
+            gate = tr("approval needed", "승인필요",
+                      "需要审批", "要承認") if c["human_gate_required"] else "—"
             lines.append(
                 f"| {c['sender']}→{c['receiver']} | {c['intent']} | "
                 f"`{c['schema']}` | {c['confidence']} | {gate} |"
@@ -439,6 +475,8 @@ def to_paper_markdown(trace: dict) -> str:
         "> Every message is stored in an append-only audit log for reproducibility and "
         "traceability.",
         "> 모든 메시지는 append-only 감사 로그로 저장되어 재현성·추적성을 보장한다.",
+        "> 所有消息都保存在只可追加的审计日志中，以保证可复现性和可追溯性。",
+        "> すべてのメッセージは追記専用の監査ログに保存され、再現性と追跡性を確保します。",
     ))
     return "\n".join(lines)
 

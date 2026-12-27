@@ -11,6 +11,9 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Today** ([docs/OVERVIEW.md](docs/OVERVIEW.md)): approval requests about the same problem are shown as one decision per project, with what the agents found, where they disagree and one place to answer. `GET /cases` returns the same.
 - **`close_repeats` on `POST /approvals/{id}`**: deciding the newest request closes the earlier ones that asked the same question, recorded as `superseded`. Requests with more at stake, or that a paused run waits on, stay open.
 - **Remind**: `POST /commitments/{id}/remind` tells the person who owes a commitment through the notifiers (`commitment.reminder`).
+- **Simplified Chinese and Japanese** in the dashboard, API responses, reports, CLI and LLM output (`?lang=zh`, `?lang=ja`, `MA_PMO_LANG`), with a language menu at the top right and a README in each. The texts have not been reviewed by a native speaker yet. Course labs, paper experiments and the other documents stay in English and Korean.
+- **Lessons search reads Chinese and Japanese**, and the demo lessons are in four languages.
+- **Guardrails read Chinese and Japanese**: instructions hidden in a text (`injection_check`), and Chinese identity and mobile numbers and Japanese My Number (`pii_mask`). The new patterns were checked only on sentences written with them, not in a separate evaluation.
 
 ### Changed
 - **The dashboard has five screens instead of 18 menu entries**: Today, Projects, Agents, Records and Settings, in a bar at the top. Agents are named by what they do. Every page keeps its address, and the previous first page is at `/?view=pmo`.
@@ -18,6 +21,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 - The stop button in the header now follows a stop or restart made on another part of the page.
+- The check of LLM report texts now sees figures that touch a Chinese, Japanese or Korean word ("진척20%") and full-width digits. It passed over them before.
 
 ## [1.0.1] - 2026-12-27
 
@@ -405,8 +409,12 @@ First public release.
 - 추가: **오늘 화면**([docs/OVERVIEW.ko.md](docs/OVERVIEW.ko.md)). 같은 문제에 대한 승인 요청을 프로젝트마다 결정 하나로 묶고, 에이전트가 확인한 것, 의견이 갈린 곳, 답하는 곳을 한 화면에 둡니다. `GET /cases`로도 받을 수 있습니다.
 - 추가: **`POST /approvals/{id}`의 `close_repeats`**. 가장 최근 요청을 결정하면 같은 것을 물은 앞선 요청이 `superseded`로 함께 닫힙니다. 더 무거운 사유가 있거나 멈춘 실행이 기다리는 요청은 남습니다.
 - 추가: **재촉**. `POST /commitments/{id}/remind`로 약속을 지켜야 할 사람에게 알림 채널로 알립니다(`commitment.reminder`).
+- 추가: 대시보드, API 응답, 보고서, CLI, LLM 출력에 **중국어 간체와 일본어**(`?lang=zh`, `?lang=ja`, `MA_PMO_LANG`). 오른쪽 위에 언어 메뉴가 있고 README도 두 언어로 있습니다. 문구는 아직 원어민 검토를 받지 않았습니다. 교육 과정 실습, 논문 실험, 나머지 문서는 영어와 한국어만 있습니다.
+- 추가: **교훈 검색이 중국어와 일본어를 읽고**, 데모 교훈이 네 언어로 있습니다.
+- 추가: **가드레일이 중국어와 일본어를 읽습니다.** 글에 숨은 지시(`injection_check`), 중국 신분증·휴대전화 번호와 일본 마이넘버(`pii_mask`)입니다. 새 규칙은 규칙과 함께 쓴 문장으로만 확인했고 별도 평가는 하지 않았습니다.
 - 변경: **대시보드 메뉴 18개를 화면 5개로 줄였습니다.** 오늘, 프로젝트, 에이전트, 기록, 설정이고 위쪽 막대에 있습니다. 에이전트는 하는 일로 부릅니다. 모든 화면의 주소는 그대로이고, 전 첫 화면은 `/?view=pmo`에 있습니다.
 - 변경: **드롭다운, 날짜 입력, 확인 창을 직접 만들었습니다.** 어느 브라우저에서나 같게 보이고 키보드로도 쓸 수 있습니다. 버튼 배치는 모든 화면에서 같은 규칙을 따릅니다. 카드마다 주 버튼 하나, 내려받기와 드문 동작은 메뉴로, 긴 목록은 나눠서 보여 줍니다.
+- 수정: LLM 보고서 문장을 수치와 대조할 때 한국어·중국어·일본어 낱말에 붙은 숫자("진척20%")와 전각 숫자를 보지 못하던 문제.
 - 수정: 화면의 다른 곳에서 정지하거나 다시 시작해도 위쪽 정지 버튼이 바뀌지 않던 문제.
 
 ### [1.0.1] - 2026-12-27

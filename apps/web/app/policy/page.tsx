@@ -88,7 +88,7 @@ export default function PolicyPage() {
       <Card title={p.stopTitle} desc={pol ? `${p.version(pol.version)} · ${p.adminOnly}` : p.adminOnly}>
         <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
           <span className={`badge ${stop.all ? "red" : "green"}`}>{stop.all ? p.stopOn : p.stopOff}</span>
-          {stop.agents?.length ? <span className="muted">{p.stoppedAgents(stop.agents.join(", "))}</span> : null}
+          {stop.agents?.length ? <span className="muted">{p.stoppedAgents(stop.agents.join(t.common2.comma))}</span> : null}
           <button className={stop.all ? "" : "ghost"} disabled={busy} onClick={async () => {
             if (!stop.all && !(await ask({ title: p.stopTitle, body: p.confirmStop, yes: p.stopAll }))) return;
             run(() => api.setStop({ all: !stop.all, agents: stop.agents ?? [], notifiers: stop.notifiers ?? [] }));
@@ -142,7 +142,7 @@ export default function PolicyPage() {
           <div style={{ marginTop: 10 }}>
             <b>{p.overrides}</b>
             <ul className="dlog-list">{overrides.map(([level, v]) => (
-              <li key={level}>{level}: {Object.entries(v).map(([k, x]) => `${p.limits[k] ?? k} ${x}`).join(", ")}</li>
+              <li key={level}>{level}: {Object.entries(v).map(([k, x]) => `${p.limits[k] ?? k} ${x}`).join(t.common2.comma)}</li>
             ))}</ul>
           </div>
         )}

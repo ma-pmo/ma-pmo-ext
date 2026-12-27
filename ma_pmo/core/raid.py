@@ -30,7 +30,11 @@ from ma_pmo.core.i18n import tr
 from ma_pmo.core.times import iso
 
 KINDS = ("risk", "assumption", "issue", "dependency")
-_SEVERITY_KO = {"low": "낮음", "medium": "보통", "high": "높음", "critical": "심각"}
+_SEVERITY = {
+    "ko": {"low": "낮음", "medium": "보통", "high": "높음", "critical": "심각"},
+    "zh": {"low": "低", "medium": "中", "high": "高", "critical": "严重"},
+    "ja": {"low": "低", "medium": "中", "high": "高", "critical": "重大"},
+}
 OPEN, CLOSED = "open", "closed"
 
 
@@ -49,7 +53,11 @@ def _found(scope: str) -> list[dict[str, Any]]:
                     "severity": r["severity"], "assessment": r.get("assessment"),
                     "title": tr(f"{r['severity'].capitalize()} risk on {pid}",
                                 f"{pid} 위험도 "
-                                f"{_SEVERITY_KO.get(r['severity'], r['severity'])}"),
+                                f"{_SEVERITY['ko'].get(r['severity'], r['severity'])}",
+                                f"{pid} 的风险："
+                                f"{_SEVERITY['zh'].get(r['severity'], r['severity'])}",
+                                f"{pid}のリスク："
+                                f"{_SEVERITY['ja'].get(r['severity'], r['severity'])}"),
                     "detail": " · ".join(x for x in (r["signal"], r.get("mitigation")) if x),
                     "found_at": r["detected_at"]})
     for pid, project in projects.items():
@@ -57,16 +65,21 @@ def _found(scope: str) -> list[dict[str, Any]]:
             out.append({"key": f"blocked:{task}", "kind": "issue", "project_id": pid,
                         "source": "blocked",
                         "title": tr(f"{task} is waiting for an unfinished task",
-                                    f"{task}이(가) 끝나지 않은 선행 태스크를 기다림"),
+                                    f"{task}이(가) 끝나지 않은 선행 태스크를 기다림",
+                                    f"{task} 正在等待未完成的前置任务",
+                                    f"{task}は未完了の先行タスクを待っている"),
                         "detail": "", "found_at": None})
     for c in commitments.list_open(state=commitments.VIOLATED):
         if c["project_id"] and c["project_id"] not in projects:
             continue
         out.append({"key": f"commitment:{c['id']}", "kind": "issue",
                     "project_id": c["project_id"] or "", "source": "commitment",
-                    "title": tr(f"Missed: {c['consequent']}", f"놓친 약속: {c['consequent']}"),
+                    "title": tr(f"Missed: {c['consequent']}", f"놓친 약속: {c['consequent']}",
+                                f"未履行：{c['consequent']}", f"未履行：{c['consequent']}"),
                     "detail": tr(f"owed by {c['debtor']}, due {c['due'][:10]}",
-                                 f"{c['debtor']}, 기한 {c['due'][:10]}"),
+                                 f"{c['debtor']}, 기한 {c['due'][:10]}",
+                                 f"{c['debtor']} 负责，期限 {c['due'][:10]}",
+                                 f"{c['debtor']}が担当、期限 {c['due'][:10]}"),
                     "found_at": c["violated_at"]})
     facts = report_facts.build(status, None)
     for t in facts.tolerances:
@@ -75,7 +88,10 @@ def _found(scope: str) -> list[dict[str, Any]]:
                         "project_id": t.project_id, "source": "tolerance",
                         "title": tr(f"Past the {t.dimension} tolerance ({t.value} against "
                                     f"{t.limit})",
-                                    f"{t.dimension} 허용 범위 초과({t.value}, 한도 {t.limit})"),
+                                    f"{t.dimension} 허용 범위 초과({t.value}, 한도 {t.limit})",
+                                    f"超出 {t.dimension} 容差（{t.value}，限值 {t.limit}）",
+                                    f"{t.dimension}の許容範囲を超過"
+                                    f"（{t.value}、基準 {t.limit}）"),
                         "detail": "", "found_at": None})
     return out
 
@@ -167,9 +183,12 @@ def add(*, kind: str, title: str, by: str, project_id: str = "", detail: str = "
     from ma_pmo.db.session import get_session
 
     if kind not in KINDS:
-        raise ValueError(tr(f"kind must be one of {KINDS}", f"종류는 {KINDS} 중 하나여야 합니다"))
+        raise ValueError(tr(f"kind must be one of {KINDS}", f"종류는 {KINDS} 중 하나여야 합니다",
+                            f"kind 必须是 {KINDS} 之一",
+                            f"kindは{KINDS}のいずれかにしてください"))
     if not title.strip():
-        raise ValueError(tr("a title is required", "제목이 필요합니다"))
+        raise ValueError(tr("a title is required", "제목이 필요합니다",
+                            "必须填写标题", "タイトルを入力してください"))
     now = datetime.now(UTC)
     with get_session() as s:
         row = RaidItem(key=f"manual:{uuid.uuid4().hex[:10]}", kind=kind, project_id=project_id,
@@ -190,7 +209,9 @@ def act(key: str, scope: str, *, text: str, owner: str, by: str,
 
     if not text.strip() or not owner.strip():
         raise ValueError(tr("an action needs a text and an owner",
-                            "조치에는 내용과 담당자가 필요합니다"))
+                            "조치에는 내용과 담당자가 필요합니다",
+                            "行动需要内容和负责人",
+                            "アクションには内容と担当者が必要です"))
     row_id = _stored(key, scope, by)
     with get_session() as s:
         row = s.get(RaidItem, row_id)
@@ -213,7 +234,8 @@ def close(key: str, scope: str, *, resolution: str, by: str) -> dict[str, Any]:
     from ma_pmo.db.session import get_session
 
     if not resolution.strip():
-        raise ValueError(tr("closing needs a resolution", "닫으려면 해결 내용이 필요합니다"))
+        raise ValueError(tr("closing needs a resolution", "닫으려면 해결 내용이 필요합니다",
+                            "关闭时必须填写解决结果", "クローズするには解決内容が必要です"))
     row_id = _stored(key, scope, by)
     with get_session() as s:
         row = s.get(RaidItem, row_id)

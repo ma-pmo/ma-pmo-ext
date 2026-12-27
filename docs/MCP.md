@@ -27,7 +27,7 @@ ma-pmo mcp                   # MCP over stdio
 | `search_lessons` | lessons learned with citations (A7) | no |
 
 Read-only tools carry `read_only_hint`, so clients can call them without asking every time.
-Tools that take `lang` answer in Korean with `lang="ko"`.
+Tools that take `lang` answer in Korean, Simplified Chinese or Japanese with `lang="ko"`, `"zh"` or `"ja"`.
 
 **Approving or rejecting is not a tool.** Human-in-the-loop decisions stay with a person, in
 the dashboard or through the authenticated API ([docs/AUTH.md](AUTH.md)).

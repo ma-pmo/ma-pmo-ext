@@ -39,7 +39,9 @@ def _org_admin(principal: Principal) -> None:
     if "admin" not in principal.roles:
         raise HTTPException(status_code=403, detail=tr(
             f"'{principal.subject}' needs the 'admin' role in every workspace",
-            f"'{principal.subject}'에게 모든 워크스페이스의 'admin' 역할이 필요합니다"))
+            f"'{principal.subject}'에게 모든 워크스페이스의 'admin' 역할이 필요합니다",
+            f"“{principal.subject}”需要在所有工作区拥有“admin”角色",
+            f"「{principal.subject}」にはすべてのワークスペースの「admin」ロールが必要です"))
 
 
 def _can_manage(principal: Principal, workspace_id: str) -> None:
@@ -49,11 +51,14 @@ def _can_manage(principal: Principal, workspace_id: str) -> None:
     roles = principal.in_workspace(workspace_id, granted or frozenset()).roles
     if granted is None or not roles:
         raise HTTPException(status_code=404, detail=tr(
-            f"unknown workspace '{workspace_id}'", f"없는 워크스페이스입니다: '{workspace_id}'"))
+            f"unknown workspace '{workspace_id}'", f"없는 워크스페이스입니다: '{workspace_id}'",
+            f"未知的工作区“{workspace_id}”", f"ワークスペース「{workspace_id}」はありません"))
     if "admin" not in roles:
         raise HTTPException(status_code=403, detail=tr(
             f"'{principal.subject}' needs the 'admin' role in '{workspace_id}'",
-            f"'{principal.subject}'에게 '{workspace_id}'의 'admin' 역할이 필요합니다"))
+            f"'{principal.subject}'에게 '{workspace_id}'의 'admin' 역할이 필요합니다",
+            f"“{principal.subject}”需要“{workspace_id}”中的“admin”角色",
+            f"「{principal.subject}」には「{workspace_id}」の「admin」ロールが必要です"))
 
 
 def _by(principal: Principal) -> str:
@@ -178,7 +183,10 @@ def grant(workspace_id: str, body: Grant, principal: CurrentPrincipal) -> dict:
     who = body.principal.strip()
     if not who:
         raise HTTPException(status_code=422, detail=tr("say who gets the role",
-                                                       "역할을 받을 사람을 적어 주세요"))
+                                                       "역할을 받을 사람을 적어 주세요",
+                                                       "请填写由谁获得该角色",
+                                                       "ロールを付与する相手を入力してくださ"
+                                                       "い"))
     try:
         added = workspaces.grant(workspace_id, who, body.role)
     except ValueError as e:
@@ -196,7 +204,9 @@ def revoke(workspace_id: str, member: str, role: str, principal: CurrentPrincipa
     if member == principal.subject and role == "admin" and "admin" not in principal.roles:
         raise HTTPException(status_code=409, detail=tr(
             "you would lose admin here: ask another admin to do it",
-            "여기서 관리자 권한을 잃게 됩니다: 다른 관리자에게 부탁하세요"))
+            "여기서 관리자 권한을 잃게 됩니다: 다른 관리자에게 부탁하세요",
+            "这样您会失去此处的管理员权限：请让其他管理员操作",
+            "ご自身の管理者権限がなくなります。ほかの管理者に依頼してください"))
     removed = workspaces.revoke(workspace_id, member, role)
     if removed:
         _record(workspace_id, f"{role} revoked from {member}", _by(principal),

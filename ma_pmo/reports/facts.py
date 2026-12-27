@@ -191,17 +191,21 @@ def build(status: dict, previous: tuple[str, str, dict[str, Any]] | None = None,
                        unit=unit, better=better)
 
     kpis = [
-        kpi("kpi.progress", tr("Average progress", "평균 진척"), progress, "%"),
-        kpi("kpi.spi", tr("Schedule performance (SPI)", "일정 성과(SPI)"),
+        kpi("kpi.progress", tr("Average progress", "평균 진척",
+                               "平均进度", "平均進捗"), progress, "%"),
+        kpi("kpi.spi", tr("Schedule performance (SPI)", "일정 성과(SPI)",
+                          "进度绩效（SPI）", "スケジュール効率（SPI）"),
             round(ev_total / pv_total, 3) if pv_total > 0 else None),
-        kpi("kpi.red", tr("Red projects", "red 프로젝트"),
+        kpi("kpi.red", tr("Red projects", "red 프로젝트", "red 项目", "redのプロジェクト"),
             sum(f.status == "red" for f in project_facts), better="lower"),
-        kpi("kpi.amber", tr("Amber projects", "amber 프로젝트"),
+        kpi("kpi.amber", tr("Amber projects", "amber 프로젝트",
+                            "amber 项目", "amberのプロジェクト"),
             sum(f.status == "amber" for f in project_facts), better="lower"),
-        kpi("kpi.late", tr("Projects forecast late", "마감 초과 예상 프로젝트"),
+        kpi("kpi.late", tr("Projects forecast late", "마감 초과 예상 프로젝트",
+                           "预计延期的项目", "遅延が予測されるプロジェクト"),
             len(late), better="lower"),
-        kpi("kpi.worst_slack", tr("Worst slack", "최소 여유"),
-            min(slacks) if slacks else None, tr("days", "일")),
+        kpi("kpi.worst_slack", tr("Worst slack", "최소 여유", "最小浮动时间", "最小の余裕"),
+            min(slacks) if slacks else None, tr("days", "일", "天", "日")),
     ]
     return ReportFacts(
         as_of=as_of.isoformat(), projects_in_scope=sorted(in_scope) if in_scope else None,

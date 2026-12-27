@@ -210,7 +210,9 @@ def _roles_in(workspace_id: str, subject: str) -> frozenset[str] | None:
 
 def _not_found(workspace_id: str) -> JSONResponse:
     return JSONResponse({"detail": tr(f"unknown workspace '{workspace_id}'",
-                                      f"없는 워크스페이스입니다: '{workspace_id}'")},
+                                      f"없는 워크스페이스입니다: '{workspace_id}'",
+                                      f"未知的工作区“{workspace_id}”",
+                                      f"ワークスペース「{workspace_id}」はありません")},
                         status_code=404)
 
 
@@ -233,7 +235,10 @@ class AuthMiddleware(BaseHTTPMiddleware):
                     {"detail": tr("this is a read-only demo: install MA-PMO to change data or "
                                   "run agents",
                                   "읽기 전용 데모입니다: 데이터를 바꾸거나 에이전트를 실행하려면 "
-                                  "MA-PMO를 설치해 주세요")},
+                                  "MA-PMO를 설치해 주세요",
+                                  "这是只读演示：如需修改数据或运行智能体，请安装 MA-PMO",
+                                  "これは読み取り専用のデモです。データの変更やエージェント"
+                                  "の実行にはMA-PMOをインストールしてください")},
                     status_code=403,
                 )
             role = "viewer"
@@ -248,7 +253,9 @@ class AuthMiddleware(BaseHTTPMiddleware):
         if found is None:
             return JSONResponse(
                 {"detail": tr("authentication required: sign in or send an API key",
-                              "인증이 필요합니다: 로그인하거나 API 키를 보내 주세요")},
+                              "인증이 필요합니다: 로그인하거나 API 키를 보내 주세요",
+                              "需要身份验证：请登录或发送 API 密钥",
+                              "認証が必要です。ログインするかAPIキーを送ってください")},
                 status_code=401, headers={"WWW-Authenticate": "Bearer"},
             )
         if request.url.path in ACCOUNT_PATHS or request.url.path.startswith(ACCOUNT_PREFIX):
@@ -263,7 +270,9 @@ class AuthMiddleware(BaseHTTPMiddleware):
         if not principal.has(role):
             return JSONResponse(
                 {"detail": tr(f"'{principal.subject}' needs the '{role}' role",
-                              f"'{principal.subject}'에게 '{role}' 역할이 필요합니다")},
+                              f"'{principal.subject}'에게 '{role}' 역할이 필요합니다",
+                              f"“{principal.subject}”需要“{role}”角色",
+                              f"「{principal.subject}」には「{role}」ロールが必要です")},
                 status_code=403,
             )
         request.state.principal = principal

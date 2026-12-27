@@ -65,7 +65,7 @@ docker compose up
 - Host Ollama: `LLM_MODEL=ollama_chat/llama3.1:8b LLM_MODEL_FAST=ollama_chat/llama3.1:8b LLM_API_BASE=http://host.docker.internal:11434 docker compose up`
 - Anthropic: `ANTHROPIC_API_KEY=sk-... LLM_MODEL=anthropic/claude-sonnet-5 docker compose up`
 - Postgres: `DB_URL=postgresql+psycopg://mapmo:mapmo@postgres:5432/mapmo docker compose --profile postgres up`
-- Korean by default: add `MA_PMO_LANG=ko` to the API environment
+- Another language by default: add `MA_PMO_LANG=ko` (or `zh`, `ja`) to the API environment
 - Build from this checkout instead: `docker compose -f docker-compose.yml -f docker-compose.build.yml up --build`
   (`NEXT_PUBLIC_API_BASE` sets the API URL built into the dashboard)
 

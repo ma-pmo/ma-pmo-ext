@@ -51,13 +51,14 @@ Add tests under `tests/` for new features. A new course lab goes in `ma_pmo/lear
 - Message/event schemas follow the Pydantic models in `ma_pmo/core/schemas/` (`.v1` suffix) rather than free-form dicts.
 - Code, comments and docstrings are in English.
 
-## Languages (English / Korean)
+## Languages (English, Korean, Simplified Chinese, Japanese)
 
-MA-PMO is bilingual. English is the source language; Korean must stay in sync.
+English is the source language; the others must stay in sync.
 
-- **User-facing backend text** (reports, findings, scenario titles, CLI output): wrap it as `tr("English", "한국어")` from `ma_pmo/core/i18n.py`. Do not hard-code a single language.
-- **Dashboard text**: add the key to both `en` and `ko` in `apps/web/app/lib/messages.ts` (TypeScript enforces matching keys).
-- **Docs**: English is the main document; the Korean version lives next to it as `*.ko.md` (or in a Korean section of the same file). Update both when you change one — or open the PR with the English change and ask for help with the Korean.
+- **User-facing backend text** (reports, findings, scenario titles, CLI output): wrap it as `tr("English", "한국어", "中文", "日本語")` from `ma_pmo/core/i18n.py`. Do not hard-code a single language. `tests/test_translations.py` fails when one is missing (course labs and paper experiments may stay English and Korean).
+- **Dashboard text**: add the key to `en` and `ko` in `apps/web/app/lib/messages.ts` and to `apps/web/app/lib/locales/zh.ts` and `ja.ts` (TypeScript enforces matching keys).
+- **Docs**: English is the main document; the Korean version lives next to it as `*.ko.md` (or in a Korean section of the same file). Update both when you change one — or open the PR with the English change and ask for help with the Korean. In Chinese and Japanese only the README is translated.
+- **Reviewing a translation**: Chinese and Japanese need native speakers. `python tests/test_translations.py --table review.csv` writes every server text in the four languages to one table; the dashboard texts are one file per language in `apps/web/app/lib/locales/`. If you do not speak a language, write the best text you can and say so in the PR.
 
 ## Contributor license grant
 
@@ -102,13 +103,14 @@ make web          # (프론트엔드) apps/web 의존성 설치 + 개발 서버
 
 PR 전에 `make test`, `make lint`를 통과시켜주세요. 새 기능은 `tests/`에 테스트를 함께 추가하고, 새 에이전트는 `ma_pmo/core/schemas/`에 `.v1` 스키마를 정의하며, `ma_pmo/eval/` 가설(H1~H5) 측정에 영향이 있다면 함께 언급해주세요. 새 교육 실습은 `ma_pmo/learn/labs/`에 시작 코드·정답·두 언어 안내서를 두고 채점을 `ma_pmo/learn/checks.py`에 추가하세요. `tests/test_learn.py`가 정답은 통과하고 시작 코드는 실패하는지 확인합니다. 모든 규칙의 요약은 [AGENTS.md](AGENTS.md)에 있습니다.
 
-### 언어 (영어 / 한국어)
+### 언어 (영어, 한국어, 중국어 간체, 일본어)
 
-영어가 기준 언어이고 한국어를 함께 유지합니다.
+영어가 기준 언어이고 나머지를 함께 유지합니다.
 
-- **백엔드 사용자 노출 문구**(보고서·발견사항·시나리오 제목·CLI 출력): `ma_pmo/core/i18n.py`의 `tr("English", "한국어")`로 감싸주세요.
-- **대시보드 문구**: `apps/web/app/lib/messages.ts`의 `en`, `ko` 양쪽에 키를 추가하세요(TypeScript가 키 일치를 검사합니다).
-- **문서**: 영문이 기준 문서이고 한국어는 `*.ko.md`(또는 같은 파일의 한국어 섹션)에 둡니다. 코드·주석·docstring은 영어로 작성합니다.
+- **백엔드 사용자 노출 문구**(보고서·발견사항·시나리오 제목·CLI 출력): `ma_pmo/core/i18n.py`의 `tr("English", "한국어", "中文", "日本語")`로 감싸주세요. 빠지면 `tests/test_translations.py`가 실패합니다(교육 과정 실습과 논문 실험은 영어·한국어만 있어도 됩니다).
+- **대시보드 문구**: `apps/web/app/lib/messages.ts`의 `en`, `ko`와 `apps/web/app/lib/locales/`의 `zh.ts`, `ja.ts`에 키를 추가하세요(TypeScript가 키 일치를 검사합니다).
+- **문서**: 영문이 기준 문서이고 한국어는 `*.ko.md`(또는 같은 파일의 한국어 섹션)에 둡니다. 코드·주석·docstring은 영어로 작성합니다. 중국어와 일본어는 README만 번역합니다.
+- **번역 검토**: 중국어와 일본어는 원어민의 검토가 필요합니다. `python tests/test_translations.py --table review.csv`가 서버 문구 전체를 네 언어로 나란히 담은 표를 만들고, 대시보드 문구는 `apps/web/app/lib/locales/`에 언어마다 파일 하나로 있습니다.
 
 ### PR 절차
 

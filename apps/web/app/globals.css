@@ -49,6 +49,9 @@ body {
   font: 15px/1.55 "IBM Plex Sans KR", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
+/* the same character is drawn differently in Chinese and Japanese: each needs a font of its own */
+:lang(zh) body, :lang(zh) button, :lang(zh) input { font-family: ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif; }
+:lang(ja) body, :lang(ja) button, :lang(ja) input { font-family: ui-sans-serif, system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP", sans-serif; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 h1 { font-size: 22px; margin: 0; letter-spacing: -.2px; }
@@ -74,8 +77,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
 .menu .count { background: var(--red); color: var(--bg); border-radius: 999px; font-size: 12px; font-weight: 700; padding: 0 7px; line-height: 20px; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .places { display: flex; gap: 8px; min-width: 0; }
-.places .place { max-width: 190px; min-height: 36px; padding: 4px 10px; font-size: 14px; }
-.langs { display: inline-flex; gap: 4px; }
+.places .place, .langs .place { max-width: 190px; min-height: 36px; padding: 4px 10px; font-size: 14px; }
+.langs { display: inline-flex; }
 .status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 .status i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .status.down { color: var(--red); } .status.down i { background: var(--red); }
@@ -88,6 +91,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
 .foot a { display: inline-block; padding: 3px 0; color: var(--muted); text-decoration: underline; }
 .foot .langs { display: none; }
 .foot .legal { margin: 0; word-break: keep-all; }
+@media (max-width: 1400px) { .menu a { padding: 6px 10px; } .topbar { column-gap: 16px; } }
 @media (max-width: 1100px) {
   /* the menu gets a row of its own */
   .topbar { justify-content: space-between; }
@@ -111,6 +115,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
 .good { color: var(--green); } .bad { color: var(--red); } .warn { color: var(--amber); }
 .plain { list-style: none; margin: 0; padding: 0; }
 .split { display: flex; flex-wrap: wrap; gap: 36px 52px; align-items: flex-start; font-size: 16px; word-break: keep-all; overflow-wrap: anywhere; }
+/* Korean breaks between words; Chinese and Japanese have no spaces to break at */
+:is(:lang(zh), :lang(ja)) :is(.split, .legal) { word-break: normal; line-break: strict; }
 .split .muted { font-size: 14px; }
 .split-main { flex: 999 1 480px; min-width: 0; display: grid; gap: 14px; }
 .split-main > section + section { margin-top: 20px; }
@@ -131,7 +137,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
 .owed .btn, .owed button { min-height: 40px; flex: none; }
 .more-links { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--border); }
 .more-links a { display: inline-block; padding: 6px 0; }
-.finding { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.finding { display: grid; grid-template-columns: 152px minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--border); }
 .finding > span { display: grid; gap: 2px; }
 .sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
 .side { padding: 16px 18px; border-radius: 12px; background: var(--accent-soft); }

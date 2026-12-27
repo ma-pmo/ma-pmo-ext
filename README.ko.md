@@ -8,7 +8,7 @@
 
 <p align="center"><a href="https://huggingface.co/spaces/ma-pmo/demo"><b>▶ 라이브 데모 보기</b></a> · 읽기 전용, 설치 없이</p>
 
-<p align="center"><a href="README.md">English</a> | <b>한국어</b></p>
+<p align="center"><a href="README.md">English</a> | <b>한국어</b> | <a href="README.zh.md">简体中文</a> | <a href="README.ja.md">日本語</a></p>
 
 [![CI](https://github.com/ma-pmo/ma-pmo-ext/actions/workflows/ci.yml/badge.svg)](https://github.com/ma-pmo/ma-pmo-ext/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/ma-pmo.svg)](https://pypi.org/project/ma-pmo/)
@@ -37,7 +37,7 @@
 - **거버넌스 가드레일** — 버전이 붙는 정책(off, observe, enforce) 아래 통제 지점마다 점검합니다. 넘기 전에 예외를 띄우는 허용 범위(PRINCE2 예외 관리), 기준 이상은 두 사람이 승인하는 직무 분리, 나가는 것을 제한하는 허용 목록, 입력 점검, 정지 스위치, NIST AI RMF·ISO/IEC 42001·EU AI Act와 연결한 증거 묶음이 있습니다. 평가 전에 정한 기준을 충족한 가드레일만 기본으로 적용합니다([docs/GUARDRAILS.ko.md](docs/GUARDRAILS.ko.md), [평가](docs/GUARDRAILS-EVAL.ko.md)).
 - **PMO가 보낼 수 있는 보고서** — 상태·경영진·예외·게이트·종료 보고서. 수치는 계획에서 계산하고(시간 기준 SPI, 예상 완료일, 허용 범위), 직전 보고 이후 변화를 짚으며, LLM 서술은 수치와 대조해 검사합니다. 보고서 화면, API, `ma-pmo report`로 보고 내려받습니다(HTML·Markdown·CSV·JSON, 인쇄로 PDF)([docs/REPORTS.ko.md](docs/REPORTS.ko.md)).
 - **측정 가능** — 5축 KPI(시간·자원·전달·리스크·비용), 20개 생애주기 시나리오, 논문용 Markdown을 내보내는 실험 하네스, 공개 Jira 릴리스 2,367개를 출시 2주 전 모습 그대로 재생해 기준선·누수 검사가 된 특징과 함께 재는 벤치마크([docs/BENCHMARK.ko.md](docs/BENCHMARK.ko.md))를 제공합니다.
-- **영어/한국어 지원** — 대시보드, API 응답, 보고서, LLM 출력을 영어 또는 한국어로 제공합니다(`?lang=ko`, `Accept-Language`, `MA_PMO_LANG`).
+- **네 언어 지원** — 대시보드, API 응답, 보고서, LLM 출력을 영어, 한국어, 중국어(간체), 일본어로 제공합니다(`?lang=ko`, `Accept-Language`, `MA_PMO_LANG`). 중국어와 일본어 문구는 아직 원어민 검토를 받지 않았습니다. 고칠 곳을 알려 주시면 반영합니다.
 - **플러그인 연동** — Slack·웹훅 알림, Jira Cloud·GitHub·Linear 데이터 연결, .ics 자원 캘린더, 직접 만든 연동을 꽂는 플러그인 구조를 지원합니다.
 - **우리 조직 데이터로 평가** — 데이터 입력 양식과 줄 단위 검사, 판정이 담긴 H1~H5 보고서(Markdown/HTML), 실험 뼈대 생성(`ma-pmo harness new`)을 제공합니다.
 - **MCP 서버** — `ma-pmo mcp`로 AI 어시스턴트에 도구 9개를 제공합니다. 승인은 사람만 합니다.
@@ -171,9 +171,11 @@ MA_PMO_API_KEYS=alice:approver:$(openssl rand -hex 24),ci-bot:operator:$(openssl
 
 | 위치 | 방법 |
 |---|---|
-| 대시보드 | 우측 상단 `EN \| 한국어` 토글(선택 기억) 또는 URL에 `?lang=ko` |
-| API | `?lang=ko` 쿼리 파라미터 또는 `Accept-Language: ko` 헤더 |
-| CLI·보고서·LLM 출력 기본값 | `MA_PMO_LANG=en`(기본) 또는 `ko` |
+| 대시보드 | 우측 상단 언어 메뉴(선택 기억) 또는 URL에 `?lang=ko`(`zh`, `ja`) |
+| API | `?lang=ko`(`zh`, `ja`) 쿼리 파라미터 또는 `Accept-Language` 헤더 |
+| CLI·보고서·LLM 출력 기본값 | `MA_PMO_LANG=en`(기본), `ko`, `zh`, `ja` |
+
+에이전트는 요청한 언어로 글을 쓰고, 쓴 글은 그 언어 그대로 저장됩니다. 나중에 언어를 바꿔도 앞선 기록은 번역되지 않습니다. 교육 과정 실습(`ma-pmo learn`)과 논문 실험은 영어와 한국어만 있고, 다른 두 언어에서는 영어로 나옵니다.
 
 ### 엔드투엔드 데모
 

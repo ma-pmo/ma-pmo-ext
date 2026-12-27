@@ -53,6 +53,10 @@ def _fallback_report(status: dict, scope: str) -> ReportV1:
                 f"average progress {avg}%.",
                 f"{len(projects)}개 프로젝트 중 red {len(reds)}건, amber {len(ambers)}건, "
                 f"평균 진척 {avg}%.",
+                f"{len(projects)} 个项目：red {len(reds)} 个，amber {len(ambers)} 个，平均进度 "
+                f"{avg}%。",
+                f"{len(projects)}件のプロジェクト：red {len(reds)}件、amber {len(ambers)}件、平"
+                f"均進捗{avg}%。",
             )
         ),
         project_status=[
@@ -65,6 +69,8 @@ def _fallback_report(status: dict, scope: str) -> ReportV1:
                     tr(
                         f"progress {p.get('percent_complete', 0.0)}% · due {p.get('deadline')}",
                         f"진척 {p.get('percent_complete', 0.0)}% · 마감 {p.get('deadline')}",
+                        f"进度 {p.get('percent_complete', 0.0)}% · 截止 {p.get('deadline')}",
+                        f"進捗{p.get('percent_complete', 0.0)}% · 期限 {p.get('deadline')}",
                     )
                 ),
             )
@@ -74,13 +80,17 @@ def _fallback_report(status: dict, scope: str) -> ReportV1:
             tr(
                 f"{p['project_id']} status {p.get('status')}",
                 f"{p['project_id']} 상태 {p.get('status')}",
+                f"{p['project_id']} 状态 {p.get('status')}",
+                f"{p['project_id']} 状態 {p.get('status')}",
             )
             for p in reds + ambers
         ],
         recommended_actions=(
-            [tr("Review resource reallocation for red projects", "red 프로젝트 자원 재배분 검토")]
+            [tr("Review resource reallocation for red projects", "red 프로젝트 자원 재배분 검토",
+                "评估为 red 项目重新调配资源", "redのプロジェクトへのリソース再配分を検討")]
             if reds
-            else [tr("Hold course and keep monitoring", "현 상태 유지 및 모니터링")]
+            else [tr("Hold course and keep monitoring", "현 상태 유지 및 모니터링",
+                     "维持现状并持续监控", "現状を維持し、監視を続ける")]
         ),
     )
 
@@ -99,6 +109,10 @@ def _with_upstream_risks(report: ReportV1, board: list[dict], steps: list[dict])
     added = [tr(f"{a['data']['project_id']} risk {a['data']['severity']} (A4): "
                 f"{a['data'].get('signal', '')}",
                 f"{a['data']['project_id']} 리스크 {a['data']['severity']}(A4): "
+                f"{a['data'].get('signal', '')}",
+                f"{a['data']['project_id']} 风险 {a['data']['severity']}（A4）："
+                f"{a['data'].get('signal', '')}",
+                f"{a['data']['project_id']} リスク {a['data']['severity']}（A4）："
                 f"{a['data'].get('signal', '')}").strip()
              for a in alerts if a["message_id"] in cited]
     return report.model_copy(update={"key_risks": [*report.key_risks, *added]})

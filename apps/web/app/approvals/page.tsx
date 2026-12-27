@@ -135,8 +135,8 @@ export default function Approvals() {
                             : it.review
                             ? <span className="badge amber tip" data-tip={t.rv.pendingTip}>{t.rv.pending}</span>
                             : <span className={`badge ${it.confidence < 0.6 ? "amber" : "purple"}`}>{reason(it)}</span>}
-                          {it.accountable?.length > 0 && <div className="muted">{a.accountable(it.accountable.join(", "))}</div>}
-                          {it.signoffs?.length > 0 && <div className="badge amber">{a.signedOff(it.signoffs.map((s: any) => s.who).join(", "))}</div>}
+                          {it.accountable?.length > 0 && <div className="muted">{a.accountable(it.accountable.join(t.common2.comma))}</div>}
+                          {it.signoffs?.length > 0 && <div className="badge amber">{a.signedOff(it.signoffs.map((s: any) => s.who).join(t.common2.comma))}</div>}
                           <div className="muted">{it.task_ref}</div>
                         </td>
                         <td className="num">{it.confidence}</td>

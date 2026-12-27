@@ -57,6 +57,7 @@ class KnowledgeAgent(BaseAgent[KnowledgeV1]):
                 answer=tr(
                     "No relevant lessons learned were found.",
                     "관련 과거 교훈을 찾지 못했습니다.",
+                    "未找到相关的经验教训。", "関連する教訓は見つかりませんでした。",
                 ),
                 similar_cases=[],
                 citations=[],

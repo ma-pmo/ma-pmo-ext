@@ -39,10 +39,13 @@ AUDITOR = "A8"
 class Text(BaseModel):
     en: str
     ko: str
+    zh: str | None = None
+    ja: str | None = None
 
     @property
-    def pair(self) -> tuple[str, str]:
-        return self.en, self.ko
+    def texts(self) -> tuple[str, str, str | None, str | None]:
+        """In the order `tr()` takes them."""
+        return self.en, self.ko, self.zh, self.ja
 
 
 class WorkflowStep(BaseModel):

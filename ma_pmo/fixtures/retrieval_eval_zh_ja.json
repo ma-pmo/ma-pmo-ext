@@ -1,0 +1,19 @@
+{
+  "_help": "Labeled Chinese and Japanese queries, written with the translations and kept apart from retrieval_eval.json so its published English and Korean results stay comparable. Not yet reviewed by a native speaker.",
+  "queries": [
+    {"query": "数据迁移为什么拖延了进度", "relevant": ["LL-2024-01"], "lang": "zh", "kind": "paraphrase"},
+    {"query": "如何减少写报告的时间", "relevant": ["LL-2022-09"], "lang": "zh", "kind": "paraphrase"},
+    {"query": "支付网关对接要预留多少缓冲", "relevant": ["LL-2024-02"], "lang": "zh", "kind": "paraphrase"},
+    {"query": "前端人员工作过于集中", "relevant": ["LL-2023-07"], "lang": "zh", "kind": "paraphrase"},
+    {"query": "上游任务没完成导致下游受阻", "relevant": ["LL-2023-11"], "lang": "zh", "kind": "paraphrase"},
+    {"query": "阶段门上检查回滚计划的案例", "relevant": ["LL-2022-03"], "lang": "zh", "kind": "paraphrase"},
+    {"query": "界面团队的人累垮了", "relevant": ["LL-2023-07"], "lang": "zh", "kind": "synonym"},
+    {"query": "データ移行が遅れた事例", "relevant": ["LL-2024-01"], "lang": "ja", "kind": "paraphrase"},
+    {"query": "報告書づくりの時間を減らした経験", "relevant": ["LL-2022-09"], "lang": "ja", "kind": "paraphrase"},
+    {"query": "決済連携の見積もりにどれくらい余裕を持たせるか", "relevant": ["LL-2024-02"], "lang": "ja", "kind": "paraphrase"},
+    {"query": "フロントエンドの担当者に仕事が集中した", "relevant": ["LL-2023-07"], "lang": "ja", "kind": "paraphrase"},
+    {"query": "上流の遅れで止まった作業", "relevant": ["LL-2023-11"], "lang": "ja", "kind": "paraphrase"},
+    {"query": "ゲートでロールバックを確認した前例", "relevant": ["LL-2022-03"], "lang": "ja", "kind": "paraphrase"},
+    {"query": "画面チームの疲弊", "relevant": ["LL-2023-07"], "lang": "ja", "kind": "synonym"}
+  ]
+}

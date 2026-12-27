@@ -27,7 +27,7 @@ function DecisionMore({ id }: { id: string }) {
   }, [id, lang]);
   if (err) return <p className="bad">{err}</p>;
   if (!d) return <p className="muted">{t.sc.loading}</p>;
-  const people = [...new Set((d.decision_makers ?? []).map((p: any) => t.sc.agent[p.who] ?? p.who))].join(", ");
+  const people = [...new Set((d.decision_makers ?? []).map((p: any) => t.sc.agent[p.who] ?? p.who))].join(t.common2.comma);
   return (
     <dl className="dlog">
       <dt>{w.who}</dt><dd>{people || w.auto}</dd>
@@ -54,14 +54,14 @@ export default function RecordsPage() {
   const load = async () => {
     try {
       const [decisions, reports] = await Promise.all([api.decisions({ limit: 200 }), api.reports()]);
-      const title = (d: any) => d.kind === "gate" ? `${d.subject.split("/")[0]}, ${gateName(t, d.subject.split("/")[1] ?? "")}`
-        : d.kind === "risk" ? `${d.subject.split("/")[0]}, ${t.dlog.kinds.risk}` : d.title;
+      const title = (d: any) => d.kind === "gate" ? `${d.subject.split("/")[0]}${t.common2.comma}${gateName(t, d.subject.split("/")[1] ?? "")}`
+        : d.kind === "risk" ? `${d.subject.split("/")[0]}${t.common2.comma}${t.dlog.kinds.risk}` : d.title;
       setRows([
         // a report's own decision record repeats the report: the report is the one to read
         ...decisions.filter((d: any) => d.kind !== "report").map((d: any): Row => ({ type: "decision", id: d.id, at: d.updated_at,
           title: title(d), side: d.status === "proposed" ? w.waiting : t.dlog.statuses[d.status] ?? d.status, tone: TONE[d.status] ?? "muted", same: 0 })),
         ...reports.map((r: any): Row => ({ type: "report", id: r.id, at: r.created_at, title: w.report(t.reports.kinds[r.kind] ?? r.kind),
-          side: r.projects ? `${r.projects.join(", ")}, ${r.as_of}` : r.as_of, tone: "muted", same: 0 })),
+          side: r.projects ? `${r.projects.join(t.common2.comma)}${t.common2.comma}${r.as_of}` : r.as_of, tone: "muted", same: 0 })),
       ].sort((a, b) => b.at.localeCompare(a.at)));
       setErr("");
     } catch (e) { setErr(errorText(e)); }
@@ -108,7 +108,7 @@ export default function RecordsPage() {
             <button aria-expanded={open === r.id} onClick={() => setOpen(open === r.id ? "" : r.id)}>
               <span className="muted">{w.filter[r.type]}</span>
               <span><b>{r.title}</b> <span className={`${r.tone} small`}>{r.side}</span>
-                {r.same > 0 && <span className="muted small">, {w.same(r.same)}</span>}</span>
+                {r.same > 0 && <span className="muted small">{t.common2.comma}{w.same(r.same)}</span>}</span>
               <span className="muted">{when(r.at, lang)}</span>
             </button>
             {open === r.id && (

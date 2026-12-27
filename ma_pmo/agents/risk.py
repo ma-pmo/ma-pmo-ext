@@ -100,7 +100,8 @@ class RiskAgent(BaseAgent[RiskAlertV1]):
             return {
                 "project_id": project_id,
                 "risk": None,
-                "note": tr("no significant signal", "유의 신호 없음"),
+                "note": tr("no significant signal", "유의 신호 없음",
+                           "无明显信号", "目立つ兆候なし"),
             }
         alert, _ = self._assess(sig, scope, proj)
         return {"project_id": project_id, "risk": alert.model_dump()}
@@ -155,9 +156,15 @@ class RiskAgent(BaseAgent[RiskAlertV1]):
                         f"stalled {sig.stalled_tasks}, blocked {sig.blocked_tasks}",
                         f"상태 {sig.status}, 여유 {sig.schedule_slack_days}일, "
                         f"정체 {sig.stalled_tasks}, 차단 {sig.blocked_tasks}",
+                        f"状态 {sig.status}，浮动 {sig.schedule_slack_days} 天，停滞 "
+                        f"{sig.stalled_tasks}，受阻 {sig.blocked_tasks}",
+                        f"状態 {sig.status}、余裕{sig.schedule_slack_days}日、停滞 "
+                        f"{sig.stalled_tasks}、ブロック {sig.blocked_tasks}",
                     )
                     + (tr(f", missed {sig.missed_commitments}",
-                          f", 미이행 {sig.missed_commitments}") if sig.missed_commitments else "")
+                          f", 미이행 {sig.missed_commitments}",
+                          f"，未履行 {sig.missed_commitments}",
+                          f"、未履行 {sig.missed_commitments}") if sig.missed_commitments else "")
                 ),
                 severity=baseline,
                 lead_time_days=float(sig.schedule_slack_days)
@@ -166,10 +173,14 @@ class RiskAgent(BaseAgent[RiskAlertV1]):
                 mitigation=tr(
                     "Rule-based alert: review the critical path and resource reallocation",
                     "규칙기반 경보: 임계경로 재검토 및 자원 재배분 검토",
+                    "基于规则的预警：复核关键路径和资源调配",
+                    "ルールベースの警告：クリティカルパスとリソース配分を見直す",
                 ),
                 rationale=tr(
                     "Deterministic signal analysis (rule-based baseline)",
                     "결정론적 신호 분석(규칙기반 baseline)",
+                    "确定性信号分析（基于规则的基准）",
+                    "決定論的な兆候分析（ルールベースの基準）",
                 ),
             )
         alert.project_id = sig.project_id  # guard against LLM rewriting the ID
