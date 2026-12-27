@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Run records — what ran, in which steps, how it ended, and how to continue it.
 
 Scenarios and orchestrated goals execute inside `track(...)`, and each agent inside `step(...)`.

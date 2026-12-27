@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """The sprint forecast for a project page (roadmap 13, step 3, docs/SPRINT-EVAL.md).
 
 Shown only when a model file is set (`MA_PMO_SPRINT_MODEL`) and the tracker can read sprints

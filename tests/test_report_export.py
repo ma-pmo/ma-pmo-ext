@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Roadmap 12: Word export, the report link in notifications, report quality in the evaluation."""
 from __future__ import annotations
 

@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """GET /projects, /projects/{id}, /projects/{id}/what-if — projects, milestones and the delay a
 late task would cause (core/projects.py); GET /projects/{id}/sprint: the active sprint's
 forecast (core/sprints.py)."""

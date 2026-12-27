@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
 // One decision on one panel (roadmap 14, step 3): who judged it, what it rests on and whether that
 // was found, the conflict, the alternatives with their risk, what nobody checked, who decided.

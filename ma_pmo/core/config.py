@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Global settings — loaded from .env via pydantic-settings.
 
 Paper §5 tech stack: the LLM gateway abstracts providers (LiteLLM); state is
@@ -105,6 +108,11 @@ class Settings(BaseSettings):
     oidc_scope: str = Field(default="openid email profile", alias="MA_PMO_OIDC_SCOPE")
     # a public demo: every caller can read, nobody can change anything (docs/AUTH.md)
     read_only: bool = Field(default=False, alias="MA_PMO_READ_ONLY")
+
+    # where people using this installation get its source (AGPL section 13): set it to your own
+    # repository when you run a modified version. The dashboard reads the same variable.
+    source_url: str = Field(default="https://github.com/ma-pmo/ma-pmo-ext",
+                            alias="MA_PMO_SOURCE_URL")
 
     # observability
     otel_enabled: bool = Field(default=False, alias="OTEL_ENABLED")

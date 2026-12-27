@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 // Sign-in at the organisation's identity provider when the API runs with MA_PMO_AUTH_MODE=oidc
 // (roadmap 18, docs/AUTH.md). Authorization code with PKCE from the browser: a public client, no
 // secret in the dashboard. The API publishes the issuer and client id at /auth/config; the ID

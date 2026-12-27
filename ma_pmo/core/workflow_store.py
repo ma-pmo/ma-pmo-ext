@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Workflow versions: one validator, immutable drafts, and published versions per workspace.
 
 The workflows that ship with MA-PMO, and those in `MA_PMO_WORKFLOWS_DIR`, are the base. A

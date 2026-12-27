@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
 // RAID log (UI/UX phase 3): risks, assumptions, issues and dependencies, found by the agents or
 // written by people, each with an owner and actions. An action is a commitment: it shows in the

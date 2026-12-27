@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Resource allocation — the deterministic core of A3.
 
 Skill-matching greedy allocation: fills each project's remaining effort week by week

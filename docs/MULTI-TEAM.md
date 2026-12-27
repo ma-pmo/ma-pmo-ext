@@ -132,7 +132,7 @@ neither this page nor that one is legal advice.
 | How you run it | Usually |
 |---|---|
 | for your own organisation's teams, unmodified | AGPL, free |
-| for your own organisation's teams, modified | AGPL, free; the people using your modified version over the network must be able to get its source |
+| for your own organisation's teams, modified | AGPL, free; the people using your modified version over the network must be able to get its source (set `MA_PMO_SOURCE_URL` so the dashboard and the API docs link to it) |
 | for outside clients, with your changes, connectors or integrations kept private | commercial license |
 | as a hosted service or inside a closed product | commercial license |
 | when you need warranties, indemnification or support by contract | commercial license |

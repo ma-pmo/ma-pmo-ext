@@ -314,6 +314,8 @@ MA-PMO is **dual-licensed**:
 
 Under the AGPL you may use, modify and redistribute MA-PMO freely — **including commercially** — as long as you release the complete corresponding source of your modified version under the AGPL, *including* when users interact with it over a network (AGPL §13). If that does not work for your business, a commercial license removes those obligations and can include support, warranty and custom terms.
 
+From 1.0.1, [additional terms](https://github.com/ma-pmo/ma-pmo-ext/blob/main/ADDITIONAL_TERMS.md) under AGPL section 7 apply: keep the copyright notices and the author attribution (also the one the dashboard shows), mark modified versions as changed, and do not present MA-PMO as your own work.
+
 Copyright © 2026 myeongjin.ji. See [NOTICE](https://github.com/ma-pmo/ma-pmo-ext/blob/main/NOTICE).
 
 > This section is a plain-language summary, not legal advice. The [LICENSE](https://github.com/ma-pmo/ma-pmo-ext/blob/main/LICENSE) text governs.
@@ -339,4 +341,15 @@ The review of agent decisions follows *ArcticSwarm: Deferring Early Consensus in
 
 ## Citation
 
-If you use MA-PMO in research, please cite it using [CITATION.cff](https://github.com/ma-pmo/ma-pmo-ext/blob/main/CITATION.cff) (GitHub's "Cite this repository" button).
+If you use MA-PMO in research, please cite it using [CITATION.cff](https://github.com/ma-pmo/ma-pmo-ext/blob/main/CITATION.cff) (GitHub's "Cite this repository" button), with the version you used:
+
+```bibtex
+@software{ma_pmo,
+  author  = {Ji, Myeongjin},
+  title   = {{MA-PMO: Multi-Agent Project Management Office}},
+  year    = {2026},
+  version = {1.0.0},
+  url     = {https://github.com/ma-pmo/ma-pmo-ext},
+  license = {AGPL-3.0-or-later}
+}
+```

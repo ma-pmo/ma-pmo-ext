@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 // Capture README screenshots and demo-GIF frames from a locally running dashboard.
 //
 // Prerequisites: API and dashboard running with demo data (`make db-init`, then

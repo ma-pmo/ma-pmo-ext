@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 /** @type {import('next').NextConfig} */
 // MA_PMO_STATIC_EXPORT=1 builds plain HTML/JS files (out/) with no Next server, for the public
 // demo (deploy/demo): nothing of Next runs on the internet there. Otherwise a standalone server

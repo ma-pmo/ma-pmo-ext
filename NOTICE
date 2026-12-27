@@ -15,12 +15,19 @@ You should have received a copy of the GNU Affero General Public License
 along with this program (see the LICENSE file). If not, see
 <https://www.gnu.org/licenses/>.
 
+Additional terms under section 7 of the GNU Affero General Public License
+apply: keep the notices and the author attribution, do not misrepresent the
+origin, and no publicity or trademark rights. See ADDITIONAL_TERMS.md.
+
 Commercial licenses that do not carry the AGPL obligations are available
 from the copyright holder. See COMMERCIAL_LICENSE.md or contact
 mjinttt@gmail.com.
 
 "MA-PMO" and the MA-PMO logo are trademarks of myeongjin.ji.
 See TRADEMARKS.md for the trademark policy.
+
+If you use MA-PMO in research, please cite it (a request, not a condition of
+the license). See CITATION.cff.
 
 Source: https://github.com/ma-pmo/ma-pmo-ext
 

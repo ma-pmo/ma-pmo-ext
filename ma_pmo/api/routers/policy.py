@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Policy and the guardrail log (roadmap 10). Changing the policy needs `admin`.
 
 GET /policy              : the policy in force, every guardrail with its point, mode and params

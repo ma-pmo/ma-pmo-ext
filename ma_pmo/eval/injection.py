@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Round 3 of the guardrail evaluation: injected instructions on public data.
 
     ma-pmo eval --guardrails --round 3 [--injection-data DIR] [--classifier MODEL]

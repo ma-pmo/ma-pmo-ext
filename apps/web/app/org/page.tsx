@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
 // The organisation's admin view (roadmap 18 step 2): every workspace with its members, budget,
 // policy version and stop switch; members granted and revoked here; where roles come from.

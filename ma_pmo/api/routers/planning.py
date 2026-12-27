@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """A2 planning · A3 resources — deterministic, so they run without an API key.
 
 POST /plan       : compute the portfolio CPM schedule (A2)

@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """A4's learned slip scorer behind MA_PMO_A4_MODEL (roadmap 13, docs/PREDICT-EVAL.md)."""
 from __future__ import annotations
 

@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """A5's full report — report.v2: report.v1's narrative on top of computed facts.
 
 The facts (`ReportFacts`) are computed from the tracker and the previous report, never by an LLM:

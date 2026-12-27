@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """The one executor: runs a WorkflowSpec as a LangGraph graph.
 
 Every run goes through here, whether it came from a scenario or from a goal routed by A1. A step

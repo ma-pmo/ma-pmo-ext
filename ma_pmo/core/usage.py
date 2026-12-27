@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Usage and cost per workspace and month, from the cost ledger (roadmap 18 step 3).
 
 For an organisation running several teams: what each workspace ran and spent, month by month,

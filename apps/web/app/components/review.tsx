@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
 // Why the commit gate held a decision: the challenges with their evidence, the alternatives
 // offered, and what nobody could check (GET /approvals → item.review). See docs/REVIEW.md.

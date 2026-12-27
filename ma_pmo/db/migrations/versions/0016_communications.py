@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Communication log: every notification attempt, sent, failed or skipped (ISO 21502 7.13).
 
 Revision ID: 0016_communications

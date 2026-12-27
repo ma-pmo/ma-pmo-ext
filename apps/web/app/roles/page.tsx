@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
 // The role map (roadmap 9): who is Responsible, Accountable, Consulted and Informed for each kind
 // of decision, in one project or all of them. GET/POST/DELETE /roles (changes need admin).

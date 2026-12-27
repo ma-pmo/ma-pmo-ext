@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """LangGraph checkpointer factory — state resume and audit.
 
 Follows `DB_URL`: with Postgres, checkpoints live in the same database, so they survive a

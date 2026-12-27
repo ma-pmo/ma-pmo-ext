@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """The communication log: what was told to whom, and whether it got there (roadmap 8, step 3).
 
 `integrations/dispatch.py` writes a row per notification attempt, skips included. This module

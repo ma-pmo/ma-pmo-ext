@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Replay evaluator: would a workflow step do as well on the fast model, and save money?
 
 `replay()` runs the workflow as it is in use and again with one step on the fast tier, each

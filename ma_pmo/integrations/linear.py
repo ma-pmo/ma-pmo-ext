@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Linear tracker — each team in `LINEAR_TEAM_KEYS` becomes one MA-PMO project.
 
 Issues become tasks. Mapping, on top of `mapping.build_project`:

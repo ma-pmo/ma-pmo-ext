@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
 // The policy (roadmap 10): the stop switch, each guardrail's mode, the workspace tolerances,
 // the version history, and the evidence pack. GET/PUT /policy, /tolerances, /stop; GET /evidence.

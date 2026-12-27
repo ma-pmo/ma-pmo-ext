@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """`ma-pmo benchmark calibrate DIR --out FILE`: fit A4's confidence table on the benchmark.
 
 For each kind of evidence A4 computes per task (`agents/risk_calibration.py`), the share of

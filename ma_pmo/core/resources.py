@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Resource load by week, for the heatmap (UI/UX phase 4).
 
 `load(scope)`: every person in the resource table, week by week over A3's planning horizon

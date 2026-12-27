@@ -1,8 +1,11 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
 // Admin app shell: grouped sidebar navigation, top bar with API status and language switch.
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactElement, type ReactNode } from "react";
-import { api, apiBase } from "../lib/api";
+import { api, apiBase, sourceUrl } from "../lib/api";
 import { authConfig, forget, idToken, refresh, signIn, signedIn, signOut, type AuthConfig } from "../lib/oidc";
 import { useI18n } from "../lib/i18n";
 import { usePlace } from "../lib/place";
@@ -54,6 +57,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const place = usePlace();
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const [source, setSource] = useState("https://github.com/ma-pmo/ma-pmo-ext");
+  useEffect(() => setSource(sourceUrl()), []);
   const [apiUp, setApiUp] = useState<boolean | null>(null);
   const [pending, setPending] = useState(0);
   const [stopped, setStopped] = useState(false);
@@ -151,6 +156,13 @@ export function Shell({ children }: { children: ReactNode }) {
           <a href="https://github.com/ma-pmo/ma-pmo-ext" target="_blank" rel="noreferrer">{t.shell.github}</a>
           {" · "}
           <a href="https://pypi.org/project/ma-pmo/" target="_blank" rel="noreferrer">PyPI</a>
+          {/* Appropriate Legal Notices: keep them (ADDITIONAL_TERMS.md, term 1) */}
+          <p className="legal">
+            Based on MA-PMO, Copyright © 2026 myeongjin.ji. {t.shell.noWarranty}{" "}
+            <a href="https://github.com/ma-pmo/ma-pmo-ext/blob/main/ADDITIONAL_TERMS.md" target="_blank" rel="noreferrer">AGPL-3.0-or-later</a>
+            {" · "}
+            <a href={source} target="_blank" rel="noreferrer">{t.shell.source}</a>
+          </p>
         </div>
       </aside>
 

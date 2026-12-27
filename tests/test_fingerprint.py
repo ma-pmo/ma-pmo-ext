@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Roadmap 15, step 2: input and output fingerprints of a run (docs/CONSISTENCY-EVAL.md)."""
 from __future__ import annotations
 

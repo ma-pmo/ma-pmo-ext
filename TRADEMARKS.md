@@ -2,7 +2,7 @@
 
 **English | [한국어](#상표-정책-한국어)**
 
-"**MA-PMO**" and the MA-PMO logo (the "Marks") are trademarks of **myeongjin.ji**. The software is open source under the [AGPL-3.0-or-later](LICENSE), but **the license covers the code, not the Marks**. AGPL-3.0 §7(e) explicitly allows a project to decline to grant trademark rights, and this policy does that.
+"**MA-PMO**" and the MA-PMO logo (the "Marks") are trademarks of **myeongjin.ji**. The software is open source under the [AGPL-3.0-or-later](LICENSE), but **the license covers the code, not the Marks**. AGPL-3.0 §7(e) explicitly allows a project to decline to grant trademark rights, and [ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md) does that; this policy explains it.
 
 The goal is simple: users should always be able to tell whether they are getting the official MA-PMO from this project.
 
@@ -35,7 +35,7 @@ Permission requests and questions: **[mjinttt@gmail.com](mailto:mjinttt@gmail.co
 
 ## 상표 정책 (한국어)
 
-"**MA-PMO**" 명칭과 로고(이하 "상표")는 **myeongjin.ji**의 상표입니다. 소프트웨어는 [AGPL-3.0-or-later](LICENSE)로 공개되지만, **라이선스는 코드에 적용되며 상표 사용권은 포함하지 않습니다.** (AGPL-3.0 제7조(e)는 상표권 부여를 거절할 수 있도록 허용합니다.)
+"**MA-PMO**" 명칭과 로고(이하 "상표")는 **myeongjin.ji**의 상표입니다. 소프트웨어는 [AGPL-3.0-or-later](LICENSE)로 공개되지만, **라이선스는 코드에 적용되며 상표 사용권은 포함하지 않습니다.** (AGPL-3.0 제7조(e)는 상표권 부여를 거절할 수 있도록 허용하며, [ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md)가 이를 정합니다.)
 
 목적은 하나입니다. 사용자가 이 프로젝트의 공식 MA-PMO인지 아닌지 항상 구분할 수 있어야 합니다.
 

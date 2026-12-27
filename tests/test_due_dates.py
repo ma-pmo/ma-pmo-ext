@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Roadmap 9, step 2: missed commitments become violated and escalate along a fixed chain."""
 from __future__ import annotations
 

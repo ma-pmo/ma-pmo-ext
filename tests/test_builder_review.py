@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Builder review: A6 checks its gate decisions, and A5 its report, against what A3 and A4 posted.
 
 The variants are the conflicts of the 0.6.0 spike (tests/spike.py): the real A3, A4, A6 and A5

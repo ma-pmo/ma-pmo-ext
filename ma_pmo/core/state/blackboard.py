@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Blackboard — the shared portfolio state that supervisor and workers go through.
 
 Agents collaborate through this state store rather than talking directly (loose coupling,

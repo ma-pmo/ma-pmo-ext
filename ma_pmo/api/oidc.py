@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Built-in OIDC sign-in (`MA_PMO_AUTH_MODE=oidc`, roadmap 18 step 1, docs/AUTH.md).
 
 The dashboard signs people in at the organisation's identity provider (authorization code with

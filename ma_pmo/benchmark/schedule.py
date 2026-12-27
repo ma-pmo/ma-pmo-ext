@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """`ma-pmo benchmark schedule DIR`: the probabilistic burn-up of each release (not adopted).
 
 Roadmap 16, step 1, docs/SCHEDULE-EVAL.md (model, method and criteria fixed before the first

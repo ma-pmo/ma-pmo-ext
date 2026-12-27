@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 // A4's chance that the work behind a risk slips, its measured 95% interval and the reasons
 // (roadmap 13, step 2). The table scorer gives the kinds of tasks the alert rests on; the
 // learned model gives the three features that moved its score most (docs/PREDICT-EVAL.md).

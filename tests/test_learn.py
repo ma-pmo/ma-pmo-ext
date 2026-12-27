@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Course labs: every reference solution passes its checks and every untouched starter fails.
 
 Labs without a database are checked in-process. Labs that run agents (3, 5) are checked through

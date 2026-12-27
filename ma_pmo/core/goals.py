@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Goals: A1 turns a goal into a workflow, the executor runs it, A1 synthesizes the outputs.
 
 A1 -> delegated workers (in parallel) -> A1. The routing decision becomes an ordinary

@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """RAID items: risks, assumptions, issues and dependencies people track (UI/UX phase 3).
 
 Revision ID: 0022_raid_items

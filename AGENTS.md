@@ -79,4 +79,6 @@ tests must not depend on network access or an LLM.
 - Commit secrets, `.env`, local databases (`*.db`, `.ma-pmo-eval.db*`, `.ma-pmo-learn.db*`) or
   build caches.
 - Add personal or company-specific data to fixtures, docs or screenshots.
-- Change the dual-license terms (AGPL-3.0-or-later + commercial) or the trademark policy.
+- Change the dual-license terms (AGPL-3.0-or-later + commercial), `ADDITIONAL_TERMS.md` or the
+  trademark policy, or remove license headers. New source files start with the header:
+  `python tests/test_license_headers.py --write` adds it.

@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Evaluation report template — turn H1–H5 results into a paper/executive-ready report.
 
     ma-pmo template report --format md|html [--data ./my-org] [--out report.html]

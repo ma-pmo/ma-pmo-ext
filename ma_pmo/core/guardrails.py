@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Guardrails: one engine and one record for every check at a control point (roadmap 10).
 
 A guardrail is a check at a control point (`input`, `retrieval`, `execution`, `output`,

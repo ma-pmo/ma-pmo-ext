@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Governance gate evaluation — the deterministic core of A6.
 
 Checks project facts (schedule, WBS, dependencies, SPI, progress) against gate criteria.

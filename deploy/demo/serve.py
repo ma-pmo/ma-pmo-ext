@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Public demo server: the dashboard's static files and the API on one port, with no Node.
 
 The dashboard is a static export (`MA_PMO_STATIC_EXPORT=1 next build`), so no Next.js server

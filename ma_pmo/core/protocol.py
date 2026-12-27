@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Message bus · routing · append-only log — paper §4.
 
 Every §4 message is stored in an immutable log (agent_message table) for auditability and

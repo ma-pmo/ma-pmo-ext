@@ -14,6 +14,8 @@ services:
       LLM_MODEL_FAST: ${LLM_MODEL_FAST:-}
       LLM_API_BASE: ${LLM_API_BASE:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # where users get the source of this installation; set it when you run a modified version
+      MA_PMO_SOURCE_URL: ${MA_PMO_SOURCE_URL:-https://github.com/ma-pmo/ma-pmo-ext}
       # default SQLite (volume). For Postgres: DB_URL=postgresql+psycopg://mapmo:mapmo@postgres:5432/mapmo
       DB_URL: ${DB_URL:-sqlite:////app/data/ma_pmo.db}
       CHECKPOINT_DB: /app/data/ma_pmo_checkpoints.sqlite
@@ -27,6 +29,7 @@ services:
     environment:
       # API URL the browser uses, read when the container starts
       MA_PMO_API_BASE: ${MA_PMO_API_BASE:-http://localhost:8000}
+      MA_PMO_SOURCE_URL: ${MA_PMO_SOURCE_URL:-https://github.com/ma-pmo/ma-pmo-ext}
     ports:
       - "3000:3000"
     depends_on:

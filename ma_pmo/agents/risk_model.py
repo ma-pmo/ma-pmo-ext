@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """A4's learned slip scorer, off by default (roadmap 13, docs/PREDICT-EVAL.md).
 
 `MA_PMO_A4_MODEL` points at a model file written by `ma-pmo benchmark fit-a4`: a random forest

@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """A8 Auditor — the dedicated reviewer: checks other agents' decisions against the board.
 
 A8 has no task of its own and decides nothing. Placed after the decisions of a run (a workflow

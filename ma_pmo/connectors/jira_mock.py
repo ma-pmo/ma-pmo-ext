@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Mock issue tracker — collects portfolio status from the DB (loaded fixtures).
 
 Replace with a real Jira/Redmine REST connector, keeping the get_portfolio_status signature.

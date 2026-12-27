@@ -7,7 +7,9 @@ abstract: >-
   five efficiency axes (time, resource, delivery, risk, cost).
 type: software
 authors:
-  - name: "myeongjin.ji"
+  - family-names: "Ji"
+    given-names: "Myeongjin"
+    alias: "myeongjin.ji"
     email: mjinttt@gmail.com
 version: 1.0.0
 date-released: 2026-12-16

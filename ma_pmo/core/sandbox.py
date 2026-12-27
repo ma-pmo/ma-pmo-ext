@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """A throwaway workspace on the demo data, for dry runs and replays.
 
 Inside `sandbox()`, work happens in a workspace created for it and loaded with the sample

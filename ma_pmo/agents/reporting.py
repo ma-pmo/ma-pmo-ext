@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """A5 Reporting agent — stakeholder communication (§3.2). [operational]
 
 Flow: collect issue-tracker status -> compute the report's facts (KPIs, change since the last

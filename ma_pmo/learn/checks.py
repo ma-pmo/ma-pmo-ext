@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Automatic checks for the labs.
 
 Each `check_labN(workdir)` returns one `Result` per requirement. A check never raises: an

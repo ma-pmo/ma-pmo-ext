@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """The 0.6.0 spike as test data: the demo portfolio plus one project PROJ-X in conflict, or not.
 
 PROJ-X starts as PROJ-22 (green, SPI 0.85, slack 7 days, staffed) and each variant changes it so

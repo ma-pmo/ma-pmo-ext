@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
 // The workflow editor: a form over the spec (add, remove, reorder steps; set what each waits for
 // and its parameters), not a free canvas. Every change is checked by the server's validator, the

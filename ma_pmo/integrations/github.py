@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """GitHub tracker — each repository in `GITHUB_REPOS` becomes one MA-PMO project.
 
 Issues become tasks (pull requests are skipped). Mapping, on top of `mapping.build_project`:

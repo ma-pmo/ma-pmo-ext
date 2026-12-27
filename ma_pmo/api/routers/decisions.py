@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Decision log and communication log (roadmap 8): every recorded decision, newest first, one
 by id with whom it was told and its assessment panel (roadmap 14), and every notification
 attempt."""

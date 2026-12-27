@@ -316,6 +316,8 @@ MA-PMO는 **듀얼 라이선스**로 배포됩니다.
 
 AGPL 하에서는 **상업적 목적을 포함해** 자유롭게 사용·수정·재배포할 수 있습니다. 단, 수정본을 배포하거나 **네트워크를 통해 사용자에게 서비스하는 경우(AGPL 제13조)에도** 해당 수정본의 전체 소스코드를 AGPL로 공개해야 합니다. 이 조건이 사업상 어렵다면 상업용 라이선스로 해당 의무 없이 사용할 수 있으며, 기술지원·보증·맞춤 조건을 포함할 수 있습니다.
 
+1.0.1부터는 AGPL 제7조에 따른 [추가 조항](ADDITIONAL_TERMS.md)이 적용됩니다. 저작권 고지와 저작자 표시(대시보드에 보이는 것 포함)를 지우지 않고, 수정한 버전은 수정했다고 표시하며, MA-PMO를 자신의 저작물로 내세우지 않아야 합니다.
+
 Copyright © 2026 myeongjin.ji. [NOTICE](NOTICE) 참고.
 
 > 이 섹션은 이해를 돕기 위한 요약이며 법률 자문이 아닙니다. 실제 조건은 [LICENSE](LICENSE) 원문을 따릅니다.
@@ -341,4 +343,15 @@ Copyright © 2026 myeongjin.ji. [NOTICE](NOTICE) 참고.
 
 ## 인용
 
-연구에 MA-PMO를 사용하셨다면 [CITATION.cff](CITATION.cff)(GitHub의 "Cite this repository" 버튼)로 인용해주세요.
+연구에 MA-PMO를 사용하셨다면 [CITATION.cff](CITATION.cff)(GitHub의 "Cite this repository" 버튼)로, 사용한 버전과 함께 인용해주세요.
+
+```bibtex
+@software{ma_pmo,
+  author  = {Ji, Myeongjin},
+  title   = {{MA-PMO: Multi-Agent Project Management Office}},
+  year    = {2026},
+  version = {1.0.0},
+  url     = {https://github.com/ma-pmo/ma-pmo-ext},
+  license = {AGPL-3.0-or-later}
+}
+```

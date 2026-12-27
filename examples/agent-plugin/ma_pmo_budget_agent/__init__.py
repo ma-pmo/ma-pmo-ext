@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Example agent plugin: what the remaining work of each project will cost.
 
 Uses only `ma_pmo.sdk`. A project over the limit goes to a person, like any high-risk decision.

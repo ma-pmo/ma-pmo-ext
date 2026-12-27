@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """The evidence pack: what governed the agents in a period, and what happened (roadmap 10).
 
 For one workspace and period it collects the policy versions, the guardrail results (counted,

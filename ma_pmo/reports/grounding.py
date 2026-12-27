@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Does the LLM's narrative say what the facts say? Checks every number, date and project id.
 
 The summary, key risks and actions an LLM wrote are scanned for:

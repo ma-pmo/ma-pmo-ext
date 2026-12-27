@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Report kinds: what a PMO sends to whom.
 
 A workflow picks the kind on its A5 step (`"params": {"kind": "exception"}`); `audience` and

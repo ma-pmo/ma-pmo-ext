@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Lab 4 reference solution: a tracker that reads portfolio data from CSV files.
 
 It reads the same portfolio.csv / projects.csv / tasks.csv layout as the evaluation data

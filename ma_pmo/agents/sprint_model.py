@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Sprint delivery forecast from a learned model (roadmap 13, step 3, docs/SPRINT-EVAL.md).
 
 `MA_PMO_SPRINT_MODEL` points at a file written by `ma-pmo benchmark fit-sprint`: a random forest

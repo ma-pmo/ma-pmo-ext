@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Sprints of the Public Jira Dataset, as a tracker showed them on a day T (roadmap 13, step 3).
 
     ma-pmo benchmark prepare-sprints DUMP --out sprint-data

@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
 // Model recommendations: replay a step on the fast model, compare cost and quality with 95%
 // intervals, and let an approver turn a recommended change into a draft. Nothing changes by itself.

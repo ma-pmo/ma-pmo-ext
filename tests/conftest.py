@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Test isolation — temporary SQLite DB + fixture load.
 
 The db module must be imported only after DB_URL/CHECKPOINT point to temporary paths, so

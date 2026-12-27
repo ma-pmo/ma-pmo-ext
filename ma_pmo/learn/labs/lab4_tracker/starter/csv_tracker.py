@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Lab 4: a tracker that reads portfolio data from CSV files.
 
 Fill in every TODO, then run `ma-pmo learn check 4`. The lab guide is README.md.

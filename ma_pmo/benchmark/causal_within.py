@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """`ma-pmo benchmark causal-within DIR`: the treatments' effects compared within a release.
 
 Roadmap 17, docs/CAUSAL-WITHIN-EVAL.md (design and criteria fixed before any estimate). A linear

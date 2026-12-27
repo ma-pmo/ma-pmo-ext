@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """A4 risk signal analyzer — deterministic (rule-based).
 
 Computes risk signals observable in issue-tracker status. It needs no LLM, so it also

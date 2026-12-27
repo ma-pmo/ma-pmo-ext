@@ -1,3 +1,6 @@
+// Copyright (C) 2026 myeongjin.ji
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 // Earned value in hours (roadmap 13, step 4; agents/evm.py, cost): CPI, EAC, VAC and TCPI from
 // the hours logged in the tracker. Not computed, with the reason, when started tasks have no
 // logged hours.

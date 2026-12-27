@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Evaluation data template — run H1–H5 on your organization's own data.
 
     ma-pmo template data ./my-org        # write fill-in CSV/JSON files (with example rows)

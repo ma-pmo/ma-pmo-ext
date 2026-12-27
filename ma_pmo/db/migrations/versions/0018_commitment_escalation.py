@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """When a commitment was violated and how far its escalation chain has gone (roadmap 9, step 2).
 
 Revision ID: 0018_commitment_escalation

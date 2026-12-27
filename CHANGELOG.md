@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- **Additional terms under AGPL section 7** ([ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md)): keep the copyright notices and the author attribution, mark modified versions as changed and do not misrepresent the origin, no use of the author's name for publicity, no trademark rights. The license stays AGPL-3.0-or-later or commercial. Versions up to 1.0.0 keep the terms they were published with.
+- **License header in every source file**, checked by `tests/test_license_headers.py`.
+- **Legal notice in the dashboard and the API docs**, with a link to the source. `MA_PMO_SOURCE_URL` points it to your own repository when you run a modified version (AGPL section 13).
+- **Citation**: a BibTeX entry in the README and Zenodo metadata (`.zenodo.json`), so releases can be archived with a DOI.
+
+### Changed
+- The package and the API image now carry LICENSE, NOTICE and the additional terms, and the package metadata uses an SPDX license expression.
+
 ## [1.0.0] - 2026-12-16
 
 MA-PMO 1.0: a verified decision layer on top of Jira, Linear and GitHub, self-hosted (PyPI, Docker images, Kubernetes manifests) under the AGPL or a commercial license. The code is 1.0.0rc2's. From this release the REST API, commands, configuration, plugin SDK, MCP tools and database upgrades are kept stable within 1.x ([docs/STABILITY.md](docs/STABILITY.md)); running it for several teams is described in [docs/MULTI-TEAM.md](docs/MULTI-TEAM.md). Changes since 0.15.0 are listed under 1.0.0rc1 and 1.0.0rc2 below.
@@ -373,6 +382,12 @@ First public release.
 ## 변경 내역 (한국어)
 
 ### [Unreleased]
+
+- 추가: **AGPL 제7조 추가 조항**([ADDITIONAL_TERMS.md](ADDITIONAL_TERMS.md)). 저작권 고지와 저작자 표시를 보존하고, 수정한 버전은 수정했다고 표시하며 출처를 속이지 않아야 합니다. 저작자 이름을 홍보에 쓸 수 없고 상표권은 주지 않습니다. 라이선스는 그대로 AGPL-3.0-or-later 또는 상용입니다. 1.0.0까지의 버전에는 공개 당시의 조건이 적용됩니다.
+- 추가: **모든 소스 파일의 라이선스 머리말**. `tests/test_license_headers.py`가 확인합니다.
+- 추가: **대시보드와 API 문서의 법적 고지**와 소스 코드 링크. 수정한 버전을 운영하면 `MA_PMO_SOURCE_URL`로 자신의 저장소를 가리키게 합니다(AGPL 제13조).
+- 추가: **인용**. README에 BibTeX를, 저장소에 Zenodo 메타데이터(`.zenodo.json`)를 넣어 릴리스를 DOI와 함께 보관할 수 있습니다.
+- 변경: 패키지와 API 이미지에 LICENSE, NOTICE, 추가 조항이 들어가고, 패키지 메타데이터는 SPDX 라이선스 표기를 씁니다.
 
 ### [1.0.0] - 2026-12-16
 

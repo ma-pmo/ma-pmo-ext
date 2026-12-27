@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """A4's assessment on each risk: probability, interval and reasons (roadmap 13, step 2).
 
 Revision ID: 0023_risk_assessment

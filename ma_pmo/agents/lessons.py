@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Lessons learned on the board: what A7 found, as evidence another agent can cite.
 
 A7 posts knowledge.v1 answers with citations. A step that the workflow lets read them (`reads`)

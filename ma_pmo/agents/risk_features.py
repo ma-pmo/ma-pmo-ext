@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Per-task features for A4's learned slip scorer, from the project a tracker returns.
 
 Roadmap 13 (docs/PREDICT-EVAL.md). The benchmark (`benchmark/predict.py`) and A4 call the same

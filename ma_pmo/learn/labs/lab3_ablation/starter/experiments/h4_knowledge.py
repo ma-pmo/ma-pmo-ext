@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Lab 3: does the knowledge agent (A7) add evidence? (H4)
 
 Fill in the TODOs, then run `ma-pmo learn check 3`. The lab guide is README.md.

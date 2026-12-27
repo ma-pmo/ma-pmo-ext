@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Hours logged on each task, for CPI and EAC (roadmap 13, step 4).
 
 Revision ID: 0024_task_actual_hours

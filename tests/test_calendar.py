@@ -1,3 +1,6 @@
+# Copyright (C) 2026 myeongjin.ji
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 """Resource calendars: .ics parsing, busy-hour rules, and A3 allocating around busy weeks."""
 from __future__ import annotations
 
