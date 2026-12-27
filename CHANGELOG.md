@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-28
+
+A new dashboard, and two more languages. Five screens replace 18 menu entries, requests about the same problem become one decision, and the dashboard, API responses, reports and CLI also come in Simplified Chinese and Japanese. The REST API, commands and configuration of 1.0 keep working; this version adds to them and needs no database change.
+
 ### Added
 - **DOI** [10.5281/zenodo.25689774](https://doi.org/10.5281/zenodo.25689774) in the README, CITATION.cff and the package links. Releases from 1.0.1 are archived on Zenodo.
 - **Today** ([docs/OVERVIEW.md](docs/OVERVIEW.md)): approval requests about the same problem are shown as one decision per project, with what the agents found, where they disagree and one place to answer. `GET /cases` returns the same.
@@ -376,7 +380,8 @@ First public release.
 ### Fixed
 - Progress bars on the dashboard did not render their fill.
 
-[Unreleased]: https://github.com/ma-pmo/ma-pmo-ext/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/ma-pmo/ma-pmo-ext/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/ma-pmo/ma-pmo-ext/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ma-pmo/ma-pmo-ext/compare/v0.15.0...v1.0.0
 [1.0.0rc2]: https://github.com/ma-pmo/ma-pmo-ext/compare/v1.0.0rc1...v1.0.0rc2
@@ -404,6 +409,10 @@ First public release.
 ## 변경 내역 (한국어)
 
 ### [Unreleased]
+
+### [1.1.0] - 2026-12-28
+
+대시보드를 새로 만들고 언어 두 개를 더한 릴리스입니다. 메뉴 18개가 화면 5개로 줄었고, 같은 문제에 대한 요청은 결정 하나로 묶이며, 중국어 간체와 일본어로도 쓸 수 있습니다. 1.0의 REST API, 명령, 설정은 그대로 동작합니다. 이번 버전은 기능을 더하기만 하고 데이터베이스는 바뀌지 않습니다.
 
 - 추가: README, CITATION.cff, 패키지 링크에 **DOI** [10.5281/zenodo.25689774](https://doi.org/10.5281/zenodo.25689774)를 넣었습니다. 1.0.1부터 릴리스가 Zenodo에 보관됩니다.
 - 추가: **오늘 화면**([docs/OVERVIEW.ko.md](docs/OVERVIEW.ko.md)). 같은 문제에 대한 승인 요청을 프로젝트마다 결정 하나로 묶고, 에이전트가 확인한 것, 의견이 갈린 곳, 답하는 곳을 한 화면에 둡니다. `GET /cases`로도 받을 수 있습니다.
