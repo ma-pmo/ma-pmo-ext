@@ -169,7 +169,7 @@ ma-pmo retention apply --all --yes    # deletes, e.g. from a nightly cron job
 
 `GET /workspaces` lists the workspaces the caller can enter, with their roles in each; it needs
 credentials but no `X-Workspace`. `GET /portfolios` lists the portfolios of the request's
-workspace. The dashboard uses both for its workspace and portfolio switcher in the sidebar, and
+workspace. The dashboard uses both for its workspace and portfolio switcher in the header, and
 sends the chosen workspace as `X-Workspace`.
 
 ## OIDC sign-in

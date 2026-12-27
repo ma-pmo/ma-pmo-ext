@@ -7,6 +7,7 @@ import { api, errorText } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { clock } from "../lib/time";
 import { Card, PageHeader, ErrorCard } from "../components/shell";
+import { agentName } from "../lib/case";
 
 const PHASE_META: Record<string, { num: string; icon: string; color: string }> = {
   plan: { num: "①", icon: "🧭", color: "var(--accent)" },
@@ -77,8 +78,8 @@ export default function Scenarios() {
               <h2>{s.title}</h2>
               <div className="muted" style={{ flex: 1 }}>{s.description}</div>
               <div className="row" style={{ justifyContent: "space-between" }}>
-                <div className="row">{s.agents.map((a: string, i: number) => <span key={i} className="badge accent">{a}</span>)}</div>
-                <button className="sm" onClick={() => run(s.id)} disabled={running && selected === s.id}>
+                <span className="muted small" style={{ flex: "1 1 90px", minWidth: 0 }}>{s.agents.map((a: string) => agentName(t, a).replace(/ (에이전트|agent)$/i, "")).join(" · ")}</span>
+                <button className="ghost" onClick={() => run(s.id)} disabled={running && selected === s.id}>
                   {running && selected === s.id ? t.common.running : c.runScenario}
                 </button>
               </div>

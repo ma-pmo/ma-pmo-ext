@@ -278,6 +278,10 @@
    "body_required": [],
    "required": []
   },
+  "GET /cases": {
+   "body_required": [],
+   "required": []
+  },
   "GET /commitments": {
    "body_required": [],
    "required": []

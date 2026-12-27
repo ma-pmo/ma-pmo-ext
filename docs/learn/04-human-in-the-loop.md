@@ -25,7 +25,7 @@ Autonomy is not all-or-nothing. A good gate is:
   (default 0.6).
 - `protocol.publish()` stores the message and, when gated, adds a `pending` approval.
 - `ma_pmo/core/hitl.py` — `list_pending()` and `resolve(approval_id, approver, decision)`.
-- API: `GET /approvals`, `POST /approvals/{id}`; dashboard: **Approvals** in the sidebar, with
+- API: `GET /approvals`, `POST /approvals/{id}`; dashboard: **Today** (grouped by problem) and `/approvals` (one by one), with
   a badge counting what is pending.
 - Integrations announce `approval.requested` and `approval.resolved` (lecture 7), so the gate
   reaches people where they already are.

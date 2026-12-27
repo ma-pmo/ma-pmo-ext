@@ -23,6 +23,8 @@ class ApprovalDecision(BaseModel):
     # offered for this decision that they adopt (message ids); both become commitments
     conditions: list[dict] | None = None
     adopt: list[str] | None = None
+    # also close the earlier requests that asked the same question (GET /cases counts them)
+    close_repeats: bool = False
 
 
 @router.get("/approvals")
@@ -37,7 +39,7 @@ def resolve_approval(approval_id: int, body: ApprovalDecision, principal: Curren
     try:
         return hitl.resolve(approval_id, approver=approver, decision=body.decision,
                              rationale=body.rationale, conditions=body.conditions,
-                             adopt=body.adopt)
+                             adopt=body.adopt, close_repeats=body.close_repeats)
     except PermissionError as e:  # someone else is Accountable for this decision
         raise HTTPException(status_code=403, detail=str(e)) from e
     except KeyError as e:  # also an approval in another workspace

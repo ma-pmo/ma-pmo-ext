@@ -2,67 +2,58 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 "use client";
-// Admin app shell: grouped sidebar navigation, top bar with API status and language switch.
+// App shell: a top bar with five menu entries, where you are, status and language; legal notice below.
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactElement, type ReactNode } from "react";
-import { api, apiBase, sourceUrl } from "../lib/api";
+import { useEffect, useState, type ReactNode } from "react";
+import { api, apiBase, sourceUrl, onStopChange } from "../lib/api";
 import { authConfig, forget, idToken, refresh, signIn, signedIn, signOut, type AuthConfig } from "../lib/oidc";
 import { useI18n } from "../lib/i18n";
 import { usePlace } from "../lib/place";
-import type { Lang } from "../lib/messages";
-import { Icon } from "./icons";
+import { isAdmin, type Me } from "../lib/me";
+import type { Lang, Messages } from "../lib/messages";
+import { Select } from "./select";
+import { useAsk } from "./ask";
 
 const LANGS: { code: Lang; label: string }[] = [
   { code: "en", label: "EN" },
   { code: "ko", label: "한국어" },
 ];
 
-type Item = { href: string; key: "overview" | "projects" | "raid" | "resources" | "dashboard" | "scenarios" | "workflows" | "approvals" | "inbox" | "decisions" | "reports" | "evaluation" | "costs" | "integrations" | "org" | "roles" | "policy" | "guardrails"; icon: () => ReactElement };
-// what a PMO works with first; then analysis; agent and platform settings last (UI/UX phase 1)
-const GROUPS: { key: "work" | "insights" | "admin"; items: Item[] }[] = [
-  {
-    key: "work",
-    items: [
-      { href: "/", key: "overview", icon: Icon.dashboard },
-      { href: "/projects", key: "projects", icon: Icon.projects },
-      { href: "/raid", key: "raid", icon: Icon.raid },
-      { href: "/resources", key: "resources", icon: Icon.resources },
-      { href: "/approvals", key: "approvals", icon: Icon.approvals },
-      { href: "/inbox", key: "inbox", icon: Icon.inbox },
-      { href: "/decisions", key: "decisions", icon: Icon.decisions },
-      { href: "/reports", key: "reports", icon: Icon.reports },
-    ],
-  },
-  {
-    key: "insights",
-    items: [
-      { href: "/kpi", key: "dashboard", icon: Icon.kpi },
-      { href: "/evaluation", key: "evaluation", icon: Icon.evaluation },
-    ],
-  },
-  { key: "admin", items: [
-    { href: "/scenarios", key: "scenarios", icon: Icon.scenarios },
-    { href: "/workflows", key: "workflows", icon: Icon.workflows },
-    { href: "/costs", key: "costs", icon: Icon.costs },
-    { href: "/policy", key: "policy", icon: Icon.policy },
-    { href: "/guardrails", key: "guardrails", icon: Icon.guardrails },
-    { href: "/org", key: "org", icon: Icon.org },
-    { href: "/roles", key: "roles", icon: Icon.roles },
-    { href: "/integrations", key: "integrations", icon: Icon.integrations },
-  ] },
+// Five menu entries; every other page belongs to one of them and links back to it.
+type Section = keyof Messages["sc"]["menu"];
+const MENU: { key: Section; href: string; pages: string[] }[] = [
+  { key: "today", href: "/", pages: ["/case", "/approvals", "/inbox"] },
+  { key: "projects", href: "/projects", pages: ["/raid", "/resources"] },
+  { key: "agents", href: "/agents", pages: ["/scenarios", "/kpi"] },
+  { key: "records", href: "/records", pages: ["/decisions", "/reports"] },
+  { key: "settings", href: "/settings",
+    pages: ["/policy", "/guardrails", "/roles", "/org", "/costs", "/integrations", "/workflows", "/evaluation"] },
 ];
 
-export function Shell({ children }: { children: ReactNode }) {
+function Languages() {
   const { lang, setLang, t } = useI18n();
+  return (
+    <div className="langs" role="group" aria-label={t.langLabel}>
+      {LANGS.map((l) => (
+        <button key={l.code} className={`sm ${lang === l.code ? "" : "ghost"}`}
+          aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>{l.label}</button>))}
+    </div>
+  );
+}
+
+export function Shell({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   const place = usePlace();
-  const path = usePathname();
-  const [open, setOpen] = useState(false);
+  const ask = useAsk();
+  // a static export serves /projects/index.html as /projects/
+  const path = usePathname().replace(/(.)\/$/, "$1");
   const [source, setSource] = useState("https://github.com/ma-pmo/ma-pmo-ext");
   useEffect(() => setSource(sourceUrl()), []);
   const [apiUp, setApiUp] = useState<boolean | null>(null);
   const [pending, setPending] = useState(0);
   const [stopped, setStopped] = useState(false);
-  const [me, setMe] = useState<{ subject: string; auth_enabled: boolean; roles?: string[]; read_only?: boolean } | null>(null);
+  useEffect(() => onStopChange(setStopped), []);
+  const [me, setMe] = useState<Me | null>(null);
   // OIDC sign-in (MA_PMO_AUTH_MODE=oidc): until a token is there, a sign-in card instead of pages
   const [auth, setAuth] = useState<AuthConfig | null>(null);
   const [gate, setGate] = useState<"checking" | "open" | "signin">("checking");
@@ -75,9 +66,9 @@ export function Shell({ children }: { children: ReactNode }) {
       setGate((await refresh(cfg).catch(() => false)) ? "open" : "signin");
     });
   }, [path]);
-  const admin = !!me && !me.read_only && (!me.auth_enabled || (me.roles ?? []).includes("admin"));
+  const admin = isAdmin(me);
   const toggleStop = async () => {
-    if (!stopped && !window.confirm(t.pol.confirmStop)) return;
+    if (!stopped && !(await ask({ title: t.sc.agents.stopTitle, body: t.pol.confirmStop, yes: t.sc.agents.stop }))) return;
     try { const s = await api.setStop({ all: !stopped }); setStopped(!!s.all); } catch { /* shown on the policy page */ }
   };
 
@@ -92,7 +83,8 @@ export function Shell({ children }: { children: ReactNode }) {
       }
       if (alive) setApiUp(true);
       // a caller without access still has a working API: only the count is left out
-      api.approvals().then((items) => alive && setPending(items.length)).catch(() => {});
+      api.approvals().then((items: { task_ref: string }[]) => alive && setPending(new Set(items.map((i) => i.task_ref)
+        .filter((r) => r === place.portfolio || r.startsWith(`${place.portfolio}/`))).size)).catch(() => {});
       api.stop().then((s: { all: boolean }) => alive && setStopped(!!s.all)).catch(() => {});
     };
     poll();
@@ -102,84 +94,39 @@ export function Shell({ children }: { children: ReactNode }) {
     });
     const id = setInterval(poll, 15000);
     return () => { alive = false; clearInterval(id); };
-  }, [path]);
+  }, [path, place.portfolio]);
 
-  useEffect(() => setOpen(false), [path]);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  const current = GROUPS.flatMap((g) => g.items).find((i) => i.href === path);
+  const section = MENU.find((m) => m.href === path || m.pages.includes(path));
 
   return (
     <div className="app">
-      {open && <div className="backdrop" onClick={() => setOpen(false)} aria-hidden="true" />}
-      <aside className={`sidebar ${open ? "open" : ""}`} aria-label={t.shell.menu}>
-        <a className="brand" href="/">
-          <img src="/logo.png" alt="" />
-          <span><b>MA-PMO</b><small>{t.shell.subtitle}</small></span>
-        </a>
-        {place.workspaces.length > 0 && (
-          <div className="place">
-            <label>
-              <span>{t.shell.workspace}</span>
-              <select value={place.workspace} onChange={(e) => place.setWorkspace(e.target.value)}>
+      <header className="topbar">
+        <a className="brand" href="/"><img src="/logo.png" alt="" /><b>MA-PMO</b></a>
+        <nav className="menu" aria-label={t.shell.menu}>
+          {MENU.map((m) => (
+            <a key={m.key} href={m.href} className={section?.key === m.key ? "on" : ""}
+              aria-current={path === m.href ? "page" : undefined}>
+              {t.sc.menu[m.key]}{m.key === "today" && pending > 0 && <span className="count">{pending}</span>}</a>))}
+        </nav>
+        {(place.workspaces.length > 1 || place.portfolios.length > 1) && (
+          <div className="places">
+            {place.workspaces.length > 1 && (
+              <Select className="input place" aria-label={t.shell.workspace} value={place.workspace}
+                onChange={(e) => place.setWorkspace(e.target.value)}>
                 {place.workspaces.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
-              </select>
-            </label>
-            {place.portfolios.length > 0 && (
-              <label>
-                <span>{t.shell.portfolio}</span>
-                <select value={place.portfolio} onChange={(e) => place.setPortfolio(e.target.value)}>
-                  {place.portfolios.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                </select>
-              </label>
-            )}
-          </div>
-        )}
-        {GROUPS.map((g) => (
-          <div className="nav-group" key={g.key}>
-            <span>{t.nav.groups[g.key]}</span>
-            {g.items.map((it) => (
-              <a key={it.href} href={it.href} className={`nav-item ${path === it.href ? "active" : ""}`}
-                aria-current={path === it.href ? "page" : undefined}>
-                <it.icon />
-                {t.nav[it.key]}
-                {it.key === "approvals" && pending > 0 && <span className="count">{pending}</span>}
-              </a>
-            ))}
-          </div>
-        ))}
-        <div className="sidebar-foot">
-          <a href="https://github.com/ma-pmo/ma-pmo-ext" target="_blank" rel="noreferrer">{t.shell.github}</a>
-          {" · "}
-          <a href="https://pypi.org/project/ma-pmo/" target="_blank" rel="noreferrer">PyPI</a>
-          {/* Appropriate Legal Notices (AGPL section 5d; ADDITIONAL_TERMS.md, term 1) */}
-          <p className="legal">
-            Copyright © 2026 myeongjin.ji. {t.shell.noWarranty}{" "}
-            <a href="https://github.com/ma-pmo/ma-pmo-ext/blob/main/LICENSE" target="_blank" rel="noreferrer">AGPL-3.0-or-later</a>
-            {" · "}
-            <a href="https://github.com/ma-pmo/ma-pmo-ext/blob/main/ADDITIONAL_TERMS.md" target="_blank" rel="noreferrer">{t.shell.terms}</a>
-            {" · "}
-            <a href={source} target="_blank" rel="noreferrer">{t.shell.source}</a>
-          </p>
-        </div>
-      </aside>
-
-      <div className="main">
-        <header className="topbar">
-          <button className="ghost sm menu-btn" onClick={() => setOpen((v) => !v)} aria-label={t.shell.menu}>
-            <Icon.menu />
-          </button>
-          <span className="crumb">{current ? t.nav[current.key] : "MA-PMO"}</span>
-          <span className="spacer" />
-          {stopped && <a className="badge red tip" data-tip={t.shellStop.tip} href="/policy">{t.shellStop.on}</a>}
+              </Select>)}
+            {place.portfolios.length > 1 && (
+              <Select className="input place" aria-label={t.shell.portfolio} value={place.portfolio}
+                onChange={(e) => place.setPortfolio(e.target.value)}>
+                {place.portfolios.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </Select>)}
+          </div>)}
+        <div className="tools">
+          {stopped && <a className="badge red tip" data-tip={t.shellStop.tip} href="/agents">{t.shellStop.on}</a>}
           {admin && (
             <button className={`sm ${stopped ? "" : "ghost"} stop-btn`} onClick={toggleStop}
-              aria-pressed={stopped} title={t.pol.stopTitle}>
-              {stopped ? t.pol.resume : t.pol.stopTitle}
+              aria-pressed={stopped} title={t.sc.agents.stopDesc}>
+              {stopped ? t.pol.resume : t.sc.agents.stop}
             </button>
           )}
           {me && (me.read_only
@@ -193,19 +140,10 @@ export function Shell({ children }: { children: ReactNode }) {
                 )}
               </span>
             : <span className="badge amber tip" data-tip={t.shell.authOffTip}>{t.shell.authOff}</span>)}
-          <span className={`status ${apiUp === null ? "" : apiUp ? "up" : "down"}`}
-            title={apiUp === false ? t.shell.apiDown : t.shell.apiUp}>
-            <i /><span className="status-label">{apiUp === false ? t.shell.apiDown : t.shell.apiUp}</span>
-          </span>
-          <div className="row" role="group" aria-label={t.langLabel}>
-            {LANGS.map((l) => (
-              <button key={l.code} className={`sm ${lang === l.code ? "" : "ghost"}`}
-                aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>
-                {l.label}
-              </button>
-            ))}
-          </div>
-        </header>
+          {apiUp === false && <span className="status down"><i />{t.shell.apiDown}</span>}
+          <Languages />
+        </div>
+      </header>
         <main className="content">
           {gate === "signin" && auth ? (
             <div className="card sign-in">
@@ -219,9 +157,29 @@ export function Shell({ children }: { children: ReactNode }) {
               <p className="muted">{t.signIn.noAccess}</p>
               <button className="ghost" onClick={() => signOut(auth)}>{t.signIn.signOut}</button>
             </div>
-          ) : gate === "checking" ? null : children}
+          ) : gate === "checking" ? null : (<>
+            {section && path !== section.href && (
+              <a className="back" href={section.href}>← {t.sc.back(t.sc.menu[section.key])}</a>)}
+            {children}
+          </>)}
         </main>
-      </div>
+      <footer className="foot">
+        <Languages />
+        <span>
+          <a href="https://github.com/ma-pmo/ma-pmo-ext" target="_blank" rel="noreferrer">{t.shell.github}</a>
+          {" · "}
+          <a href="https://pypi.org/project/ma-pmo/" target="_blank" rel="noreferrer">PyPI</a>
+        </span>
+        {/* Appropriate Legal Notices (AGPL section 5d; ADDITIONAL_TERMS.md, term 1) */}
+        <p className="legal">
+          Copyright © 2026 myeongjin.ji. {t.shell.noWarranty}{" "}
+          <a href="https://github.com/ma-pmo/ma-pmo-ext/blob/main/LICENSE" target="_blank" rel="noreferrer">AGPL-3.0-or-later</a>
+          {" · "}
+          <a href="https://github.com/ma-pmo/ma-pmo-ext/blob/main/ADDITIONAL_TERMS.md" target="_blank" rel="noreferrer">{t.shell.terms}</a>
+          {" · "}
+          <a href={source} target="_blank" rel="noreferrer">{t.shell.source}</a>
+        </p>
+      </footer>
     </div>
   );
 }

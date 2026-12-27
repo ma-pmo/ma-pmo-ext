@@ -11,6 +11,7 @@ import { api, errorText } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { usePlace } from "../lib/place";
 import { Card, ErrorCard } from "./shell";
+import { Select } from "./select";
 
 export const VIEWS = ["executive", "pmo", "pm", "admin"] as const;
 export type View = (typeof VIEWS)[number];
@@ -120,8 +121,8 @@ export function PmView({ data }: { data: Overview | null }) {
   return (
     <div className="stack">
       <label className="row" style={{ gap: 8 }}><span className="muted">{v.myProject}</span>
-        <select className="input" value={pid} onChange={(e) => pick(e.target.value)}>
-          {ids.map((id) => <option key={id} value={id}>{id}</option>)}</select></label>
+        <Select className="input" value={pid} onChange={(e) => pick(e.target.value)}>
+          {ids.map((id) => <option key={id} value={id}>{id}</option>)}</Select></label>
       {err && <ErrorCard label={t.common.apiError}>{err}</ErrorCard>}
       {d && (
         <div className="grid cols-2 top">

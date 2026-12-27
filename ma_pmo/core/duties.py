@@ -60,6 +60,16 @@ def two_people(context: dict[str, Any], params: dict[str, Any]) -> bool:
     return bool(params.get("two_person_exceptions")) and bool(context.get("exception"))
 
 
+def needs_two(kind: str | None, severity: str | None, exception: bool) -> bool:
+    """Whether approving this needs two people under this workspace's policy."""
+    from ma_pmo.core import guardrails, policy
+
+    mode, params, _ = policy.setting("segregation")
+    return mode == ENFORCE and two_people(
+        {"kind": kind, "severity": severity, "exception": exception},
+        {**guardrails.REGISTRY["segregation"].params, **params})
+
+
 @register("segregation", "decision", ENFORCE,
           "No self-approval, agents never approve, two approvers above a threshold",
           two_person_kinds=[], two_person_severities=["critical"], two_person_exceptions=True)

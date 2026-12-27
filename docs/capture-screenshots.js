@@ -8,7 +8,7 @@
 // and reports, then `make api` and `make web` with the same MA_PMO_REPORT_AS_OF),
 // Google Chrome, and `npm install playwright-core` in a scratch folder.
 // usage: node capture-screenshots.js <outDir> [--gif] [--base http://localhost:3000] [--api http://localhost:8000]
-// Writes <page>-<en|ko>.png for dashboard, scenarios, scenario-trace, approvals, review (a held
+// Writes <page>-<en|ko>.png for today, case, agents, overview, dashboard, scenarios, scenario-trace, approvals, review (a held
 // decision in the queue), reports (the seed's last weekly status report in that language),
 // evaluation, integrations, workflows (with a run), run-board, workflow-editor, costs and
 // recommendations (1440x900 @2x, light theme). With --gif, frames go to <outDir>/frames named NNN_<hold>.png,
@@ -59,7 +59,10 @@ const hideDevBadge = (context) => context.addInitScript(() => {
   const run = (Array.isArray(latest) ? latest : latest.runs)[0].run_id;
 
   for (const lang of ["en", "ko"]) {
-    await go("/", lang); await shot(`overview-${lang}.png`);
+    await go("/", lang); await shot(`today-${lang}.png`);
+    await go("/case?project=PROJ-31", lang); await shot(`case-${lang}.png`);
+    await go("/agents", lang); await shot(`agents-${lang}.png`);
+    await go("/?view=pmo", lang); await shot(`overview-${lang}.png`);
     await go("/?view=executive", lang); await shot(`overview-executive-${lang}.png`);
     await go("/?view=pm", lang); await shot(`overview-pm-${lang}.png`);
     await go("/kpi", lang); await shot(`dashboard-${lang}.png`);
@@ -106,7 +109,7 @@ const hideDevBadge = (context) => context.addInitScript(() => {
   }
   await ctx.close();
 
-  // 2) GIF frames (1x scale, smaller viewport): dashboard → scenario run → its workflow → approve →
+  // 2) GIF frames (1x scale, smaller viewport): today → a decision → agents → scenario run → its workflow →
   //    a report written and shown → costs → evaluation → Korean
   if (gif) {
     const framesDir = path.join(outDir, "frames");
@@ -125,32 +128,35 @@ const hideDevBadge = (context) => context.addInitScript(() => {
       }
     };
     const nav = async (label, wait = 500) => {
-      await p.locator(".nav-item", { hasText: label }).click();
+      await p.goto(`${BASE}${label}`);
       await p.waitForLoadState("networkidle"); await p.waitForTimeout(wait);
     };
 
     await p.goto(`${BASE}/?lang=en`); await p.waitForLoadState("networkidle"); await p.waitForTimeout(600);
-    await snap(14); await scroll(520); await scroll(1100);
-    await nav("Scenarios"); await snap(8);
+    await snap(14);
+    // decide the first case, then look at the agents
+    await p.locator("main a[href*='/case']").first().click(); await p.waitForLoadState("networkidle"); await p.waitForTimeout(600); await snap(14);
+    await p.getByRole("button", { name: "Go ahead on conditions" }).click(); await p.locator("#why").fill("One more QA engineer recovers the schedule"); await snap(10);
+    await p.locator("main button.wide").click(); await p.waitForTimeout(2500); await p.evaluate(() => window.scrollTo(0, 0)); await snap(14);
+    await nav("/agents"); await snap(12);
+    await nav("/scenarios"); await snap(8);
     await p.locator(".card", { hasText: "Risk early warning" }).locator("button").click();
     await p.waitForSelector("text=Insight —"); await p.waitForTimeout(900);
     await snap(10); await scroll(await p.evaluate(() => window.scrollY + 480), 4);
     const ran = await (await fetch(`${API}/runs?workflow=risk_rebalance&limit=1`)).json();
     await p.goto(`${BASE}/workflows?id=risk_rebalance&run=${(Array.isArray(ran) ? ran : ran.runs)[0].run_id}&lang=en`);
     await p.waitForLoadState("networkidle"); await p.waitForTimeout(800); await snap(12);
-    await nav("Approvals"); await snap(10);
-    await p.locator("tbody tr").first().locator("button", { hasText: "Approve" }).click(); await p.waitForTimeout(700);
-    await snap(8);
-    await nav("Reports", 700);
-    await p.locator("button", { hasText: "Executive briefing" }).click();
+    await nav("/reports", 700);
+    await p.locator(".page-header button").click(); await p.waitForTimeout(200); await snap(6);
+    await p.getByRole("menuitem", { name: "Executive briefing" }).click();
     await p.waitForTimeout(1800); await snap(14);
-    await nav("Resource load", 700); await snap(12);
-    await nav("Costs", 700); await snap(12);
-    await nav("Evaluation", 700); await snap(14);
+    await nav("/projects?id=PROJ-31", 700); await snap(12);
+    await nav("/costs", 700); await snap(12);
+    await nav("/evaluation", 700); await snap(14);
     await p.locator(".topbar button", { hasText: "한국어" }).click();
     await p.waitForLoadState("networkidle"); await p.waitForTimeout(900);
     await snap(14);
-    await nav("연동", 600); await snap(12);
+    await nav("/", 600); await snap(12);
     await g.close();
   }
 

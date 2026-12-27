@@ -8,7 +8,8 @@ import { useEffect, useState } from "react";
 import { api, errorText } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Card, PageHeader, ErrorCard } from "../components/shell";
-import { Icon } from "../components/icons";
+import { Select } from "../components/select";
+import { Refresh } from "../components/menu";
 
 type Row = { id: number; kind: string; project_id: string | null; role: string; person: string };
 const ROLES = ["R", "A", "C", "I"];
@@ -44,7 +45,7 @@ export default function Roles() {
   return (
     <div className="stack">
       <PageHeader title={t.nav.roles} desc={t.pages.roles}
-        actions={<button className="ghost" onClick={load}><Icon.refresh />{t.common2.refresh}</button>} />
+        actions={<Refresh onClick={load} />} />
       {err && <ErrorCard label={t.common.error}>{err}</ErrorCard>}
       <Card title={r.add} desc={r.adminOnly}>
         <form className="row" style={{ gap: 8, flexWrap: "wrap" }} onSubmit={(e) => {
@@ -53,18 +54,18 @@ export default function Roles() {
           setForm((f) => ({ ...f, person: "" }));
         }}>
           <label className="row" style={{ gap: 6 }}><span className="muted">{r.kind}</span>
-            <select className="input" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
+            <Select className="input" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
               {KINDS.map((k) => <option key={k} value={k}>{r.kinds[k] ?? k}</option>)}
-            </select>
+            </Select>
           </label>
           <label className="row" style={{ gap: 6 }}><span className="muted">{r.project}</span>
             <input className="input" value={form.project} placeholder={r.allProjects}
               onChange={(e) => setForm({ ...form, project: e.target.value })} />
           </label>
           <label className="row" style={{ gap: 6 }}><span className="muted">{r.role}</span>
-            <select className="input" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+            <Select className="input" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
               {ROLES.map((x) => <option key={x} value={x}>{x} · {r.roleNames[x]}</option>)}
-            </select>
+            </Select>
           </label>
           <label className="row" style={{ gap: 6 }}><span className="muted">{r.person}</span>
             <input className="input" value={form.person} onChange={(e) => setForm({ ...form, person: e.target.value })} />

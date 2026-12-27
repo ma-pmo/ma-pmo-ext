@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 // Records what the dashboard reads from the read-only demo, for the static demo: opens every
-// page in both languages, follows the detail links, tries every select option and button, and
+// page in both languages, follows the detail links, tries every dropdown option and button, and
 // keeps each GET answer from /api as snapshot.json (runtime-config.js answers from it).
 //   node deploy/demo/static/record.mjs --base http://localhost:7860 --out out/snapshot.json
 // Needs Google Chrome and apps/web's node_modules (playwright-core).
@@ -19,7 +19,7 @@ const arg = (name, fallback) => {
 const BASE = arg("--base", "http://localhost:7860").replace(/\/+$/, "");
 const OUT = arg("--out", "snapshot.json");
 const MAX_CLICKS = Number(arg("--max-clicks", "60"));
-const PAGES = ["/", "/projects/", "/raid/", "/resources/", "/approvals/", "/inbox/", "/decisions/",
+const PAGES = ["/", "/case/", "/agents/", "/records/", "/settings/", "/org/", "/projects/", "/raid/", "/resources/", "/approvals/", "/inbox/", "/decisions/",
   "/reports/", "/kpi/", "/evaluation/", "/scenarios/", "/workflows/", "/costs/", "/policy/",
   "/guardrails/", "/roles/", "/integrations/"];
 const VIEWS = ["executive", "pmo", "pm", "admin"];
@@ -61,12 +61,16 @@ const settle = () => page.waitForLoadState("networkidle", { timeout: 8000 }).cat
 async function explore(path) {
   await page.goto(BASE + path, { waitUntil: "networkidle" }).catch(() => {});
   const links = await page.$$eval("main a[href]", (as) => as.map((a) => a.getAttribute("href")));
-  for (const sel of await page.$$("main select")) {
-    const values = await sel.$$eval("option", (os) => os.map((o) => o.value));
-    for (const v of values) {
-      await sel.selectOption(v).catch(() => {});
+  const selects = page.locator("main [role=combobox]:not([disabled])");
+  for (let i = 0; i < await selects.count(); i++) {
+    for (let k = 0; ; k++) {
+      await selects.nth(i).click({ timeout: 2000 }).catch(() => {});
+      const options = page.locator("[role=option]");
+      if (k >= await options.count()) break;
+      await options.nth(k).click({ timeout: 2000 }).catch(() => {});
       await settle();
     }
+    await page.keyboard.press("Escape");
   }
   for (let i = 0; i < MAX_CLICKS; i++) {
     const buttons = await page.$$("main button:not([disabled])");

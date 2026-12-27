@@ -21,7 +21,7 @@ from sqlalchemy import select
 
 from ma_pmo.core import commitments, decisions, duties, guardrails, kpi, roles, runs
 from ma_pmo.core.obs import get_logger
-from ma_pmo.db.models import AgentMessageRow, Approval, DecisionRecord
+from ma_pmo.db.models import AgentMessageRow, Approval, DecisionRecord, Run
 from ma_pmo.db.session import get_session
 from ma_pmo.integrations.dispatch import emit_later
 from ma_pmo.integrations.events import approval_resolved_event
@@ -91,14 +91,17 @@ def _review(approval: Approval) -> dict | None:
 
 def resolve(approval_id: int, *, approver: str, decision: str,
             rationale: str | None = None, conditions: list[dict] | None = None,
-            adopt: list[str] | None = None) -> dict:
+            adopt: list[str] | None = None, close_repeats: bool = False) -> dict:
     """Approve or reject. decision ∈ {approve, reject}. Records approval latency as a KPI and the
     decision record. A reason is required to reject, and to approve a decision a reviewer
     challenged (an override).
 
     Approving puts the decision's obligations in force as commitments (roadmap 9): a
     conditional gate's conditions, the `conditions` the approver attaches ({text, due, debtor})
-    and the alternatives they `adopt` (message ids of ALTERNATIVE verdicts on this decision)."""
+    and the alternatives they `adopt` (message ids of ALTERNATIVE verdicts on this decision).
+
+    `close_repeats` also closes the earlier requests that asked the same question
+    (`_close_repeats`), as `superseded`: only this one is decided and creates commitments."""
     if decision not in {"approve", "reject"}:
         raise ValueError("decision must be approve|reject")
     rationale = (rationale or "").strip() or None
@@ -182,12 +185,61 @@ def resolve(approval_id: int, *, approver: str, decision: str,
                                           decision_id=record["id"], conditions=conditions,
                                           adopt=adopt)
         result["commitments"] = [c["id"] for c in owed]
+    if close_repeats:
+        result["closed_repeats"] = _close_repeats(approval_id, approver, rationale)
     project = decisions._project_of(described[0], described[1])
     informed = roles.who(described[0], "I", project)
     emit_later([approval_resolved_event(result, {"recipients": {"inform": informed}}
                                         if informed else None)])
     run_status = _continue_run(run_id, decision, approver)
     return {**result, "run_status": run_status} if run_status else result
+
+
+def _stakes(approval: Approval, message: AgentMessageRow) -> set[str]:
+    """What made a request need more than a plain approval."""
+    reason = approval.reason or {}
+    found = {str(reason["kind"])} if reason.get("kind") in ("exception", "reopened") else set()
+    if reason.get("challenges"):
+        found.add("challenged")
+    if ((message.payload or {}).get("data") or {}).get("severity") == "critical":
+        found.add("critical")
+    return found
+
+
+def _close_repeats(approval_id: int, approver: str, rationale: str | None) -> list[int]:
+    """Close the earlier pending requests that asked the same question as a decided one.
+
+    Left pending, for a person to answer by itself: a request a paused run is waiting on, and one
+    with more at stake than the decided one (challenged, unless the approver gave a reason; past
+    a tolerance; reopened; critical), so nothing skips the rules it would have had to pass."""
+    closed: list[int] = []
+    with get_session() as s:
+        decided = s.get(Approval, approval_id)
+        message = s.get(AgentMessageRow, decided.message_id) if decided is not None else None
+        if decided is None or message is None:
+            return closed
+
+        def question(m: AgentMessageRow) -> tuple[str, str]:
+            payload = m.payload or {}
+            return decisions.describe(payload.get("schema"), payload.get("data") or {},
+                                      m.task_ref)[:2]
+
+        allowed = _stakes(decided, message) | ({"challenged"} if rationale else set())
+        rows = s.execute(
+            select(Approval, AgentMessageRow)
+            .join(AgentMessageRow, Approval.message_id == AgentMessageRow.message_id)
+            .where(Approval.decision == "pending", Approval.id != approval_id,
+                   AgentMessageRow.task_ref == message.task_ref,
+                   AgentMessageRow.timestamp <= message.timestamp)).all()
+        for a, m in rows:
+            run = s.get(Run, a.run_id) if a.run_id else None
+            if (question(m) != question(message) or not _stakes(a, m) <= allowed
+                    or (run is not None and run.status == runs.WAITING)):
+                continue
+            a.decision, a.approver, a.decided_at = "superseded", approver, datetime.now(UTC)
+            a.rationale = f"same question as approval {approval_id}"
+            closed.append(a.id)
+    return sorted(closed)
 
 
 def _continue_run(run_id: str | None, decision: str, approver: str) -> str | None:

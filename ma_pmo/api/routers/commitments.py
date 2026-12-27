@@ -5,7 +5,8 @@
 
 GET  /commitments                  : filter by state, debtor, project, decision
 GET  /commitments/{id}             : one, with its history
-POST /commitments/{id}/{op}        : detach | discharge | cancel | release | delegate | assign
+POST /commitments/{id}/{op}        : detach | discharge | cancel | release | delegate | assign |
+                                     remind (tell the debtor again)
 POST /commitments/check            : discharge the gate conditions the tracker shows are met
 POST /commitments/sweep            : violate what is overdue, take the escalation steps due
 """
@@ -18,7 +19,7 @@ from ma_pmo.api.auth import ANONYMOUS, CurrentPrincipal
 from ma_pmo.core import commitments
 
 router = APIRouter(tags=["commitments"])
-OPS = {"detach", "discharge", "cancel", "release", "delegate", "assign"}
+OPS = {"detach", "discharge", "cancel", "release", "delegate", "assign", "remind"}
 
 
 class Operation(BaseModel):

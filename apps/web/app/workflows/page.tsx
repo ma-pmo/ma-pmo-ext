@@ -18,6 +18,7 @@ import {
 import { Editor } from "./editor";
 import { BoardCard, type Board } from "./board";
 import { ThreadCard } from "./thread";
+import { Select } from "../components/select";
 
 export default function Workflows() {
   const { lang, t } = useI18n();
@@ -153,9 +154,9 @@ export default function Workflows() {
         {/* phones: a menu, so the graph is not pushed below twenty items */}
         <label className="wf-pick">
           <span className="muted">{w.list}</span>
-          <select className="input" value={selected} onChange={(e) => setSelected(e.target.value)}>
+          <Select className="input" value={selected} onChange={(e) => setSelected(e.target.value)}>
             {list.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}
-          </select>
+          </Select>
         </label>
         <Card title={w.list} flush className="wf-side">
           <div className="wf-list" role="listbox" aria-label={w.list}>
@@ -190,14 +191,14 @@ export default function Workflows() {
                 )}
                 {runs.length > 0 && <label className="row" style={{ gap: 6 }}>
                   <span className="muted">{w.run}</span>
-                  <select className="input" value={runId} onChange={(e) => { setViewed(null); setRunId(e.target.value); }}>
+                  <Select className="input" value={runId} onChange={(e) => { setViewed(null); setRunId(e.target.value); }}>
                     <option value="">{w.noRun}</option>
                     {runs.map((r) => (
                       <option key={r.run_id} value={r.run_id}>
                         {when(r.started_at, lang)}{r.workflow_version ? ` · v${r.workflow_version}` : ""} · {w.status[r.status] ?? r.status}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </label>}
                 </div>
               )}>

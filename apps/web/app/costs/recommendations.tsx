@@ -8,6 +8,7 @@ import { Fragment, useEffect, useState } from "react";
 import { api, problemsOf } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { Card } from "../components/shell";
+import { Select } from "../components/select";
 
 type Stat = { baseline: number; candidate: number; delta: number; ci95: [number, number]; n: [number, number] } | null;
 type Rec = {
@@ -71,14 +72,14 @@ export function Recommendations() {
     <Card title={c.recs} desc={c.recsDesc}>
       <div className="row budget-form" style={{ alignItems: "end" }}>
         <label><span>{c.workflow}</span>
-          <select className="input" value={flow} onChange={(e) => setFlow(e.target.value)} style={{ width: 220 }}>
+          <Select className="input" value={flow} onChange={(e) => setFlow(e.target.value)} style={{ width: 220 }}>
             {flows.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}
-          </select>
+          </Select>
         </label>
         <label><span>{c.step}</span>
-          <select className="input" value={step} onChange={(e) => setStep(e.target.value)}>
+          <Select className="input" value={step} onChange={(e) => setStep(e.target.value)}>
             {steps.map((s) => <option key={s.id} value={s.id}>{s.id === s.agent ? s.id : `${s.id} (${s.agent})`} · {s.agent_name}</option>)}
-          </select>
+          </Select>
         </label>
         <label><span>{c.repeat}</span>
           <input className="input" type="number" min={2} max={50} value={repeat}

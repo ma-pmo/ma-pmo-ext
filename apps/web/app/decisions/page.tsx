@@ -13,6 +13,8 @@ import { when } from "../lib/time";
 import { Card, PageHeader, ErrorCard } from "../components/shell";
 import { Icon } from "../components/icons";
 import { AssessmentPanel } from "../components/assessment";
+import { Select } from "../components/select";
+import { Refresh } from "../components/menu";
 
 type Who = { who: string; role: string; constraint?: string; verdict?: string };
 // a notification attempt (communication log), or a person the roles say to inform (roadmap 9)
@@ -89,23 +91,23 @@ export default function Decisions() {
   return (
     <div className="stack">
       <PageHeader title={t.nav.decisions} desc={t.pages.decisions}
-        actions={<button className="ghost" onClick={load}><Icon.refresh />{t.common2.refresh}</button>} />
+        actions={<Refresh onClick={load} />} />
       {err && <ErrorCard label={t.common.error}>{err}</ErrorCard>}
       <Card>
         <form className="row" style={{ gap: 12, flexWrap: "wrap" }} onSubmit={(e) => { e.preventDefault(); load(); }}>
           <label className="row" style={{ gap: 6 }}>
             <span className="muted">{d.kind}</span>
-            <select className="input" value={kind} onChange={(e) => setKind(e.target.value)}>
+            <Select className="input" value={kind} onChange={(e) => setKind(e.target.value)}>
               <option value="">{d.all}</option>
               {KINDS.map((k) => <option key={k} value={k}>{d.kinds[k]}</option>)}
-            </select>
+            </Select>
           </label>
           <label className="row" style={{ gap: 6 }}>
             <span className="muted">{d.status}</span>
-            <select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
+            <Select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
               <option value="">{d.all}</option>
               {STATUSES.map((s) => <option key={s} value={s}>{d.statuses[s]}</option>)}
-            </select>
+            </Select>
           </label>
           <label className="row" style={{ gap: 6 }}>
             <span className="muted">{d.project}</span>

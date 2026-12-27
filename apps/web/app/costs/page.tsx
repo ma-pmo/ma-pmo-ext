@@ -11,6 +11,7 @@ import { when } from "../lib/time";
 import { Card, PageHeader, Stat, ErrorCard } from "../components/shell";
 import { Icon } from "../components/icons";
 import { Recommendations } from "./recommendations";
+import { Select } from "../components/select";
 
 type Row = {
   key: string | null; calls: number; prompt_tokens: number; completion_tokens: number;
@@ -107,9 +108,9 @@ export default function Costs() {
       <PageHeader title={t.nav.costs} desc={t.pages.costs} actions={
         <label className="row" style={{ gap: 6 }}>
           <span className="muted">{c.range}</span>
-          <select className="input" value={days} onChange={(e) => setDays(Number(e.target.value))}>
+          <Select className="input" value={days} onChange={(e) => setDays(Number(e.target.value))}>
             {RANGES.map((d) => <option key={d} value={d}>{d ? c.days(d) : c.all}</option>)}
-          </select>
+          </Select>
         </label>
       } />
       {err && <ErrorCard label={t.common.error}>{err}</ErrorCard>}
