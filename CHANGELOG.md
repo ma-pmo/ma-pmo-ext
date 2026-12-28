@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Security
+- Dependencies: litellm 1.101.3, which closes GHSA-237m-2qxv-ww7c (cached answers of the LiteLLM proxy's semantic cache could reach another tenant). MA-PMO calls LiteLLM as a library and does not use that cache. Dashboard: next 16.5.3, react and react-dom 19.3.1, playwright-core 1.66.1 and @types/react 19.3.4 (the last two for development only).
+
 ## [1.1.0] - 2026-12-28
 
 A new dashboard, and two more languages. Five screens replace 18 menu entries, requests about the same problem become one decision, and the dashboard, API responses, reports and CLI also come in Simplified Chinese and Japanese. The REST API, commands and configuration of 1.0 keep working; this version adds to them and needs no database change.
@@ -409,6 +412,8 @@ First public release.
 ## 변경 내역 (한국어)
 
 ### [Unreleased]
+
+- 보안: 의존성 업데이트. litellm 1.101.3은 GHSA-237m-2qxv-ww7c를 막습니다(LiteLLM 프록시의 시맨틱 캐시에 저장된 답이 다른 테넌트에게 전달될 수 있던 문제). MA-PMO는 LiteLLM을 라이브러리로만 부르고 이 캐시를 쓰지 않습니다. 대시보드는 next 16.5.3, react·react-dom 19.3.1, playwright-core 1.66.1, @types/react 19.3.4(뒤의 둘은 개발용).
 
 ### [1.1.0] - 2026-12-28
 
