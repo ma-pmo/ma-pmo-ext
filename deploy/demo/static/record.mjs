@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Additional terms under AGPL section 7 apply: see ADDITIONAL_TERMS.md
 // Records what the dashboard reads from the read-only demo, for the static demo: opens every
-// page in both languages, follows the detail links, tries every dropdown option and button, and
+// page in every language, follows the detail links, tries every dropdown option and button, and
 // keeps each GET answer from /api as snapshot.json (runtime-config.js answers from it).
 //   node deploy/demo/static/record.mjs --base http://localhost:7860 --out out/snapshot.json
 // Needs Google Chrome and apps/web's node_modules (playwright-core).
@@ -43,48 +43,49 @@ const keep = (url, status, headers, buffer) => {
 };
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
-const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-const page = await context.newPage();
-page.on("dialog", (d) => d.dismiss().catch(() => {}));
-page.on("popup", (p) => p.close().catch(() => {}));
-page.on("response", async (res) => {
-  const url = new URL(res.url());
-  if (url.origin !== new URL(BASE).origin || !url.pathname.startsWith("/api/")) return;
-  if (res.request().method() !== "GET") return;
-  try {
-    keep(url, res.status(), res.headers(), await res.body());
-  } catch { /* a body the browser dropped (a navigation away) */ }
-});
+// each language in a window of its own, at the same time
+async function record(lang) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  page.on("dialog", (d) => d.dismiss().catch(() => {}));
+  page.on("popup", (p) => p.close().catch(() => {}));
+  page.on("response", async (res) => {
+    const url = new URL(res.url());
+    if (url.origin !== new URL(BASE).origin || !url.pathname.startsWith("/api/")) return;
+    if (res.request().method() !== "GET") return;
+    try {
+      keep(url, res.status(), res.headers(), await res.body());
+    } catch { /* a body the browser dropped (a navigation away) */ }
+  });
 
-const settle = () => page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
+  const settle = () => page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
 
-async function explore(path) {
-  await page.goto(BASE + path, { waitUntil: "networkidle" }).catch(() => {});
-  const links = await page.$$eval("main a[href]", (as) => as.map((a) => a.getAttribute("href")));
-  const selects = page.locator("main [role=combobox]:not([disabled])");
-  for (let i = 0; i < await selects.count(); i++) {
-    for (let k = 0; ; k++) {
-      await selects.nth(i).click({ timeout: 2000 }).catch(() => {});
-      const options = page.locator("[role=option]");
-      if (k >= await options.count()) break;
-      await options.nth(k).click({ timeout: 2000 }).catch(() => {});
+  async function explore(path) {
+    await page.goto(BASE + path, { waitUntil: "networkidle" }).catch(() => {});
+    const links = await page.$$eval("main a[href]", (as) => as.map((a) => a.getAttribute("href")));
+    const selects = page.locator("main [role=combobox]:not([disabled])");
+    for (let i = 0; i < await selects.count(); i++) {
+      for (let k = 0; ; k++) {
+        await selects.nth(i).click({ timeout: 2000 }).catch(() => {});
+        const options = page.locator("[role=option]");
+        if (k >= await options.count()) break;
+        await options.nth(k).click({ timeout: 2000 }).catch(() => {});
+        await settle();
+      }
+      await page.keyboard.press("Escape");
+    }
+    for (let i = 0; i < MAX_CLICKS; i++) {
+      const buttons = await page.$$("main button:not([disabled])");
+      if (i >= buttons.length) break;
+      await buttons[i].click({ timeout: 2000 }).catch(() => {});
       await settle();
+      if (!page.url().startsWith(BASE + path.split("?")[0])) {
+        await page.goto(BASE + path, { waitUntil: "networkidle" }).catch(() => {});
+      }
     }
-    await page.keyboard.press("Escape");
+    return links.filter((h) => h && h.startsWith("/") && !h.startsWith("/api/"));
   }
-  for (let i = 0; i < MAX_CLICKS; i++) {
-    const buttons = await page.$$("main button:not([disabled])");
-    if (i >= buttons.length) break;
-    await buttons[i].click({ timeout: 2000 }).catch(() => {});
-    await settle();
-    if (!page.url().startsWith(BASE + path.split("?")[0])) {
-      await page.goto(BASE + path, { waitUntil: "networkidle" }).catch(() => {});
-    }
-  }
-  return links.filter((h) => h && h.startsWith("/") && !h.startsWith("/api/"));
-}
 
-for (const lang of ["en", "ko"]) {
   const seen = new Set();
   const queue = [...PAGES, ...VIEWS.map((v) => `/?view=${v}`)];
   while (queue.length) {
@@ -101,7 +102,9 @@ for (const lang of ["en", "ko"]) {
     }
     process.stdout.write(`${lang} ${path} (${Object.keys(snapshot).length})\n`);
   }
+  await context.close();
 }
+await Promise.all(["en", "ko", "zh", "ja"].map(record));
 await browser.close();
 
 // what-if for every task of every project and 1-30 days, as typed in the project page

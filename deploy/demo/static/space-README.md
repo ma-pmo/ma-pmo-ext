@@ -13,8 +13,9 @@ short_description: Read-only demo of the MA-PMO multi-agent PMO dashboard
 # MA-PMO: read-only demo
 
 The dashboard of [MA-PMO](https://github.com/ma-pmo/ma-pmo-ext), an open-source multi-agent
-PMO, on a fictional demo portfolio. Look around: projects, RAID log, resource load, approvals,
-the decision log, KPIs and evaluation, in English or Korean.
+PMO, on a fictional demo portfolio. Start at Today, open a decision to see what the agents found
+and where they disagree, then look at projects, agents and records. In English, Korean, Chinese
+(Simplified) or Japanese: the menu is at the top right.
 
 It is **read-only** and static: the pages show answers recorded from MA-PMO running on its demo
 data, so running agents, approving decisions and changing settings are turned off here.

@@ -13,6 +13,10 @@ window.__MA_PMO__ = { apiBase: "/api" };
           missing: "not part of this static demo: install MA-PMO to try it" },
     ko: { readOnly: "읽기 전용 데모입니다: 데이터를 바꾸거나 에이전트를 실행하려면 MA-PMO를 설치해 주세요",
           missing: "이 정적 데모에는 없는 화면입니다: MA-PMO를 설치해서 써 보세요" },
+    zh: { readOnly: "这是只读演示：要修改数据或运行智能体，请安装 MA-PMO",
+          missing: "此静态演示不包含这项内容：请安装 MA-PMO 后试用" },
+    ja: { readOnly: "読み取り専用のデモです。データの変更やエージェントの実行には MA-PMO をインストールしてください",
+          missing: "この静的デモには含まれていません。MA-PMO をインストールしてお試しください" },
   };
   let snapshot;
   const load = () => (snapshot ||= realFetch("/snapshot.json").then((r) => r.json()));
@@ -26,7 +30,7 @@ window.__MA_PMO__ = { apiBase: "/api" };
     const url = new URL(typeof input === "string" ? input : input.url, location.href);
     return url.origin === location.origin && url.pathname.startsWith("/api/") ? url : null;
   };
-  const langOf = (url) => (url.searchParams.get("lang") === "ko" ? "ko" : "en");
+  const langOf = (url) => (Object.hasOwn(MSG, url.searchParams.get("lang")) ? url.searchParams.get("lang") : "en");
   const json = (status, body) =>
     new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
   const bodyOf = (hit) =>
